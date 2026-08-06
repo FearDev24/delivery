@@ -1,0 +1,235 @@
+/* =========================================================================
+   Devorandos — estilos do projeto.
+   Carregado por último, depois de bootstrap.min.css, bootstrap-icons.css e
+   tokens.css (FSD 3.4). Nenhuma referência a host externo.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   Tipografia hospedada localmente (FSD 3.1 e 3.4).
+   Os dois arquivos são fontes variáveis: um único .woff2 por subconjunto
+   cobre toda a faixa de pesos usada pelo design.
+   ------------------------------------------------------------------------- */
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 200 800; /* o design usa 600, 700 e 800 */
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+        U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+        U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+        U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Work Sans';
+    font-style: normal;
+    font-weight: 100 900; /* o design usa 400, 500 e 600 */
+    font-display: swap;
+    src: url('../fonts/work-sans-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+        U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Work Sans';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/work-sans-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+        U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+        U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* -------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------- */
+
+body {
+    font-family: var(--fonte-texto);
+    font-size: var(--tipo-body-md-tamanho);
+    font-weight: var(--tipo-body-md-peso);
+    line-height: var(--tipo-body-md-altura);
+    color: var(--cor-on-surface);
+    background-color: var(--cor-surface);
+}
+
+h1, h2, h3, h4, h5, h6,
+.titulo {
+    font-family: var(--fonte-titulo);
+    color: var(--cor-on-surface);
+}
+
+/* Escala tipográfica do design system. */
+.texto-display-lg {
+    font-family: var(--fonte-titulo);
+    font-size: var(--tipo-display-lg-tamanho);
+    font-weight: var(--tipo-display-lg-peso);
+    line-height: var(--tipo-display-lg-altura);
+    letter-spacing: var(--tipo-display-lg-espacamento);
+}
+
+.texto-headline-lg {
+    font-family: var(--fonte-titulo);
+    font-size: var(--tipo-headline-lg-tamanho);
+    font-weight: var(--tipo-headline-lg-peso);
+    line-height: var(--tipo-headline-lg-altura);
+    letter-spacing: var(--tipo-headline-lg-espacamento);
+}
+
+@media (max-width: 767.98px) {
+    .texto-headline-lg {
+        font-size: var(--tipo-headline-lg-mobile-tamanho);
+        line-height: var(--tipo-headline-lg-mobile-altura);
+    }
+}
+
+.texto-headline-md {
+    font-family: var(--fonte-titulo);
+    font-size: var(--tipo-headline-md-tamanho);
+    font-weight: var(--tipo-headline-md-peso);
+    line-height: var(--tipo-headline-md-altura);
+}
+
+.texto-body-lg {
+    font-size: var(--tipo-body-lg-tamanho);
+    line-height: var(--tipo-body-lg-altura);
+}
+
+.texto-body-sm {
+    font-size: var(--tipo-body-sm-tamanho);
+    line-height: var(--tipo-body-sm-altura);
+}
+
+.texto-label-md {
+    font-size: var(--tipo-label-md-tamanho);
+    font-weight: var(--tipo-label-md-peso);
+    line-height: var(--tipo-label-md-altura);
+    letter-spacing: var(--tipo-label-md-espacamento);
+}
+
+.texto-label-sm {
+    font-size: var(--tipo-label-sm-tamanho);
+    font-weight: var(--tipo-label-sm-peso);
+    line-height: var(--tipo-label-sm-altura);
+}
+
+/* -------------------------------------------------------------------------
+   Container centralizado do desktop (DESIGN.md, "Layout & Spacing")
+   ------------------------------------------------------------------------- */
+
+.container-app {
+    width: 100%;
+    max-width: var(--largura-maxima);
+    margin-inline: auto;
+    padding-inline: var(--esp-margem-mobile);
+}
+
+@media (min-width: 992px) {
+    .container-app {
+        padding-inline: var(--esp-margem-desktop);
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Componentes base — raios de 12px / 24px / 999px conforme DESIGN.md
+   ------------------------------------------------------------------------- */
+
+.btn {
+    border-radius: var(--raio-md);
+    font-family: var(--fonte-texto);
+    font-weight: 600;
+}
+
+.btn-primario {
+    background-color: var(--cor-primary);
+    color: var(--cor-on-primary);
+    padding: var(--esp-md) var(--esp-lg);
+}
+
+.btn-primario:hover,
+.btn-primario:focus {
+    background-color: var(--cor-primary-container);
+    color: var(--cor-on-primary);
+}
+
+.btn-secundario {
+    background-color: var(--cor-surface-container);
+    color: var(--cor-on-surface);
+    padding: var(--esp-md) var(--esp-lg);
+}
+
+.form-control,
+.form-select {
+    border-radius: var(--raio-md);
+    border: 1px solid var(--cor-surface-container-highest);
+    background-color: var(--cor-surface-container-lowest);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--cor-primary);
+    box-shadow: none;
+}
+
+.cartao {
+    background-color: var(--cor-surface-container-lowest);
+    border-radius: var(--raio-md);
+    box-shadow: var(--elevacao-2);
+    padding: var(--esp-md);
+}
+
+.cartao-grande {
+    border-radius: var(--raio-xl);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding-inline: var(--esp-md);
+    border-radius: var(--raio-full);
+    background-color: var(--cor-surface-container);
+    color: var(--cor-on-surface);
+    border: 0;
+}
+
+.chip.ativo {
+    background-color: var(--cor-primary);
+    color: var(--cor-on-primary);
+}
+
+/* -------------------------------------------------------------------------
+   Indicadores de status do pedido (DESIGN.md, "Status do pedido").
+   A cor nunca é a única informação: o texto do status acompanha o chip.
+   ------------------------------------------------------------------------- */
+
+.status {
+    display: inline-block;
+    padding: var(--esp-xs) var(--esp-sm);
+    border-radius: var(--raio-full);
+    font-size: var(--tipo-label-md-tamanho);
+    font-weight: var(--tipo-label-md-peso);
+    line-height: var(--tipo-label-md-altura);
+    letter-spacing: var(--tipo-label-md-espacamento);
+}
+
+.status-recebido     { background: var(--cor-status-recebido-fundo);     color: var(--cor-status-recebido-texto); }
+.status-em-preparo   { background: var(--cor-status-em-preparo-fundo);   color: var(--cor-status-em-preparo-texto); }
+.status-saiu-entrega { background: var(--cor-status-saiu-entrega-fundo); color: var(--cor-status-saiu-entrega-texto); }
+.status-entregue     { background: var(--cor-status-entregue-fundo);     color: var(--cor-status-entregue-texto); }
+.status-retirado     { background: var(--cor-status-retirado-fundo);     color: var(--cor-status-retirado-texto); }
+.status-cancelado    { background: var(--cor-status-cancelado-fundo);    color: var(--cor-status-cancelado-texto); }

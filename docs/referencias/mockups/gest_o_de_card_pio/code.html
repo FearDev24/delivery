@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Delivra - Menu Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary": "#ffffff",
+                      "surface-container-low": "#f6f3f2",
+                      "secondary": "#5d5f5f",
+                      "surface-bright": "#fbf9f8",
+                      "tertiary-fixed-dim": "#ffb77d",
+                      "on-surface-variant": "#5d3f3d",
+                      "secondary-container": "#dcdddd",
+                      "on-primary-fixed": "#410004",
+                      "inverse-surface": "#303030",
+                      "surface-dim": "#dcd9d9",
+                      "outline": "#926e6b",
+                      "error-container": "#ffdad6",
+                      "tertiary": "#8d4b00",
+                      "on-primary-fixed-variant": "#930013",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container-high": "#eae8e7",
+                      "on-primary-container": "#fffbff",
+                      "surface-container": "#f0eded",
+                      "on-tertiary-container": "#fffbff",
+                      "tertiary-fixed": "#ffdcc3",
+                      "on-secondary-fixed-variant": "#454747",
+                      "surface-container-highest": "#e4e2e1",
+                      "on-secondary-container": "#5f6161",
+                      "error": "#ba1a1a",
+                      "surface": "#fbf9f8",
+                      "inverse-on-surface": "#f3f0f0",
+                      "on-tertiary": "#ffffff",
+                      "on-tertiary-fixed": "#2f1500",
+                      "on-error": "#ffffff",
+                      "inverse-primary": "#ffb3ad",
+                      "surface-variant": "#e4e2e1",
+                      "surface-tint": "#c0001c",
+                      "secondary-fixed-dim": "#c6c6c7",
+                      "primary-fixed": "#ffdad7",
+                      "primary-container": "#e6182a",
+                      "primary-fixed-dim": "#ffb3ad",
+                      "on-surface": "#1b1c1c",
+                      "on-secondary-fixed": "#1a1c1c",
+                      "tertiary-container": "#b15f00",
+                      "on-primary": "#ffffff",
+                      "secondary-fixed": "#e2e2e2",
+                      "on-tertiary-fixed-variant": "#6e3900",
+                      "primary": "#bb001b",
+                      "on-background": "#1b1c1c",
+                      "outline-variant": "#e7bcb9",
+                      "on-error-container": "#93000a",
+                      "background": "#fbf9f8"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "md": "16px",
+                      "base": "8px",
+                      "gutter": "16px",
+                      "xs": "4px",
+                      "margin-mobile": "16px",
+                      "sm": "12px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "margin-desktop": "64px"
+              },
+              "fontFamily": {
+                      "headline-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-md": [
+                              "Work Sans"
+                      ],
+                      "body-lg": [
+                              "Work Sans"
+                      ],
+                      "body-sm": [
+                              "Work Sans"
+                      ],
+                      "headline-lg-mobile": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "display-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "label-sm": [
+                              "Work Sans"
+                      ],
+                      "label-md": [
+                              "Work Sans"
+                      ]
+              },
+              "fontSize": {
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "14px",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .bg-gradient-red {
+            background: linear-gradient(135deg, #e6182a 0%, #bb001b 100%);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased overflow-x-hidden min-h-screen flex">
+<!-- SideNavBar (Desktop Only) -->
+<nav class="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest dark:bg-inverse-surface bg-surface-container dark:bg-surface-container-high z-40 shadow-sm border-r border-surface-variant">
+<div class="py-lg px-md flex flex-col items-center border-b border-surface-variant">
+<div class="w-16 h-16 rounded-full bg-surface-variant flex items-center justify-center mb-sm overflow-hidden">
+<img alt="Admin Profile" class="w-full h-full object-cover" data-alt="A clean, professional headshot of an administrative user in a brightly lit modern office setting. The individual is wearing smart casual attire, reflecting a modern corporate aesthetic. High resolution, shallow depth of field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDb2oryr7b2gfuHMMcNUvQmhuyHpiPUvY5BX60p1pH0WG_K6yX27RKM6ztsycmFnAfNWMNLP4-8g_ZHhBoGv7XduH_CPrByozT6zWSHNkG6geMBObTCn1IXYR4FEi6oFu4295FM3jMhNVdlboJ6Ed3RF_VTEjpgtG8OrT0Tg2Z-hOQ1P4FcUziI-MJaOcgJdTjCJBTSDvO6ECvxjLel6oAmRcRcyPiuZvBBzswuPz2YH4nnxQI3Bn3Pgg"/>
+</div>
+<h2 class="font-headline-md text-headline-md font-extrabold text-on-surface">Admin Panel</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">System Overview</p>
+</div>
+<div class="flex flex-col h-full py-lg px-md gap-base overflow-y-auto">
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg hover:bg-surface-container-highest transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md bg-primary-container text-on-primary-container rounded-lg p-md transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span class="font-label-md text-label-md font-bold">Menu Management</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg hover:bg-surface-container-highest transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-md text-label-md">Orders</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg hover:bg-surface-container-highest transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-label-md text-label-md">Financial Control</span>
+</a>
+<div class="mt-auto flex flex-col gap-base border-t border-surface-variant pt-base">
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg hover:bg-surface-container-highest transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="font-label-md text-label-md">Notifications</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg hover:bg-surface-container-highest transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</div>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="w-full md:ml-64 flex flex-col min-h-screen pb-24 md:pb-8">
+<!-- TopAppBar (Mobile Only - Simplified for Admin) -->
+<header class="md:hidden flex justify-between items-center w-full px-margin-mobile py-base bg-surface shadow-sm sticky top-0 z-30">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary">Delivra</h1>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A clean, professional headshot of an administrative user in a brightly lit modern office setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbEXAC65UTW1g7z4Ana1inaGdx_-jTs9QNIywEyLhYuKeXEEHF0rasbxr8-Myk6oNo5WciFEv99P1mSMvZpXE8ZoflJPBI7lIayvHqCvSmHOHQk9ofjIkoMCLW9LB2mLBfEG-6BwFoaqrbgddPihvygW3mBQFmg--fNmn-o98x5uqW6bCA1UJtDF0lLycJwu67LvX0M769BwhB8YPNCP5z9PMqjZ7_7X8xj7RgSufHWQ4plNQOLnEAfA"/>
+</div>
+</header>
+<div class="flex-grow px-margin-mobile md:px-margin-desktop py-lg max-w-[1280px] mx-auto w-full flex flex-col gap-lg">
+<!-- Page Header & Global Actions -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md">
+<div>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-2">Menu Management</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Control product inventory, pricing, and active promotions.</p>
+</div>
+<button class="bg-gradient-red text-on-primary font-label-md text-label-md px-lg py-sm rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-sm active:scale-95">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    Add New Product
+                </button>
+</div>
+<!-- Dashboard Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+<!-- Main Inventory Column (Bento Style) -->
+<div class="lg:col-span-8 flex flex-col gap-lg">
+<!-- Search & Filter Bar -->
+<div class="bg-surface-container-lowest rounded-xl p-sm shadow-sm flex flex-col sm:flex-row gap-sm items-center border border-surface-variant">
+<div class="flex-grow flex items-center bg-surface-container-low rounded-lg px-sm w-full">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 font-body-md text-body-md w-full text-on-surface py-sm" placeholder="Search products..." type="text"/>
+</div>
+<div class="flex gap-sm w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0 hide-scrollbar">
+<button class="bg-primary-container text-on-primary-container font-label-sm text-label-sm px-md py-sm rounded-full whitespace-nowrap flex-shrink-0 transition-colors">All Items</button>
+<button class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm px-md py-sm rounded-full whitespace-nowrap flex-shrink-0 transition-colors">Burgers</button>
+<button class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm px-md py-sm rounded-full whitespace-nowrap flex-shrink-0 transition-colors">Sides</button>
+<button class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm px-md py-sm rounded-full whitespace-nowrap flex-shrink-0 transition-colors">Drinks</button>
+</div>
+</div>
+<!-- Product List (Glassmorphism inspired cards) -->
+<div class="flex flex-col gap-md">
+<!-- Product Item -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-sm flex flex-col sm:flex-row gap-md items-center relative overflow-hidden group hover:shadow-[0px_8px_30px_rgba(0,0,0,0.08)] transition-all border border-transparent hover:border-surface-variant">
+<div class="w-full sm:w-32 h-32 rounded-lg overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="A high-quality, professional food photography shot of a classic double cheeseburger on a rustic wooden board, bright studio lighting, white background context, appetizing and glossy." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1FPX2Em6BVT0BjRpf-drKPVz0wPFgZQncnet_gO-FT0T0EHM5B-7VfSacRqU4ntKj9RnSMt3QSsFICitMGS0u0VYaCGXdfrRf0ckndi2d5gQJeATkFi6v6U7kmZxeVnHos8BcOUWOaRNH5Z-FzyXHqPWBMdgAVa4rW9BPB5HoPmggnFqf-wkKPawmWSRLqtPUvHrLzwTzHZPJM8I6P_15itwvZSmW2ZKSagIZLISBZoxDyfolVLF0Mw"/>
+<div class="absolute top-2 left-2 bg-surface/80 backdrop-blur-sm px-2 py-1 rounded text-xs font-bold text-on-surface">#001</div>
+</div>
+<div class="flex-grow flex flex-col w-full">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline-md text-headline-md text-on-surface">Signature Double Burger</h3>
+<span class="font-headline-md text-headline-md text-primary font-bold">$12.99</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Two smashed beef patties, house sauce, pickles, american cheese.</p>
+<div class="flex items-center gap-2 mb-4">
+<span class="bg-surface-container px-2 py-1 rounded text-xs font-medium text-on-surface-variant">Burgers</span>
+<span class="bg-tertiary-fixed/30 text-tertiary px-2 py-1 rounded text-xs font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[14px]" data-icon="star">star</span> 4.8</span>
+</div>
+<div class="flex flex-wrap gap-2 mt-auto">
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm px-3 py-1.5 rounded flex items-center gap-1 transition-colors border border-surface-variant">
+<span class="material-symbols-outlined text-[16px]" data-icon="edit">edit</span> Edit
+                                    </button>
+<button class="bg-error-container/30 hover:bg-error-container text-error font-label-sm text-label-sm px-3 py-1.5 rounded flex items-center gap-1 transition-colors border border-error-container">
+<span class="material-symbols-outlined text-[16px]" data-icon="delete">delete</span> Remove
+                                    </button>
+<div class="ml-auto flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded border border-surface-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Available</span>
+<div class="w-8 h-4 bg-primary rounded-full relative cursor-pointer">
+<div class="w-3 h-3 bg-surface rounded-full absolute right-0.5 top-0.5 shadow-sm"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Product Item 2 -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-sm flex flex-col sm:flex-row gap-md items-center relative overflow-hidden group hover:shadow-[0px_8px_30px_rgba(0,0,0,0.08)] transition-all border border-transparent hover:border-surface-variant opacity-75">
+<div class="w-full sm:w-32 h-32 rounded-lg overflow-hidden flex-shrink-0 relative grayscale-[50%]">
+<img class="w-full h-full object-cover" data-alt="A high-quality, professional food photography shot of golden french fries in a red cardboard carton, bright studio lighting, clean background, appetizing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDoJUhwP_6TJPiClA2O3ogoS7VygrOLT0bslu-Kzq3KFD7zEOvbZ-XMZnQjP4jkjNNdkt7eV99MOZs35GRAir5OzA8JptyykEcsXm6WUrk3VDPEJkAPc2sOF76mh-NIRUB7g-8b3HPKb4-EJ2oMOVXMZxeaZtGYdAPEl_MYpyYZXO5nOQm8TMY6I4caGwqG1qd_Sx85tfaLIG_rQhl3ldauJ_0NsWC-Uhc9NeJk1HlxKD1BvMDVAGw8Uw"/>
+<div class="absolute inset-0 bg-surface/40 flex items-center justify-center backdrop-blur-[2px]">
+<span class="bg-inverse-surface text-inverse-on-surface font-bold text-xs px-2 py-1 rounded">Out of Stock</span>
+</div>
+</div>
+<div class="flex-grow flex flex-col w-full">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline-md text-headline-md text-on-surface line-through decoration-surface-variant">Crispy Fries</h3>
+<span class="font-headline-md text-headline-md text-on-surface-variant font-bold">$4.99</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3">Golden shoestring fries seasoned with sea salt.</p>
+<div class="flex items-center gap-2 mb-4">
+<span class="bg-surface-container px-2 py-1 rounded text-xs font-medium text-on-surface-variant">Sides</span>
+</div>
+<div class="flex flex-wrap gap-2 mt-auto">
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm px-3 py-1.5 rounded flex items-center gap-1 transition-colors border border-surface-variant">
+<span class="material-symbols-outlined text-[16px]" data-icon="edit">edit</span> Edit
+                                    </button>
+<button class="bg-error-container/30 hover:bg-error-container text-error font-label-sm text-label-sm px-3 py-1.5 rounded flex items-center gap-1 transition-colors border border-error-container">
+<span class="material-symbols-outlined text-[16px]" data-icon="delete">delete</span> Remove
+                                    </button>
+<div class="ml-auto flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded border border-surface-variant opacity-60">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Available</span>
+<div class="w-8 h-4 bg-surface-variant rounded-full relative cursor-pointer">
+<div class="w-3 h-3 bg-surface rounded-full absolute left-0.5 top-0.5 shadow-sm"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Pagination -->
+<div class="flex justify-center items-center gap-2 mt-sm">
+<button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]" data-icon="chevron_left">chevron_left</span></button>
+<button class="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-on-primary font-bold text-sm">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high font-medium text-sm">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high font-medium text-sm">3</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]" data-icon="chevron_right">chevron_right</span></button>
+</div>
+</div>
+<!-- Secondary Actions & Promotions Sidebar -->
+<div class="lg:col-span-4 flex flex-col gap-lg">
+<!-- Promotions Management -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-md flex flex-col border border-surface-variant">
+<div class="flex justify-between items-center mb-md pb-sm border-b border-surface-variant">
+<h3 class="font-headline-md text-headline-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="campaign">campaign</span>
+                                Active Promotions
+                            </h3>
+<button class="text-primary hover:text-primary-container"><span class="material-symbols-outlined text-[20px]" data-icon="add_circle">add_circle</span></button>
+</div>
+<div class="flex flex-col gap-sm">
+<div class="bg-surface-container-low rounded-lg p-3 border-l-4 border-primary flex justify-between items-center">
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Weekend Special</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">20% off all Burgers</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer text-[20px]" data-icon="more_vert">more_vert</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-3 border-l-4 border-tertiary-fixed-dim flex justify-between items-center">
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Lunch Combo</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Free Drink with Meal</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer text-[20px]" data-icon="more_vert">more_vert</span>
+</div>
+</div>
+</div>
+<!-- Banner Management -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-md flex flex-col border border-surface-variant">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-md pb-sm border-b border-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="view_carousel">view_carousel</span>
+                            Hero Banners
+                        </h3>
+<div class="relative w-full h-32 rounded-lg overflow-hidden mb-sm group">
+<img class="w-full h-full object-cover" data-alt="A vibrant, wide-aspect promotional banner image for a food delivery app featuring fresh ingredients flying through the air, bright red background, modern dynamic composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBFCZrr_4TGbf6_eNi_cnXY6lhB008lLp11wPXvKm4nt5fDbKb6mFSrT4TxEVtNyZnVZHP3tmd1lq75onIfi_7nDzpx1yEeo7m6flpOEv0DTHeEbuAxmDz7aSA5BXx16MhuKWgPqrmhimLbJ2RcPFRbGGxjKrIApDcy3WH5H4DP5FNqkFFlFebqwxXNbAAJ_7adMxlv1ScsXpKZ9s9zvpgymaXAZa45YrA7BqB7QzV9unKnP0YrR-SjA"/>
+<div class="absolute inset-0 bg-inverse-surface/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
+<button class="bg-surface text-on-surface font-label-sm text-label-sm px-4 py-2 rounded-full flex items-center gap-2 shadow-lg">
+<span class="material-symbols-outlined text-[16px]" data-icon="edit">edit</span> Change Banner
+                                 </button>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center">Current Home Screen Banner</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full rounded-t-xl shadow-lg bg-surface dark:bg-surface-container-highest fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2">
+<a class="flex flex-col items-center justify-center text-secondary p-2 hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-label-sm mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span class="font-label-sm text-label-sm mt-1">Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary p-2 hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-sm text-label-sm mt-1">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary p-2 hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm mt-1">Profile</span>
+</a>
+</nav>
+<style>
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</body></html>

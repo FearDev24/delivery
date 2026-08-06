@@ -1,0 +1,44 @@
+# Pasta de uploads — leitura pública de imagens, execução de scripts negada
+# (FSD 21.3, item 4 e FSD 24.6).
+
+Options -Indexes -ExecCGI
+
+# Nenhum arquivo desta pasta pode ser interpretado como script.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php5.c>
+    php_flag engine off
+</IfModule>
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phps .pl .py .cgi .asp .jsp .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .phps .pl .py .cgi .asp .jsp .sh
+AddType text/plain .php .phtml .php3 .php4 .php5 .php7 .phps .pl .py .cgi .asp .jsp .sh
+
+# Só imagens são servidas daqui. Qualquer outra extensão é negada.
+<FilesMatch "(?i)\.(jpg|jpeg|png|webp)$">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "(?i)^(?!.*\.(jpg|jpeg|png|webp)$).*$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

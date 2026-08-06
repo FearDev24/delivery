@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Dashboard - Sales Overview</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary": "#ffffff",
+                        "surface-container-low": "#f6f3f2",
+                        "secondary": "#5d5f5f",
+                        "surface-bright": "#fbf9f8",
+                        "tertiary-fixed-dim": "#ffb77d",
+                        "on-surface-variant": "#5d3f3d",
+                        "secondary-container": "#dcdddd",
+                        "on-primary-fixed": "#410004",
+                        "inverse-surface": "#303030",
+                        "surface-dim": "#dcd9d9",
+                        "outline": "#926e6b",
+                        "error-container": "#ffdad6",
+                        "tertiary": "#8d4b00",
+                        "on-primary-fixed-variant": "#930013",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#eae8e7",
+                        "on-primary-container": "#fffbff",
+                        "surface-container": "#f0eded",
+                        "on-tertiary-container": "#fffbff",
+                        "tertiary-fixed": "#ffdcc3",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container-highest": "#e4e2e1",
+                        "on-secondary-container": "#5f6161",
+                        "error": "#ba1a1a",
+                        "surface": "#fbf9f8",
+                        "inverse-on-surface": "#f3f0f0",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed": "#2f1500",
+                        "on-error": "#ffffff",
+                        "inverse-primary": "#ffb3ad",
+                        "surface-variant": "#e4e2e1",
+                        "surface-tint": "#c0001c",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "primary-fixed": "#ffdad7",
+                        "primary-container": "#e6182a",
+                        "primary-fixed-dim": "#ffb3ad",
+                        "on-surface": "#1b1c1c",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "tertiary-container": "#b15f00",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#e2e2e2",
+                        "on-tertiary-fixed-variant": "#6e3900",
+                        "primary": "#bb001b",
+                        "on-background": "#1b1c1c",
+                        "outline-variant": "#e7bcb9",
+                        "on-error-container": "#93000a",
+                        "background": "#fbf9f8"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "base": "8px",
+                        "gutter": "16px",
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "sm": "12px",
+                        "lg": "24px",
+                        "xl": "32px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Work Sans"],
+                        "body-lg": ["Work Sans"],
+                        "body-sm": ["Work Sans"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "label-sm": ["Work Sans"],
+                        "label-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "label-sm": ["12px", { "lineHeight": "14px", "fontWeight": "500" }],
+                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .card-shadow {
+            box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface h-full font-body-md flex antialiased">
+<!-- SideNavBar -->
+<nav class="hidden md:flex bg-surface-container-lowest h-screen w-64 fixed left-0 top-0 flex-col py-lg px-md gap-base border-r border-surface-container z-40">
+<div class="mb-lg px-md">
+<h1 class="font-headline-md text-headline-md font-extrabold text-on-surface">Delivra</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-xs">Admin Panel</p>
+</div>
+<div class="flex-1 flex flex-col gap-sm">
+<a class="flex items-center gap-md bg-primary-container text-on-primary-container rounded-lg p-md transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg transition-all active:translate-x-1 duration-200 hover:text-primary" href="#">
+<span class="material-symbols-outlined">restaurant_menu</span>
+<span class="font-label-md text-label-md">Menu Management</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg transition-all active:translate-x-1 duration-200 hover:text-primary" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="font-label-md text-label-md">Orders</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg transition-all active:translate-x-1 duration-200 hover:text-primary" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-md text-label-md">Financial Control</span>
+</a>
+</div>
+<div class="mt-auto flex flex-col gap-sm border-t border-surface-container pt-md">
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg transition-all active:translate-x-1 duration-200 hover:text-primary" href="#">
+<span class="material-symbols-outlined">notifications</span>
+<span class="font-label-md text-label-md">Notifications</span>
+</a>
+<a class="flex items-center gap-md text-on-surface-variant hover:bg-surface-container-high p-md rounded-lg transition-all active:translate-x-1 duration-200 hover:text-primary" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+<div class="mt-md flex items-center gap-md p-md">
+<img alt="Admin Profile" class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="A small, professional headshot portrait of a modern restaurant administrator. The subject has a confident, warm expression, dressed in smart-casual attire. The lighting is soft and studio-quality, set against a clean, light-mode background. The color palette features neutral tones with subtle hints of the primary red brand color in the background elements." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4CO2OBx6cvpLkUoxP3hXCSLA3U2wxz8nxTSH4_cySV3hojm6jmtlSybdIaTSPRdhHr1T36BGPzDebTVAK0kJXYHBqss0DGe0JJRloSW_5O4ctJhrA57ob76Key9jNoZAXNlqhuGH5mYJp8atVFs9MFirttWeF09AP6jx8_WUgp8foKz3oC4eGgvENEqDqNaMw5NuOeDo6asIS1-nqIVW2SuEbxEJhhbun6ASCcP7kDQ-8V7r3nhjeHA"/>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Alex Mercer</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">System Overview</p>
+</div>
+</div>
+<button class="mt-sm w-full bg-primary text-on-primary font-label-md text-label-md py-md px-lg rounded-lg shadow-sm hover:opacity-90 transition-opacity active:scale-95 flex items-center justify-center gap-xs">
+<span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+                 Add New Product
+            </button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 bg-surface min-h-screen">
+<!-- Mobile Top Nav (Visible only on Mobile) -->
+<header class="md:hidden sticky top-0 z-30 bg-surface shadow-sm flex justify-between items-center w-full px-margin-mobile py-base">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary">Delivra</h1>
+<div class="flex gap-md text-primary">
+<span class="material-symbols-outlined">notifications</span>
+<img class="w-8 h-8 rounded-full object-cover" data-alt="A small circular avatar placeholder for mobile view. Professional headshot, well-lit, clean background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1Y_CNApcXF0dcdbUyJ1WsK6JHgafKjl7La7r2bI_j5ADUYFF6scFKgwYDHiaq2J53qKOjhWrLxW1G15LoVwD_lGoUGR7asWPDiBGVJn0Z_j0VG_ikn88qGnKYf6luNmOzviAg9gxnNebJRL5VuU-L81C2wnRobYW55gJx2EevkwP810Wt6fLppj24ATvDzjgx69hVc4zW3Wh3ThLjLmeTp6wcN8U_6XVzhoGQPmWSNw1IErF44TOhXw"/>
+</div>
+</header>
+<div class="p-margin-mobile md:p-margin-desktop max-w-[1280px] mx-auto">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-lg gap-md">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface hidden md:block">Sales Overview</h2>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface md:hidden">Sales Overview</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">Today's performance and recent activity.</p>
+</div>
+<div class="flex gap-md w-full md:w-auto">
+<div class="relative w-full md:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-surface-container rounded-xl font-body-sm text-body-sm focus:outline-none focus:border-primary transition-colors text-on-surface placeholder:text-secondary" placeholder="Search orders..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Key Metrics Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg mb-xl">
+<!-- Revenue Card -->
+<div class="bg-surface-container-lowest rounded-xl p-lg card-shadow border border-surface-container flex flex-col justify-between">
+<div class="flex justify-between items-start mb-md">
+<div class="p-sm bg-primary-container text-primary rounded-lg">
+<span class="material-symbols-outlined">attach_money</span>
+</div>
+<span class="font-label-sm text-label-sm text-green-700 bg-green-100 px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span> +12.5%
+                        </span>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-xs">Revenue Today</p>
+<p class="font-headline-lg text-headline-lg text-on-surface">$4,250.00</p>
+</div>
+</div>
+<!-- Total Orders Card -->
+<div class="bg-surface-container-lowest rounded-xl p-lg card-shadow border border-surface-container flex flex-col justify-between">
+<div class="flex justify-between items-start mb-md">
+<div class="p-sm bg-surface-container text-on-surface-variant rounded-lg">
+<span class="material-symbols-outlined">receipt_long</span>
+</div>
+<span class="font-label-sm text-label-sm text-green-700 bg-green-100 px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span> +8.2%
+                        </span>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-xs">Total Orders</p>
+<p class="font-headline-lg text-headline-lg text-on-surface">184</p>
+</div>
+</div>
+<!-- Avg Ticket Card -->
+<div class="bg-surface-container-lowest rounded-xl p-lg card-shadow border border-surface-container flex flex-col justify-between">
+<div class="flex justify-between items-start mb-md">
+<div class="p-sm bg-surface-container text-on-surface-variant rounded-lg">
+<span class="material-symbols-outlined">local_dining</span>
+</div>
+<span class="font-label-sm text-label-sm text-red-700 bg-red-100 px-2 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined" style="font-size: 14px;">trending_down</span> -2.1%
+                        </span>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-xs">Average Ticket</p>
+<p class="font-headline-lg text-headline-lg text-on-surface">$23.10</p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Main Chart Area Placeholder (Spans 2 columns on lg) -->
+<div class="lg:col-span-2 bg-surface-container-lowest rounded-xl p-lg card-shadow border border-surface-container">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Weekly Sales</h3>
+<button class="text-primary font-label-md text-label-md flex items-center gap-xs hover:underline">
+                            View Report <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+</button>
+</div>
+<!-- Placeholder for Chart -->
+<div class="w-full h-64 bg-surface-container-low rounded-lg border border-surface-container border-dashed flex items-center justify-center relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+<div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-primary/10 to-transparent"></div>
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M0,80 Q10,70 20,85 T40,60 T60,75 T80,40 T100,50 L100,100 L0,100 Z" fill="rgba(187, 0, 27, 0.05)"></path>
+<path d="M0,80 Q10,70 20,85 T40,60 T60,75 T80,40 T100,50" fill="none" stroke="#bb001b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Recent Orders Table/List -->
+<div class="bg-surface-container-lowest rounded-xl p-lg card-shadow border border-surface-container overflow-hidden flex flex-col">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Recent Orders</h3>
+</div>
+<div class="flex-1 overflow-y-auto">
+<ul class="divide-y divide-surface-container">
+<!-- Order Item: Pending (Critical Alert) -->
+<li class="py-sm flex justify-between items-center group cursor-pointer hover:bg-surface-container-low transition-colors -mx-lg px-lg">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">schedule</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">#ORD-092</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">2 mins ago</p>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-body-md text-body-md text-on-surface font-semibold">$45.00</span>
+<span class="font-label-sm text-label-sm text-on-primary bg-primary px-2 py-1 rounded-full mt-1">Pending</span>
+</div>
+</li>
+<!-- Order Item: Preparing -->
+<li class="py-sm flex justify-between items-center group cursor-pointer hover:bg-surface-container-low transition-colors -mx-lg px-lg">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-700">
+<span class="material-symbols-outlined">soup_kitchen</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">#ORD-091</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">12 mins ago</p>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-body-md text-body-md text-on-surface font-semibold">$32.50</span>
+<span class="font-label-sm text-label-sm text-orange-800 bg-orange-200 px-2 py-1 rounded-full mt-1">Preparing</span>
+</div>
+</li>
+<!-- Order Item: Out for Delivery -->
+<li class="py-sm flex justify-between items-center group cursor-pointer hover:bg-surface-container-low transition-colors -mx-lg px-lg">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700">
+<span class="material-symbols-outlined">two_wheeler</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">#ORD-090</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">25 mins ago</p>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-body-md text-body-md text-on-surface font-semibold">$18.20</span>
+<span class="font-label-sm text-label-sm text-blue-800 bg-blue-200 px-2 py-1 rounded-full mt-1 flex items-center gap-1">Delivery</span>
+</div>
+</li>
+<!-- Order Item: Delivered -->
+<li class="py-sm flex justify-between items-center group cursor-pointer hover:bg-surface-container-low transition-colors -mx-lg px-lg border-b-transparent">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-700">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">#ORD-089</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">45 mins ago</p>
+</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-body-md text-body-md text-on-surface font-semibold">$65.00</span>
+<span class="font-label-sm text-label-sm text-green-800 bg-green-200 px-2 py-1 rounded-full mt-1">Delivered</span>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom padding for mobile nav -->
+<div class="h-20 md:hidden"></div>
+</main>
+<!-- BottomNavBar (Visible only on Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface shadow-lg rounded-t-xl border-t border-surface-container">
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary p-2 hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-sm text-label-sm">Search</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary p-2 hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">list_alt</span>
+<span class="font-label-sm text-label-sm">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary p-2 hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</a>
+</nav>
+</body></html>

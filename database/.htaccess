@@ -1,0 +1,21 @@
+# Pasta interna — acesso direto pelo navegador negado (FSD 5.3, item 2).
+# Com mod_rewrite disponível, responde 404, sem confirmar a existência da
+# pasta, como exige a verificação da Etapa 1 (FSD 25). Sem mod_rewrite,
+# cai na negação de acesso, compatível com Apache 2.4 e 2.2.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [R=404,L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</IfModule>
+
+Options -Indexes

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Checkout - Delivra</title>
+<!-- Google Fonts: Plus Jakarta Sans & Work Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary": "#ffffff",
+                    "surface-container-low": "#f6f3f2",
+                    "secondary": "#5d5f5f",
+                    "surface-bright": "#fbf9f8",
+                    "tertiary-fixed-dim": "#ffb77d",
+                    "on-surface-variant": "#5d3f3d",
+                    "secondary-container": "#dcdddd",
+                    "on-primary-fixed": "#410004",
+                    "inverse-surface": "#303030",
+                    "surface-dim": "#dcd9d9",
+                    "outline": "#926e6b",
+                    "error-container": "#ffdad6",
+                    "tertiary": "#8d4b00",
+                    "on-primary-fixed-variant": "#930013",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container-high": "#eae8e7",
+                    "on-primary-container": "#fffbff",
+                    "surface-container": "#f0eded",
+                    "on-tertiary-container": "#fffbff",
+                    "tertiary-fixed": "#ffdcc3",
+                    "on-secondary-fixed-variant": "#454747",
+                    "surface-container-highest": "#e4e2e1",
+                    "on-secondary-container": "#5f6161",
+                    "error": "#ba1a1a",
+                    "surface": "#fbf9f8",
+                    "inverse-on-surface": "#f3f0f0",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-fixed": "#2f1500",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#ffb3ad",
+                    "surface-variant": "#e4e2e1",
+                    "surface-tint": "#c0001c",
+                    "secondary-fixed-dim": "#c6c6c7",
+                    "primary-fixed": "#ffdad7",
+                    "primary-container": "#e6182a",
+                    "primary-fixed-dim": "#ffb3ad",
+                    "on-surface": "#1b1c1c",
+                    "on-secondary-fixed": "#1a1c1c",
+                    "tertiary-container": "#b15f00",
+                    "on-primary": "#ffffff",
+                    "secondary-fixed": "#e2e2e2",
+                    "on-tertiary-fixed-variant": "#6e3900",
+                    "primary": "#bb001b",
+                    "on-background": "#1b1c1c",
+                    "outline-variant": "#e7bcb9",
+                    "on-error-container": "#93000a",
+                    "background": "#fbf9f8"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "base": "8px",
+                    "gutter": "16px",
+                    "xs": "4px",
+                    "margin-mobile": "16px",
+                    "sm": "12px",
+                    "lg": "24px",
+                    "xl": "32px",
+                    "margin-desktop": "64px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "body-md": ["Work Sans"],
+                    "body-lg": ["Work Sans"],
+                    "body-sm": ["Work Sans"],
+                    "headline-lg-mobile": ["Plus Jakarta Sans"],
+                    "display-lg": ["Plus Jakarta Sans"],
+                    "label-sm": ["Work Sans"],
+                    "label-md": ["Work Sans"]
+            },
+            "fontSize": {
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "label-sm": ["12px", {"lineHeight": "14px", "fontWeight": "500"}],
+                    "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Custom Shadows as per guidelines */
+        .shadow-level-2 { box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05); }
+        .shadow-level-3 { box-shadow: 0px 12px 40px rgba(0, 0, 0, 0.12); }
+        
+        /* Custom scrollbar for a cleaner look if content overflows */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #dcdddd; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c6c6c7; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased">
+<!-- Minimal Checkout Header (Suppressed main nav as per rules for linear flows) -->
+<header class="w-full px-margin-mobile md:px-margin-desktop py-md bg-surface-container-lowest border-b border-surface-variant flex items-center gap-md sticky top-0 z-50">
+<button class="flex items-center justify-center p-2 rounded-full hover:bg-surface-container-low transition-colors text-secondary hover:text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-on-surface">Checkout</h1>
+<div class="ml-auto font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary">
+            Delivra
+        </div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 w-full max-w-[1280px] mx-auto px-margin-mobile md:px-margin-desktop py-lg md:py-xl grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl relative">
+<!-- Left Column: Delivery Details & Payment -->
+<div class="lg:col-span-8 flex flex-col gap-lg">
+<!-- Delivery Address Section -->
+<section class="bg-surface-container-lowest rounded-xl shadow-level-2 overflow-hidden border border-surface-variant">
+<div class="p-lg flex items-center justify-between border-b border-surface-variant">
+<h2 class="font-headline-md text-headline-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                        Delivery Address
+                    </h2>
+<button class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors">Change</button>
+</div>
+<div class="p-lg flex flex-col md:flex-row gap-lg items-start">
+<!-- Map Preview -->
+<div class="w-full md:w-1/2 h-48 md:h-32 rounded-lg bg-surface-container overflow-hidden relative border border-surface-variant">
+<div class="w-full h-full bg-cover bg-center" data-alt="A detailed top-down digital map view of a modern urban neighborhood in São Paulo, Brazil. The map UI is rendered in a bright, clean, light-mode aesthetic with soft grey roads and subtle pastel green park areas. A distinct, highly visible red location pin sits centrally on a specific building block. The overall style is crisp, minimalist, and perfectly suited for a high-end delivery application interface." data-location="São Paulo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCJoSJv-8yDQrU2JWzjxu3u8L9zQleiWO37Yl0Yaw9GRq9X1U7XaMzxCT1qT91hNmknvia3OwEJ4yuIax_YGiqzMKp0TAaec_RrczO1WiCsHIUnbPY16sRH8mpekOQb_-2y2Gp12-cxrg7P2XZNDk4oO3pxWgjI9qdxzqzZD3WR3_x8O4cqgnVGzk_yhxsWmmyjmjU_PcDwHm4_wGoZhCn4SkQhh03pyYB1HzFPD6O_IQJjrEX9pm_m4A')"></div>
+</div>
+<!-- Address Details -->
+<div class="w-full md:w-1/2 flex flex-col gap-sm">
+<p class="font-label-md text-label-md text-on-surface">Home</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Avenida Paulista, 1578<br/>Apt 120, Bela Vista<br/>São Paulo, SP - 01310-200</p>
+<p class="font-body-sm text-body-sm text-secondary mt-2 flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                            Estimated delivery: 25 - 35 min
+                        </p>
+</div>
+</div>
+</section>
+<!-- Payment Method Section -->
+<section class="bg-surface-container-lowest rounded-xl shadow-level-2 overflow-hidden border border-surface-variant">
+<div class="p-lg border-b border-surface-variant">
+<h2 class="font-headline-md text-headline-md flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">payments</span>
+                        Payment Method
+                    </h2>
+</div>
+<div class="p-lg flex flex-col gap-md">
+<!-- Option 1: Credit Card (Selected) -->
+<label class="flex items-center p-md rounded-xl border-2 border-primary bg-surface-bright cursor-pointer transition-all">
+<input checked="" class="w-5 h-5 text-primary border-outline focus:ring-primary focus:ring-offset-surface-bright" name="payment" type="radio"/>
+<div class="ml-md flex flex-1 items-center justify-between">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 0;">credit_card</span>
+<span class="font-body-md text-body-md font-medium">Credit Card (**** 4242)</span>
+</div>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</label>
+<!-- Option 2: PIX -->
+<label class="flex items-center p-md rounded-xl border border-surface-variant hover:bg-surface-container-low cursor-pointer transition-all">
+<input class="w-5 h-5 text-primary border-outline focus:ring-primary focus:ring-offset-surface" name="payment" type="radio"/>
+<div class="ml-md flex flex-1 items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 0;">qr_code_scanner</span>
+<span class="font-body-md text-body-md">PIX (Instant Transfer)</span>
+</div>
+</label>
+<!-- Option 3: Cash -->
+<label class="flex items-center p-md rounded-xl border border-surface-variant hover:bg-surface-container-low cursor-pointer transition-all">
+<input class="w-5 h-5 text-primary border-outline focus:ring-primary focus:ring-offset-surface" name="payment" type="radio"/>
+<div class="ml-md flex flex-1 items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 0;">attach_money</span>
+<span class="font-body-md text-body-md">Cash on Delivery</span>
+</div>
+</label>
+</div>
+</section>
+</div>
+<!-- Right Column: Cart Summary (Sticky) -->
+<div class="lg:col-span-4">
+<div class="sticky top-[100px] bg-surface-container-lowest rounded-xl shadow-level-3 overflow-hidden flex flex-col h-fit max-h-[calc(100vh-140px)] border border-surface-variant">
+<!-- Summary Header -->
+<div class="p-lg bg-surface-container-low border-b border-surface-variant">
+<h2 class="font-headline-md text-headline-md text-on-surface">Order Summary</h2>
+</div>
+<!-- Items List (Scrollable) -->
+<div class="p-lg flex flex-col gap-md overflow-y-auto flex-1">
+<!-- Item 1 -->
+<div class="flex items-start justify-between">
+<div class="flex gap-sm">
+<div class="font-label-md text-label-md text-primary bg-primary-container px-2 py-1 rounded w-fit h-fit">2x</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Classic Smash Burger</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">No onions, extra pickles</span>
+</div>
+</div>
+<span class="font-body-md text-body-md text-on-surface whitespace-nowrap">$ 32.00</span>
+</div>
+<div class="w-full h-px bg-surface-variant my-1"></div>
+<!-- Item 2 -->
+<div class="flex items-start justify-between">
+<div class="flex gap-sm">
+<div class="font-label-md text-label-md text-primary bg-primary-container px-2 py-1 rounded w-fit h-fit">1x</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Truffle Fries</span>
+</div>
+</div>
+<span class="font-body-md text-body-md text-on-surface whitespace-nowrap">$ 12.50</span>
+</div>
+<div class="w-full h-px bg-surface-variant my-1"></div>
+<!-- Item 3 -->
+<div class="flex items-start justify-between">
+<div class="flex gap-sm">
+<div class="font-label-md text-label-md text-primary bg-primary-container px-2 py-1 rounded w-fit h-fit">2x</div>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Artisan Cola</span>
+</div>
+</div>
+<span class="font-body-md text-body-md text-on-surface whitespace-nowrap">$ 8.00</span>
+</div>
+</div>
+<!-- Totals & CTA -->
+<div class="p-lg bg-surface-bright border-t border-surface-variant flex flex-col gap-sm">
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-md text-body-md">Subtotal</span>
+<span class="font-body-md text-body-md">$ 52.50</span>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant">
+<span class="font-body-md text-body-md">Delivery Fee</span>
+<span class="font-body-md text-body-md">$ 4.99</span>
+</div>
+<div class="w-full h-px bg-surface-variant my-sm"></div>
+<div class="flex justify-between items-center text-on-surface font-bold mb-md">
+<span class="font-headline-md text-headline-md">Total</span>
+<span class="font-headline-md text-headline-md">$ 57.49</span>
+</div>
+<button class="w-full bg-primary text-on-primary py-[16px] px-[24px] rounded-xl font-label-md text-label-md flex items-center justify-center gap-sm hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm active:scale-[0.98]">
+                        Finalizar Pedido
+                        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

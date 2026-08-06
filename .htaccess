@@ -1,0 +1,56 @@
+# Devorandos — roteamento e proteções da raiz (FSD 5.3, 5.5 e 24.8).
+
+# ---------------------------------------------------------------------------
+# Cabeçalhos de segurança (FSD 24.8). Reforço do que o index.php já emite,
+# para valer também nas respostas de arquivos estáticos.
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Nunca listar o conteúdo das pastas.
+# ---------------------------------------------------------------------------
+Options -Indexes
+DirectoryIndex index.php
+
+# ---------------------------------------------------------------------------
+# Roteamento e bloqueios. RewriteBase não é declarado de propósito — o sistema
+# precisa funcionar em qualquer subpasta (FSD 4.1 e 5.5).
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Arquivos ocultos e arquivos de apoio nunca são servidos, mesmo quando
+    # existem fisicamente (FSD 5.3, item 5). Resposta 404, sem confirmar a
+    # existência do arquivo.
+    RewriteRule (^|/)\. - [R=404,L]
+    RewriteRule \.(md|sql|log|ini|json|lock|map)$ - [R=404,L]
+
+    # Arquivos e diretórios que existem de fato são servidos direto
+    # (assets/ e uploads/ são de leitura pública).
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Todo o resto entra pela aplicação, com a rota no parâmetro "rota".
+    # Sem mod_rewrite o sistema continua funcionando por index.php?rota=...
+    RewriteRule ^(.*)$ index.php?rota=$1 [QSA,L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Alternativa para servidores sem mod_rewrite: negação por arquivo.
+# ---------------------------------------------------------------------------
+<IfModule !mod_rewrite.c>
+    <FilesMatch "^\.|\.(md|sql|log|ini|json|lock|map)$">
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+        <IfModule !mod_authz_core.c>
+            Order allow,deny
+            Deny from all
+        </IfModule>
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Imagem indisponível">
+  <!-- Placeholder do sistema (FSD 21.4). Cores do cabeçalho YAML de docs/DESIGN.md. -->
+  <rect width="800" height="600" fill="#f0eded"/>
+  <g fill="none" stroke="#926e6b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="250" y="200" width="300" height="220" rx="24"/>
+    <path d="M250 360l70-70 60 60 50-50 120 120"/>
+  </g>
+  <circle cx="345" cy="262" r="22" fill="#e7bcb9"/>
+  <text x="400" y="480" text-anchor="middle" font-family="Work Sans, sans-serif" font-size="28" font-weight="500" fill="#5d3f3d">Imagem indisponível</text>
+</svg>

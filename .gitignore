@@ -1,0 +1,130 @@
+# =============================================================================
+# Devorandos — o que o Git deve IGNORAR
+#
+# Regra geral desta stack (PHP puro, sem Composer, sem npm, sem build step):
+# o que NÃO estiver no Git não existe em produção. Por isso a lista é curta e
+# proposital — só fica de fora o que é segredo, o que é de cada ambiente ou o
+# que pode ser gerado de novo com segurança.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Segredos e configuração real do ambiente (FSD 4.4 e 20.2)
+#    O modelo config/config.exemplo.php CONTINUA versionado, sem credenciais.
+# -----------------------------------------------------------------------------
+/config/config.php
+/config/config.local.php
+/config/config.producao.php
+
+# Este projeto não usa .env (FSD 3.2). A regra fica como rede de proteção,
+# para o caso de alguém criar um por engano.
+.env
+.env.*
+!.env.example
+
+# -----------------------------------------------------------------------------
+# 2. Chaves, certificados e tokens — nunca entram no repositório
+# -----------------------------------------------------------------------------
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+.htpasswd
+*token*.txt
+*credenciais*.txt
+*senha*.txt
+
+# -----------------------------------------------------------------------------
+# 3. Logs (FSD 19 — contingência em arquivo, conteúdo de cada ambiente)
+# -----------------------------------------------------------------------------
+/storage/logs/*
+!/storage/logs/.htaccess
+!/storage/logs/.gitkeep
+*.log
+
+# -----------------------------------------------------------------------------
+# 4. Banco de dados: dumps, backups e o SQL gerado por exportar-sql
+#    A ESTRUTURA do banco é versionada em database/migrations/ e
+#    database/seeds/ — são arquivos PHP e continuam no repositório (FSD 11.4).
+#    Aqui saem apenas os arquivos regeneráveis e as cópias de dados.
+# -----------------------------------------------------------------------------
+/database/exportado/*
+!/database/exportado/.htaccess
+*.sql
+*.sql.gz
+*.dump
+*.mwb.bak
+backup*/
+/backups/
+
+# -----------------------------------------------------------------------------
+# 5. Uploads — imagens enviadas pelo administrador, diferentes em cada
+#    ambiente. As pastas permanecem no repositório pelos .gitkeep, porque a
+#    aplicação precisa que elas existam.
+# -----------------------------------------------------------------------------
+/uploads/produtos/*
+/uploads/banners/*
+/uploads/loja/*
+!/uploads/**/.gitkeep
+!/uploads/.htaccess
+
+# -----------------------------------------------------------------------------
+# 6. Temporários, caches e compactados
+# -----------------------------------------------------------------------------
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.rej
+*~
+~$*
+/tmp/
+/cache/
+*.cache
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+
+# -----------------------------------------------------------------------------
+# 7. Arquivos do sistema operacional
+# -----------------------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.Spotlight-V100
+.Trashes
+
+# -----------------------------------------------------------------------------
+# 8. Configurações pessoais de editor e de ferramentas locais
+# -----------------------------------------------------------------------------
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.history/
+nbproject/
+.fleet/
+
+# -----------------------------------------------------------------------------
+# NÃO IGNORADOS DE PROPÓSITO — anotado para não se perder no futuro:
+#   assets/vendor/  e  assets/fonts/  → o FSD 3.4 exige cópia local
+#                                        VERSIONADA (sem CDN, sem build step)
+#   database/migrations/  e  database/seeds/  → estrutura do banco
+#   config/config.exemplo.php  → modelo sem credenciais
+#   docs/                      → documentação do projeto
+#   CLAUDE.md                  → contexto da IA entre chats
+# =============================================================================

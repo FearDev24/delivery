@@ -1,0 +1,160 @@
+/* =========================================================================
+   Devorandos — tokens do design system "Velocity Delivery"
+   Transcrição literal do cabeçalho YAML de docs/DESIGN.md, que é a
+   FONTE OFICIAL dos valores (FSD 1.6, item 2). O texto descritivo do
+   DESIGN.md vale como intenção, nunca como valor.
+
+   Carregado DEPOIS do Bootstrap, para que as customizações prevaleçam
+   sem recompilar a biblioteca (FSD 3.4).
+   ========================================================================= */
+
+:root {
+    /* --- Cores: superfícies ------------------------------------------- */
+    --cor-surface: #fbf9f8;
+    --cor-surface-dim: #dcd9d9;
+    --cor-surface-bright: #fbf9f8;
+    --cor-surface-container-lowest: #ffffff;
+    --cor-surface-container-low: #f6f3f2;
+    --cor-surface-container: #f0eded;
+    --cor-surface-container-high: #eae8e7;
+    --cor-surface-container-highest: #e4e2e1;
+    --cor-surface-variant: #e4e2e1;
+    --cor-on-surface: #1b1c1c;
+    --cor-on-surface-variant: #5d3f3d;
+    --cor-inverse-surface: #303030;
+    --cor-inverse-on-surface: #f3f0f0;
+    --cor-outline: #926e6b;
+    --cor-outline-variant: #e7bcb9;
+    --cor-surface-tint: #c0001c;
+    --cor-background: #fbf9f8;
+    --cor-on-background: #1b1c1c;
+
+    /* --- Cores: primária ---------------------------------------------- */
+    --cor-primary: #bb001b;
+    --cor-on-primary: #ffffff;
+    --cor-primary-container: #e6182a;
+    --cor-on-primary-container: #fffbff;
+    --cor-inverse-primary: #ffb3ad;
+    --cor-primary-fixed: #ffdad7;
+    --cor-primary-fixed-dim: #ffb3ad;
+    --cor-on-primary-fixed: #410004;
+    --cor-on-primary-fixed-variant: #930013;
+
+    /* --- Cores: secundária -------------------------------------------- */
+    --cor-secondary: #5d5f5f;
+    --cor-on-secondary: #ffffff;
+    --cor-secondary-container: #dcdddd;
+    --cor-on-secondary-container: #5f6161;
+    --cor-secondary-fixed: #e2e2e2;
+    --cor-secondary-fixed-dim: #c6c6c7;
+    --cor-on-secondary-fixed: #1a1c1c;
+    --cor-on-secondary-fixed-variant: #454747;
+
+    /* --- Cores: terciária --------------------------------------------- */
+    --cor-tertiary: #8d4b00;
+    --cor-on-tertiary: #ffffff;
+    --cor-tertiary-container: #b15f00;
+    --cor-on-tertiary-container: #fffbff;
+    --cor-tertiary-fixed: #ffdcc3;
+    --cor-tertiary-fixed-dim: #ffb77d;
+    --cor-on-tertiary-fixed: #2f1500;
+    --cor-on-tertiary-fixed-variant: #6e3900;
+
+    /* --- Cores: erro --------------------------------------------------- */
+    --cor-error: #ba1a1a;
+    --cor-on-error: #ffffff;
+    --cor-error-container: #ffdad6;
+    --cor-on-error-container: #93000a;
+
+    /* --- Status do pedido ---------------------------------------------
+       Seis status do sistema. A cor NUNCA é a única informação: o texto
+       do status acompanha sempre o chip (DESIGN.md, "Status do pedido").  */
+    --cor-status-recebido-fundo: #dbe6f5;
+    --cor-status-recebido-texto: #123a6b;
+    --cor-status-em-preparo-fundo: #ffdcc3;
+    --cor-status-em-preparo-texto: #6e3900;
+    --cor-status-saiu-entrega-fundo: #e3dcf5;
+    --cor-status-saiu-entrega-texto: #3d2a70;
+    --cor-status-entregue-fundo: #c9ecd2;
+    --cor-status-entregue-texto: #0f5127;
+    --cor-status-retirado-fundo: #c9ecd2;
+    --cor-status-retirado-texto: #0f5127;
+    --cor-status-cancelado-fundo: #ffdad6;
+    --cor-status-cancelado-texto: #93000a;
+
+    /* --- Tipografia: famílias ------------------------------------------
+       Arquivos hospedados localmente em assets/fonts/ (FSD 3.4).          */
+    --fonte-titulo: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --fonte-texto: 'Work Sans', system-ui, -apple-system, sans-serif;
+
+    /* --- Tipografia: escala -------------------------------------------- */
+    --tipo-display-lg-tamanho: 48px;
+    --tipo-display-lg-peso: 800;
+    --tipo-display-lg-altura: 56px;
+    --tipo-display-lg-espacamento: -0.02em;
+
+    --tipo-headline-lg-tamanho: 32px;
+    --tipo-headline-lg-peso: 700;
+    --tipo-headline-lg-altura: 40px;
+    --tipo-headline-lg-espacamento: -0.01em;
+
+    --tipo-headline-lg-mobile-tamanho: 24px;
+    --tipo-headline-lg-mobile-peso: 700;
+    --tipo-headline-lg-mobile-altura: 32px;
+
+    --tipo-headline-md-tamanho: 20px;
+    --tipo-headline-md-peso: 600;
+    --tipo-headline-md-altura: 28px;
+
+    --tipo-body-lg-tamanho: 18px;
+    --tipo-body-lg-peso: 400;
+    --tipo-body-lg-altura: 28px;
+
+    --tipo-body-md-tamanho: 16px;
+    --tipo-body-md-peso: 400;
+    --tipo-body-md-altura: 24px;
+
+    --tipo-body-sm-tamanho: 14px;
+    --tipo-body-sm-peso: 400;
+    --tipo-body-sm-altura: 20px;
+
+    --tipo-label-md-tamanho: 14px;
+    --tipo-label-md-peso: 600;
+    --tipo-label-md-altura: 16px;
+    --tipo-label-md-espacamento: 0.05em;
+
+    --tipo-label-sm-tamanho: 12px;
+    --tipo-label-sm-peso: 500;
+    --tipo-label-sm-altura: 14px;
+
+    /* --- Raios de borda ------------------------------------------------
+       Valores do YAML. A aplicação segue o mapeamento obrigatório do
+       DESIGN.md ("Raios de borda"): 12px em botões, campos e cards
+       pequenos; 24px em banners, cards grandes, modais e bottom sheets;
+       999px em chips e barras de busca. Os apelidos rounded-lg/rounded-xl
+       do texto descritivo são ignorados.                                   */
+    --raio-sm: 0.25rem;   /*  4px */
+    --raio-padrao: 0.5rem; /*  8px */
+    --raio-md: 0.75rem;   /* 12px — botões, inputs, cards pequenos */
+    --raio-lg: 1rem;      /* 16px */
+    --raio-xl: 1.5rem;    /* 24px — banners, cards grandes, modais, sheets */
+    --raio-full: 9999px;  /* chips e barras de busca */
+
+    /* --- Espaçamento: escala linear de 8px ----------------------------- */
+    --esp-base: 8px;
+    --esp-xs: 4px;
+    --esp-sm: 12px;
+    --esp-md: 16px;
+    --esp-lg: 24px;
+    --esp-xl: 32px;
+    --esp-gutter: 16px;
+    --esp-margem-mobile: 16px;
+    --esp-margem-desktop: 64px;
+
+    /* --- Layout --------------------------------------------------------- */
+    --largura-maxima: 1280px;
+
+    /* --- Elevação (DESIGN.md, "Elevation & Depth") --------------------- */
+    --elevacao-2: 0px 4px 20px rgba(0, 0, 0, 0.05);   /* cards */
+    --elevacao-3: 0px 12px 40px rgba(0, 0, 0, 0.12);  /* modais e sheets */
+}

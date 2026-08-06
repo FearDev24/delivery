@@ -1,0 +1,92 @@
+# STATUS — Devorandos
+
+**Última atualização:** 06/08/2026
+**Fase atual:** Fase 2 — Banco de dados e migrations (não iniciada)
+**Próximo passo recomendado:** construir `database/migrar.php` e as migrations da seção 11.4 do FSD, conforme a Fase 2 de `docs/PLANO.md`.
+
+---
+
+## Estado atual do projeto
+
+O terreno está preparado. A estrutura de pastas, as proteções de acesso, o arquivo de entrada, a configuração de ambiente e os tokens do design system estão criados e verificados no navegador. **Nenhuma funcionalidade de negócio foi construída** — isso começa na Fase 2.
+
+O que já funciona hoje:
+
+- `index.php` carrega a configuração, aplica o fuso `America/Sao_Paulo`, emite os cabeçalhos de segurança e inicia a sessão.
+- As pastas internas (`config/`, `app/`, `database/`, `storage/`, `docs/`) respondem **404** pelo navegador.
+- Bootstrap, Bootstrap Icons, Plus Jakarta Sans e Work Sans carregam **de cópia local**, sem nenhuma requisição a host externo.
+- Os tokens do `docs/DESIGN.md` estão em `assets/css/tokens.css`, e `assets/css/app.css` já traz a tipografia, os raios 12/24/999px e os chips de status.
+
+---
+
+## Fases
+
+### ✅ Fase 0 — Insumos externos (Etapa 0 do FSD) — **concluída**
+
+- [x] Bootstrap 5.3.8 (CSS + JS bundle minificados) em `assets/vendor/bootstrap/`
+- [x] Bootstrap Icons 1.13.1 (CSS + `.woff2`/`.woff`) em `assets/vendor/bootstrap-icons/`, com os caminhos apontando só para arquivos locais
+- [x] Plus Jakarta Sans e Work Sans (`.woff2` variáveis, subconjuntos latin e latin-ext) em `assets/fonts/`
+- [x] Imagem placeholder em `assets/img/placeholder.svg`, nas cores do design
+- [x] Verificado: nenhuma referência a host externo em tempo de execução
+
+### ✅ Fase 1 — Estrutura base (Etapa 1 do FSD) — **concluída**
+
+- [x] Estrutura de pastas da seção 5.2 do FSD
+- [x] `index.php` com `APP_INICIADA`, configuração, fuso horário, cabeçalhos de segurança e sessão
+- [x] `config/config.exemplo.php` versionado e `config/config.php` real (não versionado)
+- [x] `.htaccess` da raiz com roteamento, `Options -Indexes` e cabeçalhos de segurança
+- [x] `.htaccess` de bloqueio (resposta 404) em `config/`, `app/`, `database/`, `database/migrations/`, `database/exportado/`, `storage/`, `storage/logs/` e `docs/`
+- [x] `.htaccess` de `uploads/` bloqueando execução de scripts e servindo apenas imagens
+- [x] Verificação de `APP_INICIADA` em todo arquivo PHP interno criado
+- [x] `app/Helpers/url.php` com URL base dinâmica, compatível com qualquer subpasta
+- [x] `assets/css/tokens.css` e `assets/css/app.css`
+- [x] `.gitignore` protegendo `config/config.php`, `storage/logs/`, `database/exportado/` e `uploads/`
+
+**Verificações executadas em 06/08/2026:**
+
+| Verificação | Resultado |
+|---|---|
+| `http://localhost/SistemaDelivery/` | 200, página de verificação com os 8 itens em OK |
+| `config/config.php`, `app/`, `database/`, `storage/logs/`, `docs/`, `docs/FSD.md` | 404 |
+| `assets/` e fontes locais | 200 |
+| Fuso horário da aplicação | `-03` (America/Sao_Paulo), independente do servidor |
+| Requisições a host externo | nenhuma |
+
+### ⬜ Fase 2 — Banco de dados e migrations (Etapa 2 do FSD) — **não iniciada**
+
+- [ ] `database/migrar.php` com recusa de execução por web
+- [ ] Comandos `aplicar`, `situacao`, `reverter`, `exportar-sql`
+- [ ] Tabela de controle `migrations`
+- [ ] 21 migrations na ordem da seção 11.4
+- [ ] Campos de auditoria e soft delete
+- [ ] Índices da seção 11.5
+- [ ] Seeds: administrador inicial com senha provisória e configurações padrão
+
+### ⬜ Fase 3 — Infraestrutura MVC e roteamento — não iniciada
+### ⬜ Fase 4 — Autenticação — não iniciada
+### ⬜ Fase 5 — Cardápio e produtos — não iniciada
+### ⬜ Fase 6 — Carrinho, checkout e pedido — não iniciada
+### ⬜ Fase 7 — Painel administrativo de pedidos — não iniciada
+### ⬜ Fase 8 — Cancelamento, pagamento e WhatsApp — não iniciada
+### ⬜ Fase 9 — Promoções e banners — não iniciada
+### ⬜ Fase 10 — Meus pedidos, avaliação e perfil — não iniciada
+### ⬜ Fase 11 — Estoque, financeiro e faturamento — não iniciada
+### ⬜ Fase 12 — Clientes e avaliações (administração) — não iniciada
+### ⬜ Fase 13 — Taxas, horários e configurações — não iniciada
+### ⬜ Fase 14 — Logs — não iniciada
+### ⬜ Fase 15 — Revisão de segurança — não iniciada
+### ⬜ Fase 16 — Qualidade e compatibilidade — não iniciada
+### ⬜ Fase 17 — Preparação para o deploy — não iniciada
+
+O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto e áreas alteradas) está em `docs/PLANO.md`.
+
+---
+
+## Decisões e pendências desta etapa
+
+1. **Credenciais locais.** `config/config.php` foi criado com o padrão do XAMPP: `localhost`, usuário `root`, senha vazia, banco `devorandos`. **O banco `devorandos` ainda não existe** — será criado na Fase 2, antes de rodar as migrations.
+2. **`ADMIN_EMAIL_INICIAL`.** Está como `admin@localhost` no ambiente local. Precisa ser trocado por um e-mail real antes de rodar o seed do administrador (Fase 2), porque é para ele que a recuperação de senha será enviada.
+3. **Placeholder em SVG.** A imagem padrão foi criada como `assets/img/placeholder.svg`, com as cores do design. SVG é um asset do projeto, servido localmente; a restrição de JPG/PNG/WebP do FSD 21.2 vale para os **uploads** do administrador, não para os assets internos.
+4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
+5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
+6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.

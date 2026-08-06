@@ -1,0 +1,77 @@
+# =============================================================================
+# Devorandos — como o Git deve tratar cada tipo de arquivo.
+#
+# Por que isso importa: o projeto é escrito no Windows (XAMPP) e publicado num
+# servidor Linux (Hostnet). Sem esta padronização, o Git pode gravar as quebras
+# de linha do Windows (CRLF) dentro dos arquivos e quebrar coisas no servidor —
+# em especial os arquivos .htaccess. Aqui todo texto é normalizado para LF no
+# repositório, que é o padrão do servidor.
+# =============================================================================
+
+# Padrão: o Git detecta o que é texto e normaliza para LF no repositório.
+* text=auto eol=lf
+
+# -----------------------------------------------------------------------------
+# Código e conteúdo do projeto — sempre texto, sempre LF
+# -----------------------------------------------------------------------------
+*.php    text eol=lf
+*.css    text eol=lf
+*.js     text eol=lf
+*.html   text eol=lf
+*.svg    text eol=lf
+*.md     text eol=lf
+*.txt    text eol=lf
+*.json   text eol=lf
+*.sql    text eol=lf
+*.xml    text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+
+# -----------------------------------------------------------------------------
+# Arquivos de configuração do servidor Apache — LF obrigatório
+# -----------------------------------------------------------------------------
+.htaccess      text eol=lf
+.htpasswd      text eol=lf
+*.htaccess     text eol=lf
+.gitignore     text eol=lf
+.gitattributes text eol=lf
+
+# -----------------------------------------------------------------------------
+# Scripts de terminal
+#   .sh precisa de LF para rodar no Linux; .bat e .ps1 precisam de CRLF no Windows.
+# -----------------------------------------------------------------------------
+*.sh   text eol=lf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# -----------------------------------------------------------------------------
+# Binários — o Git não deve tentar converter nem comparar linha a linha
+# -----------------------------------------------------------------------------
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.eot    binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.pdf    binary
+*.zip    binary
+*.gz     binary
+*.7z     binary
+
+# -----------------------------------------------------------------------------
+# Bibliotecas de terceiros em cópia local (Bootstrap e Bootstrap Icons).
+# Continuam versionadas, como exige o FSD 3.4, mas ficam fora das estatísticas
+# de linguagem do GitHub e não poluem a comparação de alterações.
+# -----------------------------------------------------------------------------
+assets/vendor/** linguist-vendored
+assets/vendor/**/*.min.css -diff
+assets/vendor/**/*.min.js  -diff
+
+# Os mockups de referência não são código do projeto (docs/INSUMOS.md).
+docs/referencias/** linguist-documentation
