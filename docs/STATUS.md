@@ -19,6 +19,28 @@ O que já funciona hoje:
 
 ---
 
+## Controle de versão e backup — **concluído em 06/08/2026**
+
+| Item | Situação |
+|---|---|
+| Repositório Git | **Inicializado** nesta etapa (o projeto ainda não tinha Git). Ramo principal: `main` |
+| `.gitignore` | **Revisado e ampliado**: segredos, chaves, certificados, logs, dumps e backups de banco, temporários, caches, arquivos do sistema operacional e configurações de editor |
+| `.gitattributes` | **Criado**: normaliza todo texto para LF no repositório (o servidor é Linux, a máquina de desenvolvimento é Windows) e marca fontes e imagens como binários |
+| Conferência de segredos | **Feita antes do commit**, com `git add --dry-run` e `git check-ignore`. Nenhum arquivo sensível entrou |
+| Commit desta etapa | `75be980` — "Estrutura inicial do projeto" (71 arquivos) |
+| Repositório remoto | `https://github.com/FearDev24/delivery.git` — **privado** (confirmado: responde 404 sem autenticação) |
+| Push | **Realizado.** `main` local acompanha `origin/main` |
+
+**Fora do Git, de propósito:** `config/config.php` (credenciais reais), `storage/logs/`, `database/exportado/` e o conteúdo de `uploads/`. As pastas continuam no repositório por meio dos arquivos `.gitkeep` e `.htaccess`, porque a aplicação precisa que elas existam.
+
+**Dentro do Git, de propósito:** `assets/vendor/` e `assets/fonts/`. O FSD 3.4 exige cópia local versionada — como não há Composer, npm nem build step, o que não estiver no Git não existe em produção.
+
+> **Atenção ao publicar na Hostnet:** o `config/config.php` **não vem pelo Git**. Ele precisa ser criado à mão no servidor, a partir do `config/config.exemplo.php`, com as credenciais de produção (Fase 17).
+
+**Rotina a cada fase concluída:** `git add .` → `git commit -m "descreva a alteração"` → `git push`.
+
+---
+
 ## Fases
 
 ### ✅ Fase 0 — Insumos externos (Etapa 0 do FSD) — **concluída**
