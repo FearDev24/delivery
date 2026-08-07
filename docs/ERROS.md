@@ -17,6 +17,15 @@ Registro dos erros encontrados durante a construção e das soluções aplicadas
 
 ---
 
+## 07/08/2026 - Tela 404 exibia o caminho interno do arquivo
+
+- **Sintoma:** ao acessar uma rota inexistente, a tela 404 mostrava, além da mensagem genérica, um bloco com `C:\xampp\htdocs\SistemaDelivery\app\Core\ErroHttp.php:46` e a pilha de chamadas.
+- **Causa:** o tratador de erros montava o bloco de detalhe técnico para **qualquer** código de erro sempre que `APP_DEBUG` estivesse ligado. A intenção era ajudar no desenvolvimento, mas 404 e 403 não são defeitos: são respostas previstas do sistema. Além de inútil, o bloco expunha a estrutura de pastas — exatamente o que o FSD 24.5 proíbe.
+- **Solução aplicada:** o detalhe técnico passou a aparecer **somente no erro 500**, e ainda assim só com `APP_DEBUG` ligado e `APP_ENV` diferente de `producao`. As telas 403 e 404 são genéricas em qualquer ambiente. Verificado depois com `APP_ENV = 'producao'`: nenhuma ocorrência de caminho, pilha ou mensagem de exceção na resposta.
+- **Como evitar no futuro:** "modo desenvolvimento" não é permissão para exibir tudo. Antes de mostrar qualquer detalhe técnico numa tela, perguntar se aquela tela representa um **defeito** — se não representar, a informação não tem para que servir ali.
+
+---
+
 ## 07/08/2026 - Seed do administrador recusou o e-mail `admin@localhost`
 
 - **Sintoma:** as 21 migrations aplicaram sem erro e as 12 configurações foram criadas, mas o executor terminou com `ERRO: ADMIN_EMAIL_INICIAL inválido em config/config.php: admin@localhost` e o administrador não foi criado.

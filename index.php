@@ -28,15 +28,12 @@ require $arquivoConfig;
 //    inicialização (FSD 20.3). Nunca herdar o fuso do servidor.
 date_default_timezone_set(APP_TIMEZONE);
 
-// 4) Exibição de erros conforme o ambiente (FSD 20.2).
-if (APP_ENV === 'producao' || !APP_DEBUG) {
-    ini_set('display_errors', '0');
-    ini_set('log_errors', '1');
-    error_reporting(E_ALL);
-} else {
-    ini_set('display_errors', '1');
-    error_reporting(E_ALL);
-}
+// 4) Exibição de erros conforme o ambiente (FSD 20.2). Mesmo em
+//    desenvolvimento a saída passa pelo tratador, para que nenhuma mensagem
+//    do PHP escape direto para a tela.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
 
 // 5) Cabeçalhos HTTP de segurança em todas as respostas (FSD 24.8).
 header('X-Content-Type-Options: nosniff');
@@ -44,7 +41,7 @@ header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 
 // 6) Sessão. A separação entre sessão de cliente e de administrador
-//    (FSD 15.9) é tratada na camada de autenticação, na Etapa 4.
+//    (FSD 15.9) é tratada na camada de autenticação, na Fase 4.
 if (session_status() === PHP_SESSION_NONE) {
     // Definido pela aplicação, nunca herdado do php.ini da hospedagem (FSD 15.6).
     // Recusa identificador de sessão não gerado pelo servidor (fixação de sessão).
@@ -58,10 +55,23 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/*
- * A partir daqui entram o autoload, o Roteador e o Controller base,
- * construídos na Etapa 3 do FSD (seção 25). Enquanto isso, a página abaixo
- * apenas confirma que a estrutura base está de pé — é a verificação da
- * Etapa 1 do FSD.
- */
-require __DIR__ . '/app/Views/publico/base-instalada.php';
+// 7) Carregamento de classes e funções de apoio.
+require __DIR__ . '/app/Core/Autoload.php';
+registrarAutoload();
+
+require __DIR__ . '/app/Helpers/url.php';
+
+// 8) Tratamento global de erros — a partir daqui, nenhum erro chega cru à
+//    tela: todos passam pelas telas 403, 404 e 500 (FSD 19.1 e 24.5).
+App\Core\TratadorErros::registrar();
+
+// 9) Rotas e despacho da requisição.
+$roteador = new App\Core\Roteador();
+
+$registrarRotas = require __DIR__ . '/app/rotas.php';
+$registrarRotas($roteador);
+
+$roteador->despachar(
+    $_SERVER['REQUEST_METHOD'] ?? 'GET',
+    (string) ($_GET['rota'] ?? '')
+);

@@ -233,3 +233,191 @@ h1, h2, h3, h4, h5, h6,
 .status-entregue     { background: var(--cor-status-entregue-fundo);     color: var(--cor-status-entregue-texto); }
 .status-retirado     { background: var(--cor-status-retirado-fundo);     color: var(--cor-status-retirado-texto); }
 .status-cancelado    { background: var(--cor-status-cancelado-fundo);    color: var(--cor-status-cancelado-texto); }
+
+/* -------------------------------------------------------------------------
+   Layout base da área pública (Fase 3)
+   ------------------------------------------------------------------------- */
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.secao {
+    padding-block: var(--esp-lg);
+}
+
+/* Cabeçalho ---------------------------------------------------------------- */
+
+.cabecalho-publico {
+    background-color: var(--cor-surface-container-lowest);
+    box-shadow: var(--elevacao-2);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.cabecalho-publico__interno {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-md);
+    min-height: 64px;
+}
+
+.cabecalho-publico__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-sm);
+    font-family: var(--fonte-titulo);
+    font-size: var(--tipo-headline-md-tamanho);
+    font-weight: var(--tipo-headline-md-peso);
+    color: var(--cor-primary);
+    text-decoration: none;
+}
+
+.cabecalho-publico__menu {
+    display: flex;
+    gap: var(--esp-xs);
+}
+
+.menu-item {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding-inline: var(--esp-md);
+    border-radius: var(--raio-full);
+    color: var(--cor-on-surface);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+    background-color: var(--cor-surface-container);
+    color: var(--cor-on-surface);
+}
+
+.menu-item--ativo {
+    background-color: var(--cor-primary);
+    color: var(--cor-on-primary);
+}
+
+.menu-item--ativo:hover,
+.menu-item--ativo:focus-visible {
+    background-color: var(--cor-primary-container);
+    color: var(--cor-on-primary);
+}
+
+/* Rodapé ------------------------------------------------------------------- */
+
+.rodape-publico {
+    flex-shrink: 0;
+    padding-block: var(--esp-lg);
+    background-color: var(--cor-surface-container);
+    color: var(--cor-on-surface-variant);
+    text-align: center;
+}
+
+.rodape-publico p {
+    margin: 0;
+}
+
+/* Home --------------------------------------------------------------------- */
+
+.destaque-home {
+    padding: var(--esp-xl);
+}
+
+.destaque-home__texto {
+    margin-block: var(--esp-sm) var(--esp-lg);
+    color: var(--cor-on-surface-variant);
+}
+
+/* Estado vazio ------------------------------------------------------------- */
+
+.estado-vazio {
+    margin-top: var(--esp-lg);
+    padding: var(--esp-xl);
+    text-align: center;
+}
+
+.estado-vazio__imagem {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    margin-bottom: var(--esp-md);
+    opacity: 0.85;
+}
+
+.estado-vazio__texto {
+    margin-block: var(--esp-sm) var(--esp-lg);
+    color: var(--cor-on-surface-variant);
+}
+
+/* Telas de erro ------------------------------------------------------------ */
+
+.pagina-centralizada {
+    justify-content: center;
+    padding-block: var(--esp-xl);
+}
+
+/* Sem isto o conteúdo esticaria e o cartão ficaria colado no topo. */
+.pagina-centralizada main {
+    flex: 0 0 auto;
+    margin-block: auto;
+}
+
+.tela-erro {
+    max-width: 640px;
+    margin-inline: auto;
+    padding: var(--esp-xl);
+    text-align: center;
+}
+
+.tela-erro__icone {
+    font-size: 48px;
+    color: var(--cor-primary);
+}
+
+.tela-erro__codigo {
+    margin-block: var(--esp-sm) var(--esp-xs);
+    color: var(--cor-on-surface-variant);
+    text-transform: uppercase;
+}
+
+.tela-erro__mensagem {
+    margin-block: var(--esp-sm) var(--esp-lg);
+    color: var(--cor-on-surface-variant);
+}
+
+.tela-erro__referencia {
+    margin-bottom: var(--esp-lg);
+    padding: var(--esp-sm);
+    border-radius: var(--raio-md);
+    background-color: var(--cor-surface-container);
+    color: var(--cor-on-surface-variant);
+}
+
+.tela-erro__tecnico {
+    margin-top: var(--esp-xl);
+    padding: var(--esp-md);
+    border-radius: var(--raio-md);
+    background-color: var(--cor-error-container);
+    color: var(--cor-on-error-container);
+    text-align: left;
+}
+
+.tela-erro__tecnico pre {
+    max-height: 320px;
+    overflow: auto;
+    margin: var(--esp-sm) 0 0;
+    font-size: var(--tipo-label-sm-tamanho);
+    white-space: pre-wrap;
+    word-break: break-word;
+}

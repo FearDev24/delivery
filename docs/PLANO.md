@@ -81,12 +81,12 @@
 **Objetivo:** ter o núcleo da aplicação funcionando: rota → controller → model → view.
 
 **Checklist**
-- [ ] `app/Core/Roteador.php`, `Controlador.php`, `Modelo.php`, `Banco.php` (PDO), `Visao.php`.
-- [ ] Autoload das classes, sem Composer.
-- [ ] Função única de geração de URL, funcionando em subpasta e sem `mod_rewrite` (FSD 5.5) — já iniciada em `app/Helpers/url.php`.
-- [ ] Layout base e parciais em `app/Views/layouts/` e `app/Views/parciais/`.
-- [ ] Telas de erro 403, 404 e 500 (tela A21), sem detalhe técnico.
-- [ ] Rotas públicas básicas: home e cardápio vazio.
+- [x] `app/Core/Roteador.php`, `Controlador.php`, `Modelo.php`, `Banco.php` (PDO), `Visao.php`.
+- [x] Autoload das classes, sem Composer.
+- [x] Função única de geração de URL, funcionando em subpasta e sem `mod_rewrite` (FSD 5.5) — já iniciada em `app/Helpers/url.php`.
+- [x] Layout base e parciais em `app/Views/layouts/` e `app/Views/parciais/`.
+- [x] Telas de erro 403, 404 e 500 (tela A21), sem detalhe técnico.
+- [x] Rotas públicas básicas: home e cardápio vazio.
 
 **Critérios de pronto**
 - A home abre sem erros e usa o layout base.

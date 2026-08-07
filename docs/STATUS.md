@@ -1,21 +1,27 @@
 # STATUS — Devorandos
 
 **Última atualização:** 07/08/2026
-**Fase atual:** Fase 3 — Infraestrutura MVC e roteamento (não iniciada)
-**Próximo passo recomendado:** construir o Roteador, o Controller base, o Model base, a classe `Banco` (PDO), o sistema de views e as telas de erro, conforme a Fase 3 de `docs/PLANO.md`.
+**Fase atual:** Fase 4 — Autenticação (não iniciada)
+**Próximo passo recomendado:** construir cadastro de cliente, login, logout, recuperação de senha, bloqueio por tentativas e proteção de rotas, conforme a Fase 4 de `docs/PLANO.md`.
+
+> **Antes de começar a Fase 4, confirmar a decisão do item "Atenção para a Fase 4" no fim deste arquivo:** no XAMPP a função `mail()` não entrega mensagem, então o link de recuperação de senha precisa de um caminho de teste local.
 
 ---
 
 ## Estado atual do projeto
 
-O terreno está preparado. A estrutura de pastas, as proteções de acesso, o arquivo de entrada, a configuração de ambiente e os tokens do design system estão criados e verificados no navegador. **Nenhuma funcionalidade de negócio foi construída** — isso começa na Fase 2.
+A base do sistema está de pé: estrutura de pastas, proteções de acesso, banco de dados completo e o núcleo MVC funcionando de ponta a ponta. **Nenhuma regra de negócio foi construída ainda** — cadastro, login, cardápio e pedido começam na Fase 4.
 
 O que já funciona hoje:
 
-- `index.php` carrega a configuração, aplica o fuso `America/Sao_Paulo`, emite os cabeçalhos de segurança e inicia a sessão.
+- `index.php` carrega a configuração, aplica o fuso `America/Sao_Paulo`, emite os cabeçalhos de segurança, inicia a sessão e **roteia a requisição**.
+- O ciclo rota → controller → model → view está completo, com autoload próprio e sem Composer.
+- As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
+- As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
+- O nome da loja vem da configuração `loja.nome`, nunca escrito de forma fixa no código.
 - As pastas internas (`config/`, `app/`, `database/`, `storage/`, `docs/`) respondem **404** pelo navegador.
 - Bootstrap, Bootstrap Icons, Plus Jakarta Sans e Work Sans carregam **de cópia local**, sem nenhuma requisição a host externo.
-- Os tokens do `docs/DESIGN.md` estão em `assets/css/tokens.css`, e `assets/css/app.css` já traz a tipografia, os raios 12/24/999px e os chips de status.
+- Os tokens do `docs/DESIGN.md` estão em `assets/css/tokens.css`, e `assets/css/app.css` traz a tipografia, os raios 12/24/999px, os chips de status e o layout base.
 
 ---
 
@@ -120,7 +126,41 @@ O que já funciona hoje:
 | `database/migrar.php`, `migrations/`, `seeds/`, `exportado/` pelo navegador | **404** |
 | Arquivo `.sql` gerado no Git | ignorado por `*.sql` |
 
-### ⬜ Fase 3 — Infraestrutura MVC e roteamento — não iniciada
+### ✅ Fase 3 — Infraestrutura MVC e roteamento (Etapa 3 do FSD) — **concluída em 07/08/2026**
+
+- [x] `app/Core/`: `Autoload.php`, `Banco.php` (PDO), `Modelo.php`, `Visao.php`, `Controlador.php`, `Roteador.php`, `ErroHttp.php` e `TratadorErros.php`
+- [x] Autoload próprio, sem Composer: o namespace `App\` espelha a pasta `app/`
+- [x] Tabela de rotas em `app/rotas.php` — rota não declarada responde 404
+- [x] Layout base (`app/Views/layouts/publico.php`) e layout enxuto para erros (`minimo.php`), com as 4 folhas de estilo na ordem obrigatória do FSD 3.4
+- [x] Parciais: cabeçalho, rodapé e corpo compartilhado das telas de erro
+- [x] Telas de erro 403, 404 e 500 (tela A21), genéricas
+- [x] Rotas públicas: home (T01, versão da fase) e cardápio no estado vazio (T02)
+- [x] `app/Models/Configuracao.php` — leitura de `configuracoes` com valor padrão de fallback (FSD 9.7). É o que faz o nome da loja vir de `loja.nome` e nunca ficar fixo no código
+- [x] `index.php` passou a rotear; a página temporária de verificação da Fase 1 foi removida
+- [x] CSS do layout base acrescentado a `assets/css/app.css`, com os tokens do design
+
+**Verificações executadas em 07/08/2026:**
+
+| Verificação | Resultado |
+|---|---|
+| Sintaxe de todos os arquivos PHP | sem erros |
+| `/` e `/cardapio` | **200**, layout base aplicado, nome da loja vindo de `loja.nome` |
+| `/index.php?rota=cardapio` (sem `mod_rewrite`) | **200** — mesma tela |
+| `/cardapio/` e `///cardapio//` | **200** — rota normalizada |
+| `/rota-que-nao-existe` | **404** com a tela do sistema |
+| `/app/Core/Roteador.php` | **404** |
+| Erro forçado numa rota de teste | **500** com a tela do sistema e código de referência |
+| Arquivo de contingência `storage/logs/erros-2026-08.log` | criado, com os 10 campos da seção 19.1 e o mesmo código de referência da tela |
+| 403 e 404 gravam no log de erros? | **não** — são respostas previstas, não defeito (o log de segurança entra na Fase 14) |
+| Tela 500 com `APP_ENV = 'producao'` | mensagem genérica, **0 ocorrências** de caminho, pilha ou mensagem de exceção |
+| Banco derrubado de propósito | tela 500 renderizou normalmente, com o nome da loja vindo do valor padrão; nada de `SQLSTATE` ou `PDO` na resposta |
+| SQL em views / HTML em controllers / banco em views | **nenhuma ocorrência** |
+| Guarda `APP_INICIADA` nos arquivos internos | presente em todos |
+| Parâmetro posicional no Model | **recusado** com exceção (FSD 24.3) |
+| Cabeçalhos de segurança | os três presentes |
+| Console do navegador / requisições externas | sem erros; apenas recursos locais |
+| Responsividade em 375px | cabeçalho, cartões e rodapé sem quebra |
+
 ### ⬜ Fase 4 — Autenticação — não iniciada
 ### ⬜ Fase 5 — Cardápio e produtos — não iniciada
 ### ⬜ Fase 6 — Carrinho, checkout e pedido — não iniciada
@@ -157,7 +197,19 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 10. **Três índices a mais em `pedidos`.** `endereco_id`, `pagamento_confirmado_por` e `cancelado_por` ganharam índice porque o **MySQL cria automaticamente** um índice para toda coluna com chave estrangeira. Não são escolha do projeto; são consequência das FKs que o próprio FSD exige.
 11. **Seeds idempotentes.** Rodar `aplicar` de novo não sobrescreve configuração que o administrador já ajustou, e não recria o administrador. O seed do administrador só age quando **não existe nenhum** usuário com perfil `administrador`.
 12. **A senha provisória aparece uma única vez.** Ela é gerada com `random_int` sobre um alfabeto sem caracteres ambíguos (`0/O`, `1/l/I`), porque é anotada à mão a partir do terminal. Não vai para log, nem para arquivo, nem para o SQL exportado. Se for perdida, o caminho é recriar o administrador.
+
 13. **`exportar-sql` não cria o administrador.** É exigência do FSD 11.4. O arquivo leva estrutura e configurações; o administrador de produção nasce por linha de comando ou é inserido à mão pelo responsável técnico.
+
+### Decisões da Fase 3 (07/08/2026)
+
+14. **Rotas declaradas, nunca deduzidas da URL.** O roteador não converte pedaço de endereço em nome de classe. Só responde o que está escrito em `app/rotas.php`; qualquer outra coisa é 404. Isso fecha a porta para alguém alcançar uma classe interna inventando um endereço.
+15. **A tabela de rotas ficou em `app/rotas.php`.** A estrutura da seção 5.2 do FSD é "sugerida" e não previa esse arquivo. A alternativa era declarar as rotas dentro do `index.php`, que cresceria a cada uma das 14 fases restantes. O arquivo é interno, bloqueado por `.htaccess` e com a guarda `APP_INICIADA`.
+16. **Handler de erros antecipado, com log só em arquivo.** A tela 500 da Fase 3 não teria como existir sem alguém para capturar o erro. O handler grava no arquivo de contingência previsto no FSD 19.1. **O `Registrador.php`, a gravação na tabela `logs_erro`, o log de segurança e a tela A20 continuam na Fase 14** — nada disso foi antecipado.
+17. **O Model recusa parâmetro posicional.** `Modelo::executar()` verifica que toda chave começa com `:` e lança exceção se não começar. O FSD 24.3 exige parâmetros nomeados; assim a exigência deixa de depender de memória e passa a ser cobrada pelo código.
+18. **Menu público reduzido de propósito.** A seção 16.2 do FSD lista Início, Cardápio, Entrar/Cadastrar-se e Carrinho. Os dois últimos só aparecem quando as telas existirem (Fases 4 e 6) — link para rota inexistente daria 404 e confundiria quem estiver testando.
+19. **A página `base-instalada.php` foi removida.** Era a verificação temporária da Fase 1 e o próprio arquivo dizia que seria substituída pela home na Etapa 3. O que ela conferia está registrado neste arquivo, e ela continua no histórico do Git.
+
+---
 
 ---
 
@@ -171,7 +223,7 @@ O projeto roda **inteiramente local**, para teste. Não há publicação previst
 | MySQL | Ativo na porta 3306 |
 | PHP | 8.0.30 (CLI e módulo do Apache) |
 | Extensões | `pdo_mysql`, `mbstring`, `fileinfo`, `openssl` — todas presentes |
-| Banco `devorandos` | **Ainda não criado** (Fase 2) |
+| Banco `devorandos` | **Criado em 07/08/2026**, com as 22 tabelas, as 12 configurações e o administrador inicial |
 
 **Subir o ambiente:** abrir o XAMPP Control Panel e iniciar **Apache** e **MySQL**. Sem eles, `http://localhost/SistemaDelivery/` não responde.
 
