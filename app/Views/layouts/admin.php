@@ -40,6 +40,16 @@ $csrfToken = $csrfToken ?? '';
             </a>
 
             <?php if ($adminLogado !== null): ?>
+                <?php // O menu cresce conforme as telas nascem (FSD 16.2). ?>
+                <nav class="cabecalho-publico__menu menu-admin" aria-label="Menu administrativo">
+                    <a href="<?= url('admin/categorias') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'categorias' ? ' menu-item--ativo' : '' ?>">Categorias</a>
+                    <a href="<?= url('admin/produtos') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'produtos' ? ' menu-item--ativo' : '' ?>">Produtos</a>
+                    <a href="<?= url('admin/adicionais') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'adicionais' ? ' menu-item--ativo' : '' ?>">Adicionais</a>
+                </nav>
+
                 <div class="cabecalho-publico__menu">
                     <span class="menu-usuario">
                         <i class="bi bi-person-badge" aria-hidden="true"></i>

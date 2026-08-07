@@ -159,8 +159,102 @@ final class Validador
     }
 
     // ---------------------------------------------------------------------
+    // Campos gerais de cadastro
+    // ---------------------------------------------------------------------
+
+    /**
+     * Texto obrigatório, com tamanho mínimo e máximo.
+     */
+    public function texto(string $campo, string $valor, int $minimo, int $maximo, string $rotulo): void
+    {
+        $tamanho = mb_strlen(trim($valor));
+
+        if ($tamanho === 0) {
+            $this->erro($campo, "Informe {$rotulo}.");
+        } elseif ($tamanho < $minimo) {
+            $this->erro($campo, ucfirst($rotulo) . " precisa ter pelo menos {$minimo} caracteres.");
+        } elseif ($tamanho > $maximo) {
+            $this->erro($campo, ucfirst($rotulo) . " pode ter no máximo {$maximo} caracteres.");
+        }
+    }
+
+    /**
+     * Texto opcional, só com limite de tamanho.
+     */
+    public function textoOpcional(string $campo, string $valor, int $maximo, string $rotulo): void
+    {
+        if (mb_strlen(trim($valor)) > $maximo) {
+            $this->erro($campo, ucfirst($rotulo) . " pode ter no máximo {$maximo} caracteres.");
+        }
+    }
+
+    /**
+     * Valor em dinheiro. Aceita tanto "12,50" quanto "12.50".
+     *
+     * @param bool $maiorQueZero Falso permite zero (caso dos adicionais, FSD 14.5).
+     */
+    public function preco(string $campo, string $valor, bool $maiorQueZero, string $rotulo): void
+    {
+        $numero = self::paraNumero($valor);
+
+        if ($numero === null) {
+            $this->erro($campo, "Informe {$rotulo} em números, por exemplo 12,50.");
+            return;
+        }
+
+        if ($maiorQueZero && $numero <= 0) {
+            $this->erro($campo, ucfirst($rotulo) . ' precisa ser maior que zero.');
+        } elseif (!$maiorQueZero && $numero < 0) {
+            $this->erro($campo, ucfirst($rotulo) . ' não pode ser negativo.');
+        } elseif ($numero > 99999999.99) {
+            $this->erro($campo, ucfirst($rotulo) . ' é alto demais.');
+        }
+    }
+
+    /**
+     * Número inteiro não negativo, usado na ordem de exibição.
+     */
+    public function inteiroNaoNegativo(string $campo, string $valor, int $maximo, string $rotulo): void
+    {
+        $limpo = trim($valor);
+
+        if ($limpo === '') {
+            return;
+        }
+
+        if (!ctype_digit($limpo)) {
+            $this->erro($campo, ucfirst($rotulo) . ' precisa ser um número inteiro.');
+        } elseif ((int) $limpo > $maximo) {
+            $this->erro($campo, ucfirst($rotulo) . " pode ir até {$maximo}.");
+        }
+    }
+
+    // ---------------------------------------------------------------------
     // Apoio
     // ---------------------------------------------------------------------
+
+    /**
+     * Converte texto de valor monetário em número, ou null se não for válido.
+     *
+     * Aceita "1.234,56" e "1234.56". A vírgula é tratada como separador
+     * decimal, que é como o usuário brasileiro digita.
+     */
+    public static function paraNumero(string $valor): ?float
+    {
+        $limpo = trim($valor);
+
+        if ($limpo === '') {
+            return null;
+        }
+
+        // Remove separador de milhar e troca a vírgula decimal por ponto.
+        if (strpos($limpo, ',') !== false) {
+            $limpo = str_replace('.', '', $limpo);
+            $limpo = str_replace(',', '.', $limpo);
+        }
+
+        return is_numeric($limpo) ? (float) $limpo : null;
+    }
 
     public static function somenteDigitos(string $valor): string
     {

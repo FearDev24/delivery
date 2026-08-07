@@ -14,12 +14,16 @@
 
 declare(strict_types=1);
 
+use App\Controllers\Admin\AdicionalControlador;
+use App\Controllers\Admin\CategoriaControlador;
 use App\Controllers\Admin\LoginControlador as LoginAdminControlador;
 use App\Controllers\Admin\PainelControlador;
+use App\Controllers\Admin\ProdutoControlador as ProdutoAdminControlador;
 use App\Controllers\Publico\CadastroControlador;
 use App\Controllers\Publico\CardapioControlador;
 use App\Controllers\Publico\HomeControlador;
 use App\Controllers\Publico\LoginControlador;
+use App\Controllers\Publico\ProdutoControlador;
 use App\Controllers\Publico\RecuperacaoSenhaControlador;
 use App\Controllers\Publico\SenhaProvisoriaControlador;
 use App\Core\Roteador;
@@ -59,7 +63,31 @@ return static function (Roteador $roteador): void {
 
     $roteador->get('admin', PainelControlador::class, 'inicial');
 
-    // Fase 5  — cardápio: categorias, produtos, adicionais e detalhe do produto
+    // --- Cardápio: gestão (FSD 12.2, telas A06, A07 e A08) ---------------
+    $roteador->get('admin/categorias', CategoriaControlador::class, 'listar');
+    $roteador->get('admin/categorias/novo', CategoriaControlador::class, 'formulario');
+    $roteador->get('admin/categorias/editar', CategoriaControlador::class, 'formulario');
+    $roteador->post('admin/categorias/salvar', CategoriaControlador::class, 'salvar');
+    $roteador->post('admin/categorias/alternar', CategoriaControlador::class, 'alternar');
+    $roteador->post('admin/categorias/excluir', CategoriaControlador::class, 'excluir');
+
+    $roteador->get('admin/produtos', ProdutoAdminControlador::class, 'listar');
+    $roteador->get('admin/produtos/novo', ProdutoAdminControlador::class, 'formulario');
+    $roteador->get('admin/produtos/editar', ProdutoAdminControlador::class, 'formulario');
+    $roteador->post('admin/produtos/salvar', ProdutoAdminControlador::class, 'salvar');
+    $roteador->post('admin/produtos/alternar', ProdutoAdminControlador::class, 'alternar');
+    $roteador->post('admin/produtos/excluir', ProdutoAdminControlador::class, 'excluir');
+
+    $roteador->get('admin/adicionais', AdicionalControlador::class, 'listar');
+    $roteador->get('admin/adicionais/novo', AdicionalControlador::class, 'formulario');
+    $roteador->get('admin/adicionais/editar', AdicionalControlador::class, 'formulario');
+    $roteador->post('admin/adicionais/salvar', AdicionalControlador::class, 'salvar');
+    $roteador->post('admin/adicionais/alternar', AdicionalControlador::class, 'alternar');
+    $roteador->post('admin/adicionais/excluir', AdicionalControlador::class, 'excluir');
+
+    // --- Cardápio: visão do cliente (FSD 12.1, tela T03) -----------------
+    $roteador->get('produto', ProdutoControlador::class, 'detalhe');
+
     // Fase 6  — carrinho, checkout e confirmação do pedido
     // Fase 10 — meus pedidos, avaliação, meus dados e endereços do cliente
 };

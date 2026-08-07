@@ -125,11 +125,11 @@
 **Objetivo:** cadastrar o cardápio na administração e exibi-lo ao visitante.
 
 **Checklist**
-- [ ] Telas A06 (categorias), A07 (produtos) e A08 (adicionais).
-- [ ] `Upload.php` com validação de tipo real por `finfo_file`, nome gerado pelo sistema e limite de 2 MB (FSD 21).
-- [ ] Telas T02 (cardápio) e T03 (detalhe do produto) com preço promocional e placeholder de imagem.
-- [ ] Vínculo produto ↔ adicionais.
-- [ ] Soft delete e ativação/desativação nas três entidades.
+- [x] Telas A06 (categorias), A07 (produtos) e A08 (adicionais).
+- [x] `Upload.php` com validação de tipo real por `finfo_file`, nome gerado pelo sistema e limite de 2 MB (FSD 21).
+- [x] Telas T02 (cardápio) e T03 (detalhe do produto) com preço promocional e placeholder de imagem.
+- [x] Vínculo produto ↔ adicionais.
+- [x] Soft delete e ativação/desativação nas três entidades.
 
 **Critérios de pronto**
 - Administrador cadastra produto com imagem e adicionais; o cardápio reflete imediatamente.

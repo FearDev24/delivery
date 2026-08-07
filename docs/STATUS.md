@@ -1,14 +1,14 @@
 # STATUS — Devorandos
 
 **Última atualização:** 07/08/2026
-**Fase atual:** Fase 5 — Cardápio e produtos (não iniciada)
-**Próximo passo recomendado:** construir a gestão de categorias, produtos e adicionais na área administrativa, o upload de imagens e o cardápio público, conforme a Fase 5 de `docs/PLANO.md`.
+**Fase atual:** Fase 6 — Carrinho, checkout e pedido (não iniciada)
+**Próximo passo recomendado:** construir o carrinho em sessão, o checkout com todas as validações no servidor e a gravação transacional do pedido, conforme a Fase 6 de `docs/PLANO.md`.
 
 ---
 
 ## Estado atual do projeto
 
-A base do sistema está de pé e o **acesso ao sistema funciona**: cadastro, login, recuperação de senha, sessão e proteção de rotas para os dois perfis. O cardápio, o pedido e as telas de gestão começam na Fase 5.
+O **cardápio já funciona de ponta a ponta**: o administrador cadastra categorias, produtos com foto e adicionais; o visitante navega, filtra e abre o detalhe do produto. O carrinho e o pedido começam na Fase 6.
 
 O que já funciona hoje:
 
@@ -18,6 +18,8 @@ O que já funciona hoje:
 - Recuperação de senha por link com token de uso único e validade de 2 horas.
 - Bloqueio temporário por excesso de tentativas, por e-mail e por IP.
 - Eventos de segurança gravados na tabela `logs_seguranca`.
+- Cardápio: categorias, produtos e adicionais na administração; cardápio e detalhe do produto para o cliente.
+- Upload de imagem com validação do tipo real do arquivo, nome gerado pelo sistema e limite de 2 MB.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
 - O nome da loja vem da configuração `loja.nome`, nunca escrito de forma fixa no código.
@@ -324,7 +326,66 @@ O Apache do XAMPP anuncia a própria versão no cabeçalho `Server` e no rodapé
 
 > O administrador original (`admin@devorandos.local`, id 1) continua com a senha provisória gerada na Fase 2. Se ela tiver sido perdida, defina uma nova pela linha de comando — o sistema exige a troca no primeiro acesso de qualquer forma.
 
-### ⬜ Fase 5 — Cardápio e produtos — não iniciada
+### ✅ Fase 5 — Cardápio e produtos (Etapa 5 do FSD) — **concluída em 07/08/2026**
+
+- [x] `app/Core/Upload.php` — tipo real por `finfo_file`, nome gerado pelo sistema, 2 MB, só JPG/PNG/WebP
+- [x] `app/Core/Auditoria.php` — autor sempre da sessão, nunca do formulário
+- [x] `app/Models/`: `CategoriaProduto.php`, `Produto.php`, `Adicional.php`
+- [x] Telas A06 (categorias), A07 (produtos, com filtros) e A08 (adicionais), cada uma com listagem, formulário, ativar/desativar e exclusão lógica
+- [x] Telas T02 (cardápio com chips, busca e agrupamento por categoria) e T03 (detalhe do produto)
+- [x] Vínculo produto ↔ adicionais, regravado em transação
+- [x] `app/Helpers/formato.php` — `moeda()` e `data_br()`, ponto único de formatação
+- [x] Menu administrativo com Categorias, Produtos e Adicionais
+
+**Verificações executadas em 07/08/2026** (50 checagens, todas com requisição HTTP real):
+
+| Verificação | Resultado observado |
+|---|---|
+| 12 rotas novas sem sessão administrativa | **todas** redirecionam ao login administrativo, inclusive os POST |
+| `/produto` sem id e com id inexistente | **404** |
+| **Upload: arquivo PHP com extensão `.jpg`** | **recusado** — "Envie uma imagem em JPG, PNG ou WebP". Produto não criado, **nada gravado no disco** |
+| **Upload: arquivo de texto com extensão `.jpg` e `Content-Type: image/jpeg`** | **recusado** pelo mesmo caminho — a extensão e o cabeçalho do navegador não são consultados |
+| **Upload: PNG válido de 3 MB** | **recusado** — "A imagem precisa ter no máximo 2 MB" |
+| Upload: PNG e JPG válidos | aceitos, gravados com nome de 32 caracteres hexadecimais gerado pelo sistema |
+| `finfo` testado direto na classe | `text/x-php` e `text/plain` recusados; `image/png` e `image/jpeg` aceitos |
+| **Substituição de imagem** | arquivo anterior **apagado do disco**; ficou 1 arquivo, servido por HTTP com **200** |
+| Preço promocional maior, igual ao preço, e preço zero | os três **recusados** com a mensagem correta |
+| Categoria inexistente no formulário de produto | recusada — "Escolha uma categoria ativa" |
+| Preço com vírgula (`4,50`) e preço zero em adicional | gravados como `4.50` e `0.00` |
+| Nome de categoria duplicado | recusado |
+| **Categoria com produtos disponíveis** | exclusão **bloqueada** com aviso; categoria vazia é excluída normalmente |
+| Exclusão lógica de produto | some do cardápio, detalhe responde **404**, registro **permanece** no banco |
+| Adicional desativado | deixa de ser oferecido no detalhe do produto |
+| Cardápio público | 3 produtos em 2 grupos, chips de categoria, preço original riscado e promocional em destaque |
+| Produto indisponível | continua no cardápio, com o texto "Indisponível no momento" |
+| Produto sem foto | recebe o placeholder do sistema |
+| Filtros e busca | categoria, texto, e `%` na busca **não** traz o cardápio inteiro (curinga escapado) |
+| Categoria inexistente na URL | ignorada, mostra o cardápio completo |
+| Acentuação de ponta a ponta | "Pão, hambúrguer… Ação" gravado e exibido íntegro; `&` e `<b>` escapados |
+| **XSS no nome do produto** em 3 telas (cardápio, detalhe e admin) | **0** scripts executáveis e **0** atributos `onerror` ativos nas três |
+| `PRECO_ALTERADO` no log de segurança | registrado: "preço 32,00 -> 35,00; promocional 27,90 -> nenhum" |
+| `REGISTRO_EXCLUIDO` no log de segurança | registrado para produto e para categoria |
+| Auditoria | `criado_por` = id do administrador da sessão; datas no fuso da aplicação |
+| Estilo medido no navegador | chip com raio **9999px**, preço original com `line-through`, promocional em `rgb(187, 0, 27)` |
+| Imagem enviada, carregada pelo navegador | `naturalWidth > 0` — a foto renderiza de verdade |
+| Console e rede do navegador | **sem erros**; 12 recursos, **todos locais** |
+
+**Cardápio de demonstração deixado no banco** (apagar antes de publicar):
+
+| Categoria | Produto | Preço | Observação |
+|---|---|---|---|
+| Lanches | X-Salada Especial | R$ 35,00 → **R$ 29,90** | com foto e 2 adicionais |
+| Lanches | X-Bacon | R$ 29,00 | 1 adicional |
+| Bebidas | Refrigerante lata | R$ 6,00 | indisponível, sem foto |
+
+Adicionais: Bacon (R$ 4,50), Queijo extra (R$ 3,00) e Molho da casa (R$ 0,00).
+
+**O que não foi testado nesta fase, e por quê:**
+
+- **Captura de tela do navegador** — o painel de visualização não estava sendo exibido nesta rodada. A conferência visual foi feita lendo o DOM e os **estilos computados**, que é uma medida mais objetiva, mas não substitui olhar a tela. Vale conferir a olho.
+- **Upload de WebP** — o formato está na lista aceita e o caminho de validação é o mesmo do JPG e do PNG, mas não havia um arquivo WebP à mão para exercitar.
+- **Restauração de registro excluído** — o FSD 18.5 prevê, mas a tela ainda não existe. Os dois registros excluídos nos testes foram restaurados direto no banco.
+
 ### ⬜ Fase 6 — Carrinho, checkout e pedido — não iniciada
 ### ⬜ Fase 7 — Painel administrativo de pedidos — não iniciada
 ### ⬜ Fase 8 — Cancelamento, pagamento e WhatsApp — não iniciada
