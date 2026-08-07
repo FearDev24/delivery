@@ -53,4 +53,6 @@ define('APP_DEBUG', false);
 // --- E-mail do administrador inicial criado pelo seed (FSD 11.4) ---------
 // A senha é gerada aleatoriamente pelo executor de migrations e exibida
 // uma única vez na saída da linha de comando.
+// Precisa ser um e-mail em formato VÁLIDO (com domínio e ponto). Valores como
+// 'admin@localhost' são recusados pelo seed.
 define('ADMIN_EMAIL_INICIAL', '');

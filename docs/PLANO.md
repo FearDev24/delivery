@@ -56,15 +56,15 @@
 **Objetivo:** criar toda a estrutura do banco por migrations, sem intervenção manual em phpMyAdmin.
 
 **Checklist**
-- [ ] `database/migrar.php` com recusa de execução por requisição web (`php_sapi_name() === 'cli'`).
-- [ ] Comandos `aplicar`, `situacao`, `reverter` e `exportar-sql` (FSD 11.4).
-- [ ] Tabela de controle `migrations` criada pelo próprio executor.
-- [ ] As 21 migrations restantes, na ordem da seção 11.4 do FSD, com `up` e, quando possível, `down`.
-- [ ] Campos de auditoria e de soft delete conforme seções 17 e 18.
-- [ ] Índices da seção 11.5 — e nenhum além deles.
-- [ ] Unicidade global de e-mail e de bairro + cidade + UF por índice `UNIQUE`.
-- [ ] Seeds: administrador inicial com senha aleatória e provisória; configurações padrão da seção 20.1.
-- [ ] Nenhuma coluna com `DEFAULT CURRENT_TIMESTAMP` ou `ON UPDATE CURRENT_TIMESTAMP` (FSD 20.3).
+- [x] `database/migrar.php` com recusa de execução por requisição web (`php_sapi_name() === 'cli'`).
+- [x] Comandos `aplicar`, `situacao`, `reverter` e `exportar-sql` (FSD 11.4).
+- [x] Tabela de controle `migrations` criada pelo próprio executor.
+- [x] As 21 migrations restantes, na ordem da seção 11.4 do FSD, com `up` e `down`.
+- [x] Campos de auditoria e de soft delete conforme seções 17 e 18.
+- [x] Índices da seção 11.5 — e nenhum além deles.
+- [x] Unicidade global de e-mail e de bairro + cidade + UF por índice `UNIQUE`.
+- [x] Seeds: administrador inicial com senha aleatória e provisória; configurações padrão da seção 20.1.
+- [x] Nenhuma coluna com `DEFAULT CURRENT_TIMESTAMP` ou `ON UPDATE CURRENT_TIMESTAMP` (FSD 20.3).
 
 **Critérios de pronto**
 - Todas as tabelas criadas sem erro; segunda execução não repete nada.

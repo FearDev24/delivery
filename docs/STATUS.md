@@ -1,8 +1,8 @@
 # STATUS — Devorandos
 
 **Última atualização:** 07/08/2026
-**Fase atual:** Fase 2 — Banco de dados e migrations (não iniciada)
-**Próximo passo recomendado:** construir `database/migrar.php` e as migrations da seção 11.4 do FSD, conforme a Fase 2 de `docs/PLANO.md`.
+**Fase atual:** Fase 3 — Infraestrutura MVC e roteamento (não iniciada)
+**Próximo passo recomendado:** construir o Roteador, o Controller base, o Model base, a classe `Banco` (PDO), o sistema de views e as telas de erro, conforme a Fase 3 de `docs/PLANO.md`.
 
 ---
 
@@ -90,15 +90,35 @@ O que já funciona hoje:
 
 **Correção aplicada em 07/08/2026:** `index.php` não definia `session.use_strict_mode`, exigido pelo FSD 15.6 ("as configurações de sessão devem ser definidas pelo código da aplicação, não dependendo do `php.ini` da hospedagem"). Sem ele, o PHP aceita identificador de sessão inventado pelo navegador, abrindo caminho para fixação de sessão. Agora é definido junto com `cookie_httponly` e `cookie_secure`.
 
-### ⬜ Fase 2 — Banco de dados e migrations (Etapa 2 do FSD) — **não iniciada**
+### ✅ Fase 2 — Banco de dados e migrations (Etapa 2 do FSD) — **concluída em 07/08/2026**
 
-- [ ] `database/migrar.php` com recusa de execução por web
-- [ ] Comandos `aplicar`, `situacao`, `reverter`, `exportar-sql`
-- [ ] Tabela de controle `migrations`
-- [ ] 21 migrations na ordem da seção 11.4
-- [ ] Campos de auditoria e soft delete
-- [ ] Índices da seção 11.5
-- [ ] Seeds: administrador inicial com senha provisória e configurações padrão
+- [x] `database/migrar.php` com recusa de execução por web (`PHP_SAPI !== 'cli'` antes de tudo)
+- [x] Comandos `aplicar`, `situacao`, `reverter`, `exportar-sql`
+- [x] Tabela de controle `migrations`, criada pelo próprio executor
+- [x] 21 migrations na ordem da seção 11.4, todas com `up` e `down`
+- [x] Campos de auditoria e soft delete nas entidades das seções 17.1 e 18.1
+- [x] Índices da seção 11.5
+- [x] Seeds: administrador inicial com senha provisória e as 12 configurações padrão
+
+**Verificações executadas em 07/08/2026:**
+
+| Verificação | Resultado |
+|---|---|
+| `situacao` antes de aplicar | 21 pendentes |
+| `aplicar` | 22 tabelas criadas (21 + `migrations`) |
+| 2ª e 3ª execução de `aplicar` | "Nenhuma migration pendente", 0 configurações criadas, administrador preservado |
+| Colunas com `CURRENT_TIMESTAMP` | **0** — todas as datas vêm do PHP (FSD 20.3) |
+| Engine e collation | 100% InnoDB / `utf8mb4_unicode_ci` |
+| Colunas monetárias | todas `DECIMAL`; a única exceção é `configuracoes.valor`, que é TEXT por definição do FSD |
+| Índices da seção 11.5 | todos presentes |
+| Chaves estrangeiras | 18, com `ON UPDATE CASCADE` e `RESTRICT`/`CASCADE` conforme o FSD |
+| `reverter` | derrubou as 21 tabelas na ordem inversa, sobrando só `migrations` |
+| `aplicar` depois do `reverter` | recriou tudo, 22 tabelas de volta |
+| `exportar-sql` | arquivo gerado sem tocar no banco |
+| **Importação do SQL exportado em banco vazio** | **0 diferenças** de coluna, de índice e de chave estrangeira contra o banco de desenvolvimento; 21 migrations já marcadas como aplicadas; 12 configurações; **0 usuários** |
+| Segredos no arquivo exportado | nenhum: sem credenciais e sem `INSERT` em `usuarios` |
+| `database/migrar.php`, `migrations/`, `seeds/`, `exportado/` pelo navegador | **404** |
+| Arquivo `.sql` gerado no Git | ignorado por `*.sql` |
 
 ### ⬜ Fase 3 — Infraestrutura MVC e roteamento — não iniciada
 ### ⬜ Fase 4 — Autenticação — não iniciada
@@ -122,12 +142,22 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 
 ## Decisões e pendências desta etapa
 
-1. **Credenciais locais.** `config/config.php` foi criado com o padrão do XAMPP: `localhost`, usuário `root`, senha vazia, banco `devorandos`. **O banco `devorandos` ainda não existe** — será criado na Fase 2, antes de rodar as migrations.
-2. **`ADMIN_EMAIL_INICIAL`.** ~~Precisa ser trocado por um e-mail real.~~ **Resolvido em 07/08/2026:** o usuário confirmou que **tudo roda local, apenas para teste**. `admin@localhost` fica como está. A troca por um e-mail real passa a ser tarefa da Fase 17 (preparação para o deploy), não da Fase 2.
+1. **Credenciais locais.** `config/config.php` usa o padrão do XAMPP: `localhost`, usuário `root`, senha vazia, banco `devorandos`. ~~O banco ainda não existe.~~ **Criado em 07/08/2026** pelo próprio executor de migrations, que roda `CREATE DATABASE IF NOT EXISTS` antes de aplicar — assim o FSD 11.4 é cumprido por inteiro e nada precisa ser feito à mão no phpMyAdmin.
+2. **`ADMIN_EMAIL_INICIAL`.** **Resolvido em 07/08/2026:** ficou `admin@devorandos.local`. O valor anterior, `admin@localhost`, é recusado pela validação de e-mail (ver `docs/ERROS.md`). Como tudo roda local para teste, um domínio `.local` basta; a troca por um endereço real é tarefa da Fase 17.
 3. **Placeholder em SVG.** A imagem padrão foi criada como `assets/img/placeholder.svg`, com as cores do design. SVG é um asset do projeto, servido localmente; a restrição de JPG/PNG/WebP do FSD 21.2 vale para os **uploads** do administrador, não para os assets internos.
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+### Decisões da Fase 2 (07/08/2026)
+
+7. **Migrations declaram SQL, não executam PHP.** Cada arquivo devolve um array com `descricao`, `up` e `down`, todos como listas de instruções SQL em texto. Foi a escolha que torna o `exportar-sql` confiável: o arquivo gerado é exatamente o mesmo SQL que o `aplicar` executa, sem risco de os dois caminhos divergirem.
+8. **DDL não é transacionável no MySQL.** `CREATE TABLE` provoca commit implícito, então não adianta envolver uma migration em transação. Seguindo o FSD 11.4, a execução para no primeiro erro e o que já foi aplicado permanece registrado na tabela `migrations`.
+9. **Chaves estrangeiras só onde o FSD marca explicitamente.** As colunas de auditoria (`criado_por`, `atualizado_por`, `excluido_por`) são referências lógicas a `usuarios.id`, sem constraint. Criar FK nas três colunas de todas as tabelas auditadas geraria cerca de 30 índices que o FSD 11.5 proíbe ("nenhum índice sem necessidade demonstrada"). O total ficou em **18 FKs**, todas vindas de linhas em que o FSD escreve "FK → ...".
+10. **Três índices a mais em `pedidos`.** `endereco_id`, `pagamento_confirmado_por` e `cancelado_por` ganharam índice porque o **MySQL cria automaticamente** um índice para toda coluna com chave estrangeira. Não são escolha do projeto; são consequência das FKs que o próprio FSD exige.
+11. **Seeds idempotentes.** Rodar `aplicar` de novo não sobrescreve configuração que o administrador já ajustou, e não recria o administrador. O seed do administrador só age quando **não existe nenhum** usuário com perfil `administrador`.
+12. **A senha provisória aparece uma única vez.** Ela é gerada com `random_int` sobre um alfabeto sem caracteres ambíguos (`0/O`, `1/l/I`), porque é anotada à mão a partir do terminal. Não vai para log, nem para arquivo, nem para o SQL exportado. Se for perdida, o caminho é recriar o administrador.
+13. **`exportar-sql` não cria o administrador.** É exigência do FSD 11.4. O arquivo leva estrutura e configurações; o administrador de produção nasce por linha de comando ou é inserido à mão pelo responsável técnico.
 
 ---
 

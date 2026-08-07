@@ -1,0 +1,506 @@
+<?php
+/**
+ * Executor de migrations — SOMENTE linha de comando (FSD 11.4).
+ *
+ * Não existe rota, tela ou URL para executar migrations. Este arquivo recusa
+ * qualquer execução que não venha do PHP em modo CLI, antes de carregar
+ * configuração ou abrir conexão de banco.
+ *
+ * Comandos:
+ *   php database/migrar.php aplicar        Aplica as migrations pendentes
+ *   php database/migrar.php situacao       Mostra aplicadas e pendentes
+ *   php database/migrar.php reverter       Reverte o último lote aplicado
+ *   php database/migrar.php exportar-sql   Gera .sql para importação manual
+ */
+
+declare(strict_types=1);
+
+// -------------------------------------------------------------------------
+// 1) Guarda de execução: recusa requisição web ANTES de qualquer outra coisa.
+// -------------------------------------------------------------------------
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+// Console do Windows em UTF-8, para a acentuação não sair corrompida.
+if (function_exists('sapi_windows_cp_set')) {
+    @sapi_windows_cp_set(65001);
+}
+
+define('APP_INICIADA', true);
+
+$raiz = dirname(__DIR__);
+$arquivoConfig = $raiz . '/config/config.php';
+
+if (!is_file($arquivoConfig)) {
+    linha('ERRO: config/config.php não encontrado. Crie-o a partir de config/config.exemplo.php.');
+    exit(1);
+}
+
+require $arquivoConfig;
+
+// Fuso da aplicação — todas as datas gravadas vêm do PHP, nunca do MySQL (FSD 20.3).
+date_default_timezone_set(APP_TIMEZONE);
+
+const DIR_MIGRATIONS = __DIR__ . '/migrations';
+const DIR_SEEDS      = __DIR__ . '/seeds';
+const DIR_EXPORTADO  = __DIR__ . '/exportado';
+
+// -------------------------------------------------------------------------
+// 2) Despacho do comando
+// -------------------------------------------------------------------------
+$comando = $argv[1] ?? 'situacao';
+
+try {
+    switch ($comando) {
+        case 'aplicar':
+            comandoAplicar();
+            break;
+        case 'situacao':
+            comandoSituacao();
+            break;
+        case 'reverter':
+            comandoReverter();
+            break;
+        case 'exportar-sql':
+            comandoExportarSql();
+            break;
+        default:
+            linha("Comando desconhecido: {$comando}");
+            linha('Use: aplicar | situacao | reverter | exportar-sql');
+            exit(1);
+    }
+} catch (Throwable $e) {
+    linha('');
+    linha('ERRO: ' . $e->getMessage());
+    exit(1);
+}
+
+exit(0);
+
+// =========================================================================
+// Comandos
+// =========================================================================
+
+/**
+ * Aplica todas as migrations pendentes, em ordem, e depois roda os seeds.
+ */
+function comandoAplicar(): void
+{
+    garantirBanco();
+    $pdo = conectar();
+    garantirTabelaControle($pdo);
+
+    $aplicadas = migrationsAplicadas($pdo);
+    $arquivos  = arquivosMigration();
+    $pendentes = array_values(array_diff($arquivos, array_keys($aplicadas)));
+
+    if ($pendentes === []) {
+        linha('Nenhuma migration pendente.');
+    } else {
+        $lote = proximoLote($pdo);
+        linha('Aplicando ' . count($pendentes) . " migration(s) no lote {$lote}:");
+        linha('');
+
+        foreach ($pendentes as $arquivo) {
+            $migration = carregarMigration($arquivo);
+            linha("  -> {$arquivo}");
+
+            // DDL no MySQL provoca commit implícito: não há como envolver
+            // CREATE TABLE numa transação. Por isso a execução PARA no primeiro
+            // erro e o que já foi aplicado permanece registrado (FSD 11.4).
+            foreach ($migration['up'] as $sql) {
+                $pdo->exec($sql);
+            }
+
+            registrarMigration($pdo, $arquivo, $lote);
+        }
+
+        linha('');
+        linha('Migrations aplicadas com sucesso.');
+    }
+
+    linha('');
+    executarSeeds($pdo);
+}
+
+/**
+ * Lista o que já foi aplicado e o que falta, sem alterar nada.
+ */
+function comandoSituacao(): void
+{
+    garantirBanco();
+    $pdo = conectar();
+    garantirTabelaControle($pdo);
+
+    $aplicadas = migrationsAplicadas($pdo);
+    $arquivos  = arquivosMigration();
+
+    linha('Banco: ' . DB_NAME . ' em ' . DB_HOST);
+    linha('');
+
+    $pendentes = 0;
+
+    foreach ($arquivos as $arquivo) {
+        if (isset($aplicadas[$arquivo])) {
+            linha(sprintf('  [aplicada]  %-45s lote %d  %s', $arquivo, $aplicadas[$arquivo]['lote'], $aplicadas[$arquivo]['executada_em']));
+        } else {
+            linha(sprintf('  [PENDENTE]  %s', $arquivo));
+            $pendentes++;
+        }
+    }
+
+    linha('');
+    linha(sprintf('Total: %d migration(s), %d pendente(s).', count($arquivos), $pendentes));
+}
+
+/**
+ * Reverte o último lote aplicado, na ordem inversa da aplicação.
+ */
+function comandoReverter(): void
+{
+    $pdo = conectar();
+    garantirTabelaControle($pdo);
+
+    $lote = (int) $pdo->query('SELECT COALESCE(MAX(lote), 0) FROM `migrations`')->fetchColumn();
+
+    if ($lote === 0) {
+        linha('Não há lote para reverter.');
+        return;
+    }
+
+    $consulta = $pdo->prepare('SELECT arquivo FROM `migrations` WHERE lote = :lote ORDER BY arquivo DESC');
+    $consulta->execute([':lote' => $lote]);
+    $arquivos = $consulta->fetchAll(PDO::FETCH_COLUMN);
+
+    linha("Revertendo o lote {$lote} (" . count($arquivos) . ' migration(s)):');
+    linha('');
+
+    foreach ($arquivos as $arquivo) {
+        $migration = carregarMigration($arquivo);
+
+        if ($migration['down'] === []) {
+            linha("  !! {$arquivo} não tem rotina de reversão — ignorada.");
+            continue;
+        }
+
+        linha("  <- {$arquivo}");
+
+        foreach ($migration['down'] as $sql) {
+            $pdo->exec($sql);
+        }
+
+        $remocao = $pdo->prepare('DELETE FROM `migrations` WHERE arquivo = :arquivo');
+        $remocao->execute([':arquivo' => $arquivo]);
+    }
+
+    linha('');
+    linha('Lote revertido.');
+}
+
+/**
+ * Gera o arquivo .sql completo para importação manual em hospedagem sem
+ * linha de comando (FSD 11.4).
+ *
+ * NÃO toca no banco e NUNCA inclui credenciais nem o usuário administrador.
+ */
+function comandoExportarSql(): void
+{
+    if (!is_dir(DIR_EXPORTADO) && !mkdir(DIR_EXPORTADO, 0775, true) && !is_dir(DIR_EXPORTADO)) {
+        throw new RuntimeException('Não foi possível criar a pasta database/exportado/.');
+    }
+
+    $agora   = date('Y-m-d H:i:s');
+    $arquivos = arquivosMigration();
+
+    $sql = [];
+    $sql[] = '-- Estrutura do banco — gerada por database/migrar.php exportar-sql';
+    $sql[] = '-- Sistema: Devorandos';
+    $sql[] = "-- Gerado em: {$agora}";
+    $sql[] = '--';
+    $sql[] = '-- Importe este arquivo UMA ÚNICA VEZ num banco vazio, pelo phpMyAdmin';
+    $sql[] = '-- ou ferramenta equivalente da hospedagem. Ele já registra as migrations';
+    $sql[] = '-- como aplicadas, então o executor não vai repeti-las depois.';
+    $sql[] = '--';
+    $sql[] = '-- Este arquivo NÃO contém credenciais e NÃO cria o usuário administrador.';
+    $sql[] = '-- O administrador inicial é criado por: php database/migrar.php aplicar';
+    $sql[] = '';
+    $sql[] = 'SET NAMES utf8mb4;';
+    $sql[] = 'SET FOREIGN_KEY_CHECKS = 0;';
+    $sql[] = '';
+    $sql[] = sqlTabelaControle();
+    $sql[] = '';
+
+    foreach ($arquivos as $arquivo) {
+        $migration = carregarMigration($arquivo);
+
+        $sql[] = '-- ' . str_repeat('-', 70);
+        $sql[] = "-- {$arquivo} — {$migration['descricao']}";
+        $sql[] = '-- ' . str_repeat('-', 70);
+
+        foreach ($migration['up'] as $instrucao) {
+            $sql[] = rtrim(trim($instrucao), ';') . ';';
+        }
+
+        $sql[] = '';
+    }
+
+    // Dados iniciais obrigatórios: apenas as configurações padrão.
+    $sql[] = '-- ' . str_repeat('-', 70);
+    $sql[] = '-- Dados iniciais: configurações padrão (FSD 20.1)';
+    $sql[] = '-- ' . str_repeat('-', 70);
+
+    foreach (linhasConfiguracaoPadrao() as $config) {
+        $sql[] = sprintf(
+            'INSERT INTO `configuracoes` (`chave`, `valor`, `tipo`, `descricao`, `atualizado_em`) VALUES (%s, %s, %s, %s, %s);',
+            aspas($config['chave']),
+            aspas($config['valor']),
+            aspas($config['tipo']),
+            aspas($config['descricao']),
+            aspas($agora)
+        );
+    }
+
+    $sql[] = '';
+    $sql[] = '-- ' . str_repeat('-', 70);
+    $sql[] = '-- Registro das migrations como aplicadas (lote 1)';
+    $sql[] = '-- ' . str_repeat('-', 70);
+
+    foreach ($arquivos as $arquivo) {
+        $sql[] = sprintf(
+            'INSERT INTO `migrations` (`arquivo`, `lote`, `executada_em`) VALUES (%s, 1, %s);',
+            aspas($arquivo),
+            aspas($agora)
+        );
+    }
+
+    $sql[] = '';
+    $sql[] = 'SET FOREIGN_KEY_CHECKS = 1;';
+    $sql[] = '';
+
+    $destino = DIR_EXPORTADO . '/estrutura-' . date('Y-m-d-Hi') . '.sql';
+
+    if (file_put_contents($destino, implode(PHP_EOL, $sql)) === false) {
+        throw new RuntimeException('Falha ao gravar o arquivo exportado.');
+    }
+
+    linha('Arquivo gerado:');
+    linha('  database/exportado/' . basename($destino));
+    linha('');
+    linha(sprintf('%d migration(s) e %d configuração(ões) exportadas.', count($arquivos), count(linhasConfiguracaoPadrao())));
+    linha('O banco local NÃO foi alterado por este comando.');
+}
+
+// =========================================================================
+// Seeds
+// =========================================================================
+
+/**
+ * Roda os dados iniciais obrigatórios. É seguro executar mais de uma vez:
+ * cada seed verifica antes se o registro já existe.
+ */
+function executarSeeds(PDO $pdo): void
+{
+    linha('Dados iniciais:');
+
+    $semearConfiguracoes = require DIR_SEEDS . '/configuracoes.php';
+    $criadas = $semearConfiguracoes($pdo);
+    linha("  Configurações: {$criadas} criada(s), as existentes foram preservadas.");
+
+    $semearAdministrador = require DIR_SEEDS . '/administrador.php';
+    $senha = $semearAdministrador($pdo, ADMIN_EMAIL_INICIAL);
+
+    if ($senha === null) {
+        linha('  Administrador: já existe, nada foi alterado.');
+        return;
+    }
+
+    linha('');
+    linha('  ' . str_repeat('=', 62));
+    linha('  ADMINISTRADOR INICIAL CRIADO');
+    linha('  ' . str_repeat('=', 62));
+    linha('  E-mail: ' . ADMIN_EMAIL_INICIAL);
+    linha('  Senha provisória: ' . $senha);
+    linha('  ' . str_repeat('=', 62));
+    linha('  Esta senha é exibida UMA ÚNICA VEZ e não fica gravada em lugar');
+    linha('  nenhum. Anote agora. O sistema exige a troca no primeiro acesso.');
+    linha('  ' . str_repeat('=', 62));
+}
+
+// =========================================================================
+// Banco de dados
+// =========================================================================
+
+/**
+ * Cria o banco de dados quando ele ainda não existe.
+ *
+ * O FSD 11.4 determina que o usuário não precise criar estrutura à mão no
+ * phpMyAdmin; criar o próprio banco é a primeira parte disso.
+ */
+function garantirBanco(): void
+{
+    $pdo = new PDO(
+        'mysql:host=' . DB_HOST . ';charset=' . DB_CHARSET,
+        DB_USER,
+        DB_PASS,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+
+    // DB_NAME vem do arquivo de configuração do próprio servidor, não de
+    // entrada do usuário. Ainda assim, só aceitamos um nome bem formado.
+    if (!preg_match('/^[A-Za-z0-9_]+$/', DB_NAME)) {
+        throw new RuntimeException('Nome de banco inválido em config/config.php.');
+    }
+
+    $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+}
+
+function conectar(): PDO
+{
+    return new PDO(
+        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . DB_CHARSET,
+        DB_USER,
+        DB_PASS,
+        [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]
+    );
+}
+
+/**
+ * Tabela de controle — criada pelo próprio executor, não por migration (FSD 11.4).
+ */
+function garantirTabelaControle(PDO $pdo): void
+{
+    $pdo->exec(sqlTabelaControle());
+}
+
+function sqlTabelaControle(): string
+{
+    return "CREATE TABLE IF NOT EXISTS `migrations` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `arquivo` VARCHAR(180) NOT NULL,
+  `lote` INT UNSIGNED NOT NULL,
+  `executada_em` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_migrations_arquivo` (`arquivo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+}
+
+/**
+ * @return array<string, array{lote: int, executada_em: string}>
+ */
+function migrationsAplicadas(PDO $pdo): array
+{
+    $registros = $pdo->query('SELECT arquivo, lote, executada_em FROM `migrations`')->fetchAll();
+    $mapa = [];
+
+    foreach ($registros as $registro) {
+        $mapa[$registro['arquivo']] = [
+            'lote'         => (int) $registro['lote'],
+            'executada_em' => $registro['executada_em'],
+        ];
+    }
+
+    return $mapa;
+}
+
+function proximoLote(PDO $pdo): int
+{
+    return 1 + (int) $pdo->query('SELECT COALESCE(MAX(lote), 0) FROM `migrations`')->fetchColumn();
+}
+
+function registrarMigration(PDO $pdo, string $arquivo, int $lote): void
+{
+    $insercao = $pdo->prepare(
+        'INSERT INTO `migrations` (arquivo, lote, executada_em) VALUES (:arquivo, :lote, :executada_em)'
+    );
+
+    // Data vinda do PHP, no fuso da aplicação — nunca NOW() do MySQL (FSD 20.3).
+    $insercao->execute([
+        ':arquivo'      => $arquivo,
+        ':lote'         => $lote,
+        ':executada_em' => date('Y-m-d H:i:s'),
+    ]);
+}
+
+// =========================================================================
+// Arquivos de migration
+// =========================================================================
+
+/**
+ * @return list<string> Nomes dos arquivos, em ordem de prefixo numérico.
+ */
+function arquivosMigration(): array
+{
+    $arquivos = glob(DIR_MIGRATIONS . '/*.php') ?: [];
+    $nomes = array_map('basename', $arquivos);
+    sort($nomes, SORT_STRING);
+
+    return $nomes;
+}
+
+/**
+ * @return array{descricao: string, up: list<string>, down: list<string>}
+ */
+function carregarMigration(string $arquivo): array
+{
+    $caminho = DIR_MIGRATIONS . '/' . $arquivo;
+
+    if (!is_file($caminho)) {
+        throw new RuntimeException("Migration não encontrada: {$arquivo}");
+    }
+
+    $migration = require $caminho;
+
+    if (!is_array($migration) || !isset($migration['up']) || !is_array($migration['up'])) {
+        throw new RuntimeException("Migration inválida (esperado array com 'up'): {$arquivo}");
+    }
+
+    return [
+        'descricao' => (string) ($migration['descricao'] ?? ''),
+        'up'        => $migration['up'],
+        'down'      => $migration['down'] ?? [],
+    ];
+}
+
+// =========================================================================
+// Apoio
+// =========================================================================
+
+/**
+ * Configurações padrão da seção 20.1 do FSD. Fonte única, usada tanto pelo
+ * seed quanto pela exportação de SQL.
+ *
+ * @return list<array{chave: string, valor: string, tipo: string, descricao: string}>
+ */
+function linhasConfiguracaoPadrao(): array
+{
+    static $linhas = null;
+
+    if ($linhas === null) {
+        $linhas = require DIR_SEEDS . '/configuracoes_padrao.php';
+    }
+
+    return $linhas;
+}
+
+/**
+ * Aspas simples para literal SQL do arquivo exportado.
+ *
+ * Não há PDO aqui (exportar-sql não abre conexão), então o escape é feito à
+ * mão. Todos os valores exportados são constantes do próprio projeto, nunca
+ * entrada de usuário.
+ */
+function aspas(string $valor): string
+{
+    return "'" . str_replace(['\\', "'"], ['\\\\', "''"], $valor) . "'";
+}
+
+function linha(string $texto = ''): void
+{
+    echo $texto, PHP_EOL;
+}

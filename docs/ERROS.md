@@ -17,6 +17,15 @@ Registro dos erros encontrados durante a construção e das soluções aplicadas
 
 ---
 
+## 07/08/2026 - Seed do administrador recusou o e-mail `admin@localhost`
+
+- **Sintoma:** as 21 migrations aplicaram sem erro e as 12 configurações foram criadas, mas o executor terminou com `ERRO: ADMIN_EMAIL_INICIAL inválido em config/config.php: admin@localhost` e o administrador não foi criado.
+- **Causa:** `filter_var($email, FILTER_VALIDATE_EMAIL)` recusa `admin@localhost`, porque o domínio não tem ponto. O valor tinha sido escolhido na Fase 1 pensando só em "é local, serve qualquer coisa", sem passar por validação nenhuma na época.
+- **Solução aplicada:** `ADMIN_EMAIL_INICIAL` passou a ser `admin@devorandos.local` no `config/config.php`. A validação **não** foi afrouxada: ela está certa, porque é para esse endereço que a recuperação de senha seria enviada (FSD 15.4). O `config/config.exemplo.php` ganhou um comentário avisando que o valor precisa ser um e-mail em formato válido.
+- **Como evitar no futuro:** valor de configuração que o código valida precisa ser testado quando é escrito, não quando é usado pela primeira vez. Ao criar um novo campo em `config.php`, conferir na hora qual validação a aplicação vai aplicar sobre ele.
+
+---
+
 ## 06/08/2026 - Mensagem do primeiro commit gravada como "@"
 
 - **Sintoma:** depois do `git commit`, o `git log` mostrava o commit com o assunto `@` em vez de "Estrutura inicial do projeto". Todo o texto da mensagem virou corpo do commit.
