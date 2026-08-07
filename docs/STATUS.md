@@ -1,6 +1,6 @@
 # STATUS — Devorandos
 
-**Última atualização:** 06/08/2026
+**Última atualização:** 07/08/2026
 **Fase atual:** Fase 2 — Banco de dados e migrations (não iniciada)
 **Próximo passo recomendado:** construir `database/migrar.php` e as migrations da seção 11.4 do FSD, conforme a Fase 2 de `docs/PLANO.md`.
 
@@ -74,6 +74,22 @@ O que já funciona hoje:
 | Fuso horário da aplicação | `-03` (America/Sao_Paulo), independente do servidor |
 | Requisições a host externo | nenhuma |
 
+**Reverificação em 07/08/2026 (ambiente local):**
+
+| Verificação | Resultado |
+|---|---|
+| `http://localhost/SistemaDelivery/` | **200**, os 8 itens da Etapa 1 em OK |
+| Requisições externas na carga da página | **nenhuma** — 9 recursos, todos locais |
+| `config/config.php`, `app/Helpers/url.php`, `database/migrations/`, `storage/logs/`, `docs/`, `docs/FSD.md`, `.gitignore` | **404** |
+| `uploads/` (listagem de diretório) | **403** |
+| `assets/css/app.css` | **200** |
+| Cabeçalhos de segurança na resposta | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` presentes |
+| Cookie de sessão | `PHPSESSID` com `HttpOnly` |
+| Fuso da aplicação | `07/08/2026 (-03)` |
+| Chips de status renderizando com os tokens do design | OK (6 status) |
+
+**Correção aplicada em 07/08/2026:** `index.php` não definia `session.use_strict_mode`, exigido pelo FSD 15.6 ("as configurações de sessão devem ser definidas pelo código da aplicação, não dependendo do `php.ini` da hospedagem"). Sem ele, o PHP aceita identificador de sessão inventado pelo navegador, abrindo caminho para fixação de sessão. Agora é definido junto com `cookie_httponly` e `cookie_secure`.
+
 ### ⬜ Fase 2 — Banco de dados e migrations (Etapa 2 do FSD) — **não iniciada**
 
 - [ ] `database/migrar.php` com recusa de execução por web
@@ -107,8 +123,34 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 ## Decisões e pendências desta etapa
 
 1. **Credenciais locais.** `config/config.php` foi criado com o padrão do XAMPP: `localhost`, usuário `root`, senha vazia, banco `devorandos`. **O banco `devorandos` ainda não existe** — será criado na Fase 2, antes de rodar as migrations.
-2. **`ADMIN_EMAIL_INICIAL`.** Está como `admin@localhost` no ambiente local. Precisa ser trocado por um e-mail real antes de rodar o seed do administrador (Fase 2), porque é para ele que a recuperação de senha será enviada.
+2. **`ADMIN_EMAIL_INICIAL`.** ~~Precisa ser trocado por um e-mail real.~~ **Resolvido em 07/08/2026:** o usuário confirmou que **tudo roda local, apenas para teste**. `admin@localhost` fica como está. A troca por um e-mail real passa a ser tarefa da Fase 17 (preparação para o deploy), não da Fase 2.
 3. **Placeholder em SVG.** A imagem padrão foi criada como `assets/img/placeholder.svg`, com as cores do design. SVG é um asset do projeto, servido localmente; a restrição de JPG/PNG/WebP do FSD 21.2 vale para os **uploads** do administrador, não para os assets internos.
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+---
+
+## Ambiente local de teste — conferido em 07/08/2026
+
+O projeto roda **inteiramente local**, para teste. Não há publicação prevista nesta etapa.
+
+| Item | Situação |
+|---|---|
+| Apache | Ativo na porta 80 |
+| MySQL | Ativo na porta 3306 |
+| PHP | 8.0.30 (CLI e módulo do Apache) |
+| Extensões | `pdo_mysql`, `mbstring`, `fileinfo`, `openssl` — todas presentes |
+| Banco `devorandos` | **Ainda não criado** (Fase 2) |
+
+**Subir o ambiente:** abrir o XAMPP Control Panel e iniciar **Apache** e **MySQL**. Sem eles, `http://localhost/SistemaDelivery/` não responde.
+
+**PHP não está no PATH do Windows.** Os comandos de migration da Fase 2 precisam do caminho completo do executável do XAMPP:
+
+```
+C:\xampp\php\php.exe database\migrar.php aplicar
+```
+
+Alternativa: acrescentar a pasta do PHP do XAMPP ao PATH do sistema, e aí os comandos do FSD funcionam como escritos (`php database/migrar.php aplicar`).
+
+**Atenção para a Fase 4 (recuperação de senha).** O FSD envia o e-mail pela função nativa `mail()` do PHP. **No XAMPP, `mail()` não entrega mensagem** sem um servidor de e-mail configurado — isso é limitação do ambiente local, não do código. Como o projeto é só para teste local, a proposta para a Fase 4 é gravar o link de recuperação no log de contingência (`storage/logs/`) quando `APP_ENV = 'desenvolvimento'`, permitindo testar o fluxo inteiro sem depender de entrega real. Em produção, o envio continua sendo `mail()`, exatamente como o FSD define. **Essa decisão precisa ser confirmada antes da Fase 4.**

@@ -46,6 +46,10 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 // 6) Sessão. A separação entre sessão de cliente e de administrador
 //    (FSD 15.9) é tratada na camada de autenticação, na Etapa 4.
 if (session_status() === PHP_SESSION_NONE) {
+    // Definido pela aplicação, nunca herdado do php.ini da hospedagem (FSD 15.6).
+    // Recusa identificador de sessão não gerado pelo servidor (fixação de sessão).
+    ini_set('session.use_strict_mode', '1');
+
     session_set_cookie_params([
         'httponly' => true,
         'samesite' => 'Lax',
