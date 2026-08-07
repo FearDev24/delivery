@@ -17,6 +17,26 @@ Registro dos erros encontrados durante a construção e das soluções aplicadas
 
 ---
 
+## 07/08/2026 - Formulário de cadastro voltava vazio quando a validação falhava
+
+- **Sintoma:** ao errar um campo no cadastro, as mensagens de erro apareciam corretamente, mas **todos os campos voltavam em branco** — o cliente tinha de digitar tudo de novo. Descoberto na rodada de verificação completa; o teste da Fase 4 tinha dado o comportamento como certo sem exercitá-lo.
+- **Causa:** colisão de nome de variável dentro da `Visao`. O método `capturar(string $arquivo, array $dados)` fazia `extract($dados, EXTR_SKIP)`, e `EXTR_SKIP` **não sobrescreve variável que já existe**. Como o parâmetro do método já se chamava `$dados`, a chave `dados` enviada pelo controller era descartada, e a view enxergava o array inteiro da renderização no lugar dos dados do formulário. `$dados['nome']` não existia, e o campo saía vazio.
+- **Solução aplicada:** os parâmetros de `Visao::capturar()` passaram a ter o prefixo `__` (`$__arquivo`, `$__dados`, `$__erro`), o que torna a colisão praticamente impossível. O motivo ficou comentado no próprio método.
+- **Como evitar no futuro:** em qualquer função que use `extract()`, os parâmetros e variáveis locais precisam de nomes que nenhuma view vá usar. Vale lembrar que `$arquivo` e `$erro` tinham o mesmo problema em potencial — `$erro` só escapou porque só existe dentro do `catch`, depois do `extract`.
+- **Lição de teste:** este defeito estava atrás de um caminho de FALHA (formulário inválido reexibido). Testar só o caminho de sucesso não o teria encontrado nunca.
+
+---
+
+## 07/08/2026 - Três falsos alarmes durante a verificação (erros nos testes, não no sistema)
+
+Registrados para que ninguém "corrija" um comportamento que está certo:
+
+- **`expira_em` do token parecia estar no passado.** O script de conferência consultava o banco sem chamar `date_default_timezone_set(APP_TIMEZONE)`, então comparava a hora de São Paulo gravada com a hora de Berlim do `php.ini`. **Todo script que conferir data no banco precisa aplicar o fuso da aplicação primeiro.**
+- **Sessão "não expirava" por inatividade.** O teste fazia uma requisição no meio da espera, e cada requisição legítima renova a marca de atividade — que é exatamente o que o FSD 15.6 manda ("verifica a atividade mais recente"). Para medir inatividade, não pode haver nenhuma requisição durante a espera.
+- **Login administrativo "não respondia".** O bloqueio por excesso de tentativas estava ativo para o IP `::1`, acumulado pelos testes anteriores da mesma sessão. Como a contagem é por IP, **todos os testes locais somam no mesmo balde**: zerar `tentativas_login` antes de cada bloco de teste de login.
+
+---
+
 ## 07/08/2026 - Cadastro de cliente falhava com "Invalid parameter number"
 
 - **Sintoma:** o cadastro com dados válidos respondia com a tela 500. O arquivo de contingência registrou `SQLSTATE[HY093]: Invalid parameter number` na instrução `UPDATE usuarios SET criado_por = :id WHERE id = :id`.

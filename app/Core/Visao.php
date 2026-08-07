@@ -68,26 +68,32 @@ final class Visao
     /**
      * Executa o arquivo de view isolando as variáveis e capturando a saída.
      *
-     * @param array<string, mixed> $dados
+     * Os parâmetros levam o prefixo `__` de propósito. O `extract` usa
+     * EXTR_SKIP, que NÃO sobrescreve variável já existente: se o parâmetro se
+     * chamasse `$dados`, uma view que recebesse a chave `dados` continuaria
+     * enxergando o array inteiro do método em vez do próprio dado. O prefixo
+     * torna a colisão praticamente impossível.
+     *
+     * @param array<string, mixed> $__dados
      */
-    private function capturar(string $arquivo, array $dados): string
+    private function capturar(string $__arquivo, array $__dados): string
     {
-        if (!is_file($arquivo)) {
+        if (!is_file($__arquivo)) {
             // Nome do arquivo não vai para a tela: só o handler de erros o vê.
-            throw new RuntimeException('View não encontrada: ' . basename($arquivo));
+            throw new RuntimeException('View não encontrada: ' . basename($__arquivo));
         }
 
-        extract($dados, EXTR_SKIP);
+        extract($__dados, EXTR_SKIP);
 
         ob_start();
 
         try {
-            require $arquivo;
-        } catch (Throwable $erro) {
+            require $__arquivo;
+        } catch (Throwable $__erro) {
             // Sem isto, um erro no meio da view deixaria o buffer aberto e
             // meia tela impressa junto com a página de erro.
             ob_end_clean();
-            throw $erro;
+            throw $__erro;
         }
 
         return (string) ob_get_clean();

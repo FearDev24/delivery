@@ -49,6 +49,114 @@ O que já funciona hoje:
 
 ---
 
+## Reverificação completa das Fases 0 a 4 — 07/08/2026
+
+Feita a pedido do usuário: **nada declarado funcionando por suposição.** Cada item abaixo foi exercitado de verdade — requisição HTTP real, consulta ao banco, comando de terminal ou leitura de estilo computado no navegador. O protocolo passou a constar no `CLAUDE.md` e vale para todas as fases seguintes.
+
+**Resultado: 1 defeito real encontrado e corrigido, 3 falsos alarmes causados por erro nos próprios testes, 1 observação de ambiente.**
+
+### Fase 0 — insumos
+
+| Verificação | Resultado observado |
+|---|---|
+| Arquivos presentes e íntegros | Bootstrap 232 KB CSS + 80 KB JS; Bootstrap Icons 87 KB + `.woff2` 134 KB; duas fontes `.woff2` reconhecidas como "Web Open Font Format (Version 2)"; placeholder SVG |
+| Referência a host externo em arquivo do sistema | **nenhuma** |
+| Insumos servidos pelo Apache | os 4 testados devolveram **200** com o tamanho exato do arquivo em disco |
+| Fontes carregadas pelo navegador | `Plus Jakarta Sans loaded`, `Work Sans loaded`, `bootstrap-icons loaded` |
+| Recursos de host externo na carga da página | **0** de 9 recursos |
+
+### Fase 1 — estrutura e proteções
+
+| Verificação | Resultado observado |
+|---|---|
+| 16 caminhos internos pelo navegador | **todos 404** (`config/`, `app/`, `database/`, `storage/`, `docs/`, `.gitignore`, `.gitattributes`, arquivos `.php` internos) |
+| Listagem de diretório em `assets/` e `uploads/` | **403**, sem listar conteúdo |
+| **Script PHP dentro de `uploads/`** | criado `teste-seguranca.php` com `echo`; resposta **403** e **não executou**. Removido depois |
+| **Arquivo `.jpg` com código PHP dentro** | servido como texto puro, **sem interpretar** |
+| Guarda `APP_INICIADA` sem o `.htaccess` | 4 arquivos internos chamados direto pelo PHP CLI: **saída vazia** nos quatro |
+| Cabeçalhos de segurança | os três presentes em 5 respostas diferentes, inclusive na 404 e em arquivo estático |
+| Cookie de sessão | `HttpOnly; SameSite=Lax` |
+| **Fuso horário** | `php.ini` está em **Europe/Berlin**; a aplicação devolve **America/Sao_Paulo (-03)**. Prova que o fuso não é herdado do servidor |
+
+### Fase 2 — banco e migrations
+
+| Verificação | Resultado observado |
+|---|---|
+| `situacao` | 21 migrations, **0 pendentes** |
+| `aplicar` de novo | "Nenhuma migration pendente", 0 configurações criadas, administrador preservado |
+| Colunas com `CURRENT_TIMESTAMP` | **0** |
+| Índices críticos da seção 11.5 | 14 conferidos um a um, **todos presentes** |
+| Unicidade global | `uq_usuarios_email (email)` e `uq_taxas_entrega_bairro (bairro, cidade, uf)` |
+| **`exportar-sql` importado num banco vazio** | 58 comandos executados. Comparação com o banco de desenvolvimento: **0 diferenças** de coluna (237), **0** de índice (100), **0** de chave estrangeira (18) |
+| Migrations e configurações no arquivo | 21 de 21 marcadas como aplicadas, 12 de 12 configurações |
+| Segredos no arquivo exportado | **0 usuários**; os 33 `INSERT` são só `configuracoes` e `migrations`. A única ocorrência de "senha_hash" é a definição da coluna |
+
+### Fase 3 — MVC, roteamento e telas de erro
+
+| Verificação | Resultado observado |
+|---|---|
+| Rotas declaradas | `/`, `/cardapio`, `/index.php?rota=cardapio`, `/cardapio/` e `///cardapio//` → **200** |
+| Rotas e variações inválidas | `/CARDAPIO`, `/cardapio/xyz`, `/rota-inexistente`, `/../config/config.php` → **404** |
+| Método errado | `POST /cardapio` → **404** |
+| Separação MVC medida no código | 0 views com SQL, 0 views abrindo banco, 0 controllers com HTML, 0 controllers com SQL |
+| **Tela 500 com o banco derrubado** | 500 renderizou com código de referência; o mesmo código apareceu no arquivo de contingência com os 10 campos da seção 19.1 |
+| **Tela 500 em `APP_ENV = 'producao'`** | mensagem genérica; **0 ocorrências** de caminho, `SQLSTATE`, `PDO` ou pilha na resposta |
+| Estados de tela | cardápio vazio, 403, 404 e 500 renderizando |
+| Ordem das folhas de estilo nos 3 layouts | **4 de 4** em cada, na ordem do FSD 3.4 |
+
+### Fase 4 — autenticação
+
+| Verificação | Resultado observado |
+|---|---|
+| CSRF ausente, falso e válido | 403, 403 e 200 |
+| `GET /sair` e `GET /admin/sair` | **404** (alteração de estado só por POST) |
+| Validação do cadastro | 7 campos inválidos → **7 mensagens**, inclusive CPF com dígito verificador errado e data futura |
+| Gravação do cadastro | telefone e CPF só com dígitos; senha em hash `$2y$` de 60 caracteres; `password_verify` confere; `criado_por` = próprio id |
+| E-mail duplicado | "Este e-mail já está cadastrado." |
+| **Formulário reexibido após erro** | **DEFEITO ENCONTRADO** — voltava vazio. Corrigido (ver `docs/ERROS.md`). Agora volta preenchido e escapado: `"` vira `&quot;` e `<b>` vira `&lt;b&gt;`, sem quebrar o atributo |
+| Senha errada × e-mail inexistente | **mensagem idêntica** nos dois casos |
+| Identificador de sessão | **muda** no login |
+| Logout | sessão encerrada |
+| **Bloqueio por tentativas** | 5ª tentativa ainda genérica, **6ª vira bloqueio**; a senha **correta** também passa a ser recusada |
+| Cliente na tela administrativa | recusado com a mensagem genérica |
+| Cliente logado acessando `/admin` | redirecionado ao login administrativo |
+| **Senha provisória** | login → troca; `/admin` bloqueado até trocar; senha fraca recusada; após a troca `/admin` abre e `/trocar-senha` vira 404 |
+| Recuperação: conta existente × inexistente | **mesmo HTTP, mesmo redirecionamento, mesma mensagem**; só a existente gerou link |
+| Token | 64 caracteres (32 bytes); **não está em claro no banco**, é o SHA-256; validade gravada de **exatamente 2,0 horas**; `usado_em` marcado |
+| Link usado duas vezes / token inventado | ambos recusados |
+| Senha nova × antiga após redefinição | nova funciona, antiga não |
+| **Troca de senha com 2 sessões abertas** | **as duas** caíram |
+| **Cliente bloqueado** | sessão cai na requisição seguinte; novo login recusado com o aviso de bloqueio |
+| **Inatividade (limite em 1 min)** | sem requisições: caiu aos 75 s. Com navegação aos 40 s: **continuava ativa** aos 80 s — a atividade renova o prazo, como o FSD 15.6 exige |
+| **XSS com sessão autenticada** | nome `<img src=x onerror=...><script>alert(2)</script>` sai como `&lt;img...`; 0 tags abertas, 0 atributos `onerror` reais |
+| Log de segurança | 7 eventos distintos gravados: `LOGIN_INVALIDO` (15), `LOGIN_SUCESSO` (22), `LOGIN_BLOQUEIO_TENTATIVAS` (8), `LOGIN_USUARIO_BLOQUEADO` (2), `ACESSO_NEGADO` (10), `SENHA_RECUPERACAO_SOLICITADA` (4), `SENHA_REDEFINIDA` (2) |
+
+### Aderência ao design, medida no navegador
+
+Valores de estilo **computados** na tela de login, não lidos do arquivo CSS:
+
+| Token | Valor aplicado |
+|---|---|
+| `--cor-primary` | `#bb001b` → botão em `rgb(187, 0, 27)` — o valor do YAML, não o `#EA1D2C` do texto |
+| `--cor-surface` | `#fbf9f8` → fundo em `rgb(251, 249, 248)` |
+| Raio do botão | **12px** |
+| Raio do cartão grande | **24px** |
+| Fonte dos títulos | `Plus Jakarta Sans` |
+| Fonte do texto | `Work Sans` |
+
+### O que NÃO foi testado, e por quê
+
+- **`Permissao::exigirPropriedade()`** — o método existe, mas nenhuma rota atual recebe identificador de registro do cliente. Só poderá ser exercitado nas Fases 6 e 10 (pedido, endereço, avaliação).
+- **8 eventos do log de segurança** — `CLIENTE_BLOQUEADO`, `CLIENTE_DESBLOQUEADO`, `PEDIDO_CANCELADO`, `PAGAMENTO_CONFIRMADO`, `PRECO_ALTERADO`, `CONFIGURACAO_ALTERADA`, `REGISTRO_EXCLUIDO` e `REGISTRO_RESTAURADO` dependem de telas das Fases 8 a 13.
+- **Envio real de e-mail por `mail()`** — o XAMPP não tem servidor de e-mail. Em desenvolvimento o link vai para o arquivo, que foi testado. O envio de verdade só poderá ser verificado na hospedagem (Fase 17).
+- **`migrar.php reverter`** — não foi reexecutado nesta rodada para não derrubar as tabelas com dados de teste. Foi testado na Fase 2.
+
+### Observação de ambiente para a Fase 15
+
+O Apache do XAMPP anuncia a própria versão no cabeçalho `Server` e no rodapé das páginas de erro dele: `Apache/2.4.58 (Win64) OpenSSL/3.1.3 PHP/8.0.30`. Não é configuração do sistema, e sim do servidor (`ServerTokens` e `ServerSignature`). Fica anotado para a revisão de segurança e para o deploy.
+
+---
+
 ## Fases
 
 ### ✅ Fase 0 — Insumos externos (Etapa 0 do FSD) — **concluída**

@@ -28,11 +28,35 @@ Não usar links `file:///`.
 Não registrar caminhos locais da máquina atual dentro do `CLAUDE.md`.
 
 Ao terminar qualquer trabalho:
-1. Atualizar `docs/STATUS.md`.
-2. Registrar erros e soluções em `docs/ERROS.md`, se houver.
-3. Informar ao usuário o que foi feito.
-4. Informar como testar ou validar a entrega.
+1. TESTAR DE VERDADE a fase entregue (ver "Protocolo de testes" abaixo).
+2. Atualizar `docs/STATUS.md`.
+3. Registrar erros e soluções em `docs/ERROS.md`, se houver.
+4. Informar ao usuário o que foi feito.
+5. Informar como testar ou validar a entrega.
 ```
+
+---
+
+## Protocolo de testes — obrigatório ao final de cada fase
+
+**Nada é declarado funcionando por suposição.** Ler o código e concluir que "deve funcionar" não conta como teste. Cada item precisa ser exercitado de verdade e o resultado observado precisa ser reportado.
+
+```text
+Ao final de toda fase:
+1. Percorrer os "critérios de pronto" da fase em `docs/PLANO.md`, um a um.
+2. Executar cada um: requisição HTTP real, consulta ao banco, comando de terminal.
+3. Testar também o caminho de FALHA, não só o de sucesso:
+   senha errada, token já usado, rota sem permissão, campo inválido,
+   registro de outro usuário, método HTTP errado.
+4. Registrar no `docs/STATUS.md` a tabela do que foi testado e o resultado observado.
+5. Limpar os dados de teste criados e informar as credenciais que ficarem.
+6. Se algum teste não puder ser executado no ambiente, dizer isso explicitamente.
+   Nunca assumir que passaria.
+```
+
+**A fase só é marcada como concluída depois disso.** Se um critério de pronto não foi testado, a fase não está concluída.
+
+Ferramentas do ambiente local: `curl` para as requisições, `C:\xampp\php\php.exe` para linha de comando e consultas ao banco, e o navegador para conferir a aparência conforme `docs/DESIGN.md`.
 
 **Hierarquia das fontes:** `docs/FSD.md` decide comportamento, regra, permissão, dado e fluxo. `docs/DESIGN.md` decide aparência, hierarquia visual, cor, tipografia, espaçamento, raio, sombra e componente. `docs/PRD-Sistema-Delivery.md` e `docs/DECISOES_TECNICAS.md` são **histórico**: onde divergirem do FSD, prevalece o FSD, e não devem ser usados para codificar.
 
