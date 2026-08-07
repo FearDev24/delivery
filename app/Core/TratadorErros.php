@@ -143,6 +143,30 @@ final class TratadorErros
     }
 
     /**
+     * Registra uma falha prevista, sem interromper a requisição.
+     *
+     * Existe para os casos em que o FSD manda registrar o erro mas continuar
+     * respondendo normalmente ao usuário — a falha no envio do e-mail de
+     * recuperação de senha é o exemplo (FSD 23).
+     */
+    public static function registrarFalha(string $mensagem): void
+    {
+        $registro = implode(PHP_EOL, [
+            'data: ' . date('Y-m-d H:i:s'),
+            'nivel: aviso',
+            'mensagem: ' . str_replace(["\r", "\n"], ' ', $mensagem),
+            'rota: ' . (string) ($_GET['rota'] ?? ''),
+            'ip: ' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+        ]) . PHP_EOL . str_repeat('-', 70) . PHP_EOL;
+
+        $arquivo = rtrim(LOG_ARQUIVO_DIR, '/\\') . '/erros-' . date('Y-m') . '.log';
+
+        if (!@error_log($registro, 3, $arquivo)) {
+            @error_log('[Devorandos] ' . $mensagem);
+        }
+    }
+
+    /**
      * Grava o erro no arquivo de contingência, com os campos da seção 19.1.
      *
      * Usa `error_log()` nativo justamente para que a tentativa de registrar um

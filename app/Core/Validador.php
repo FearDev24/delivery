@@ -1,0 +1,198 @@
+<?php
+/**
+ * Validação de entrada — sempre no servidor (FSD 24.13 e 14.1).
+ *
+ * A validação do navegador é conforto para o usuário; esta é a que vale.
+ * Cada método devolve a mensagem de erro em português ou null quando o valor
+ * está correto.
+ */
+
+declare(strict_types=1);
+
+namespace App\Core;
+
+use DateTimeImmutable;
+
+if (!defined('APP_INICIADA')) {
+    http_response_code(404);
+    exit;
+}
+
+final class Validador
+{
+    /** @var array<string, string> Erros acumulados, por campo. */
+    private array $erros = [];
+
+    /**
+     * Registra um erro para o campo, sem sobrescrever o primeiro encontrado.
+     */
+    public function erro(string $campo, string $mensagem): void
+    {
+        if (!isset($this->erros[$campo])) {
+            $this->erros[$campo] = $mensagem;
+        }
+    }
+
+    /** @return array<string, string> */
+    public function erros(): array
+    {
+        return $this->erros;
+    }
+
+    public function passou(): bool
+    {
+        return $this->erros === [];
+    }
+
+    // ---------------------------------------------------------------------
+    // Campos do usuário (FSD 14.1)
+    // ---------------------------------------------------------------------
+
+    public function nome(string $campo, string $valor): void
+    {
+        $tamanho = mb_strlen(trim($valor));
+
+        if ($tamanho === 0) {
+            $this->erro($campo, 'Informe o nome.');
+        } elseif ($tamanho < 3) {
+            $this->erro($campo, 'O nome precisa ter pelo menos 3 caracteres.');
+        } elseif ($tamanho > 120) {
+            $this->erro($campo, 'O nome pode ter no máximo 120 caracteres.');
+        }
+    }
+
+    public function email(string $campo, string $valor): void
+    {
+        $valor = trim($valor);
+
+        if ($valor === '') {
+            $this->erro($campo, 'Informe o e-mail.');
+        } elseif (mb_strlen($valor) > 180) {
+            $this->erro($campo, 'O e-mail pode ter no máximo 180 caracteres.');
+        } elseif (filter_var($valor, FILTER_VALIDATE_EMAIL) === false) {
+            $this->erro($campo, 'Informe um e-mail válido.');
+        }
+    }
+
+    /**
+     * Telefone: somente dígitos, 10 ou 11 com DDD.
+     */
+    public function telefone(string $campo, string $valor): void
+    {
+        $digitos = self::somenteDigitos($valor);
+
+        if ($digitos === '') {
+            $this->erro($campo, 'Informe o telefone.');
+        } elseif (strlen($digitos) < 10 || strlen($digitos) > 11) {
+            $this->erro($campo, 'O telefone precisa ter 10 ou 11 dígitos, com DDD.');
+        }
+    }
+
+    /**
+     * Senha: mínimo 8 caracteres, com ao menos uma letra e um número.
+     */
+    public function senha(string $campo, string $valor): void
+    {
+        if ($valor === '') {
+            $this->erro($campo, 'Informe a senha.');
+            return;
+        }
+
+        if (mb_strlen($valor) < 8) {
+            $this->erro($campo, 'A senha precisa ter pelo menos 8 caracteres.');
+            return;
+        }
+
+        if (!preg_match('/\p{L}/u', $valor) || !preg_match('/\d/', $valor)) {
+            $this->erro($campo, 'A senha precisa ter pelo menos uma letra e um número.');
+        }
+    }
+
+    public function confirmacaoSenha(string $campo, string $senha, string $confirmacao): void
+    {
+        if ($confirmacao === '') {
+            $this->erro($campo, 'Confirme a senha.');
+        } elseif (!hash_equals($senha, $confirmacao)) {
+            $this->erro($campo, 'As senhas não são iguais.');
+        }
+    }
+
+    /**
+     * CPF opcional: quando informado, precisa ter 11 dígitos e dígito
+     * verificador correto.
+     */
+    public function cpfOpcional(string $campo, string $valor): void
+    {
+        $digitos = self::somenteDigitos($valor);
+
+        if ($digitos === '') {
+            return;
+        }
+
+        if (strlen($digitos) !== 11 || !self::cpfValido($digitos)) {
+            $this->erro($campo, 'Informe um CPF válido ou deixe o campo em branco.');
+        }
+    }
+
+    /**
+     * Data de nascimento opcional: precisa ser data real e não pode ser
+     * no futuro.
+     */
+    public function dataNascimentoOpcional(string $campo, string $valor): void
+    {
+        $valor = trim($valor);
+
+        if ($valor === '') {
+            return;
+        }
+
+        $data = DateTimeImmutable::createFromFormat('Y-m-d', $valor);
+
+        if ($data === false || $data->format('Y-m-d') !== $valor) {
+            $this->erro($campo, 'Informe uma data válida.');
+            return;
+        }
+
+        if ($data > new DateTimeImmutable('today')) {
+            $this->erro($campo, 'A data de nascimento não pode estar no futuro.');
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Apoio
+    // ---------------------------------------------------------------------
+
+    public static function somenteDigitos(string $valor): string
+    {
+        return preg_replace('/\D/', '', $valor) ?? '';
+    }
+
+    /**
+     * Confere os dois dígitos verificadores do CPF.
+     */
+    private static function cpfValido(string $cpf): bool
+    {
+        // Sequências repetidas (11111111111 etc.) passam no cálculo, mas não
+        // são CPF válido.
+        if (preg_match('/^(\d)\1{10}$/', $cpf) === 1) {
+            return false;
+        }
+
+        for ($digito = 9; $digito < 11; $digito++) {
+            $soma = 0;
+
+            for ($posicao = 0; $posicao < $digito; $posicao++) {
+                $soma += (int) $cpf[$posicao] * (($digito + 1) - $posicao);
+            }
+
+            $resto = ($soma * 10) % 11;
+            $esperado = ($resto === 10) ? 0 : $resto;
+
+            if ((int) $cpf[$digito] !== $esperado) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}

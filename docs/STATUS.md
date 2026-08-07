@@ -1,21 +1,23 @@
 # STATUS — Devorandos
 
 **Última atualização:** 07/08/2026
-**Fase atual:** Fase 4 — Autenticação (não iniciada)
-**Próximo passo recomendado:** construir cadastro de cliente, login, logout, recuperação de senha, bloqueio por tentativas e proteção de rotas, conforme a Fase 4 de `docs/PLANO.md`.
-
-> **Antes de começar a Fase 4, confirmar a decisão do item "Atenção para a Fase 4" no fim deste arquivo:** no XAMPP a função `mail()` não entrega mensagem, então o link de recuperação de senha precisa de um caminho de teste local.
+**Fase atual:** Fase 5 — Cardápio e produtos (não iniciada)
+**Próximo passo recomendado:** construir a gestão de categorias, produtos e adicionais na área administrativa, o upload de imagens e o cardápio público, conforme a Fase 5 de `docs/PLANO.md`.
 
 ---
 
 ## Estado atual do projeto
 
-A base do sistema está de pé: estrutura de pastas, proteções de acesso, banco de dados completo e o núcleo MVC funcionando de ponta a ponta. **Nenhuma regra de negócio foi construída ainda** — cadastro, login, cardápio e pedido começam na Fase 4.
+A base do sistema está de pé e o **acesso ao sistema funciona**: cadastro, login, recuperação de senha, sessão e proteção de rotas para os dois perfis. O cardápio, o pedido e as telas de gestão começam na Fase 5.
 
 O que já funciona hoje:
 
 - `index.php` carrega a configuração, aplica o fuso `America/Sao_Paulo`, emite os cabeçalhos de segurança, inicia a sessão e **roteia a requisição**.
 - O ciclo rota → controller → model → view está completo, com autoload próprio e sem Composer.
+- Cliente se cadastra e entra; administrador entra por tela própria; as duas sessões não se misturam.
+- Recuperação de senha por link com token de uso único e validade de 2 horas.
+- Bloqueio temporário por excesso de tentativas, por e-mail e por IP.
+- Eventos de segurança gravados na tabela `logs_seguranca`.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
 - O nome da loja vem da configuração `loja.nome`, nunca escrito de forma fixa no código.
@@ -161,7 +163,59 @@ O que já funciona hoje:
 | Console do navegador / requisições externas | sem erros; apenas recursos locais |
 | Responsividade em 375px | cabeçalho, cartões e rodapé sem quebra |
 
-### ⬜ Fase 4 — Autenticação — não iniciada
+### ✅ Fase 4 — Autenticação (Etapa 4 do FSD) — **concluída em 07/08/2026**
+
+- [x] `app/Core/`: `Csrf.php`, `Validador.php`, `Autenticacao.php`, `Permissao.php` e `Registrador.php`
+- [x] `app/Models/`: `Usuario.php`, `TentativaLogin.php` e `TokenRecuperacaoSenha.php`
+- [x] Telas T05 (cadastro), T06 (login), T07 (solicitar recuperação), T08 (redefinir senha) e A01 (login administrativo)
+- [x] Tela de troca obrigatória da senha provisória
+- [x] Senha com `password_hash`; validações da seção 14.1, inclusive dígito verificador do CPF
+- [x] Sessões de cliente e de administrador em espaços separados (FSD 15.9)
+- [x] Identificador de sessão regenerado no login e `session.use_strict_mode` ligado
+- [x] Bloqueio por tentativas, contando por e-mail **e** por IP, com os parâmetros de `configuracoes`
+- [x] Token de recuperação: 32 bytes aleatórios, guardado só como hash SHA-256, validade de 2 horas, uso único
+- [x] Encerramento por inatividade, com o tempo vindo das configurações
+- [x] Cliente bloqueado perde a sessão na requisição seguinte; troca de senha derruba as sessões antigas
+- [x] CSRF em todos os formulários que alteram dados; ações de alteração só por POST
+- [x] Log de segurança gravando em `logs_seguranca`
+
+**Verificações executadas em 07/08/2026:**
+
+| Verificação | Resultado |
+|---|---|
+| Validação do cadastro (7 campos inválidos de uma vez) | 7 mensagens corretas, inclusive CPF com dígito verificador errado e data futura |
+| Cadastro válido | usuário criado, telefone e CPF gravados só com dígitos, senha em `bcrypt` (60 caracteres), `criado_por` apontando para o próprio usuário |
+| E-mail já cadastrado | "Este e-mail já está cadastrado." |
+| Login com senha errada × e-mail inexistente | **mensagem idêntica** nos dois casos |
+| Identificador de sessão antes/depois do login | **trocado** |
+| Cookie de sessão | `HttpOnly` e `SameSite=Lax` |
+| Bloqueio por tentativas | disparou ao atingir 5 falhas na janela; a senha **correta** também passou a ser recusada |
+| Login de cliente na tela administrativa | recusado com a mensagem genérica, registrado como `ACESSO_NEGADO` |
+| Admin com senha provisória | login redireciona para a troca; `/admin` também redireciona até a senha ser trocada |
+| Depois da troca | `/admin` abre normalmente |
+| Recuperação: e-mail inexistente × existente | **mesma mensagem, mesmo redirecionamento** |
+| Link gravado no arquivo de desenvolvimento | `storage/logs/recuperacao-senha-2026-08.log`, com o link completo |
+| Token inválido / usado duas vezes | ambos caem no mesmo estado: "Este link não é mais válido" |
+| Login com a senha nova × senha antiga | nova funciona; antiga é recusada |
+| Duas sessões abertas + troca de senha por fora | **as duas** foram encerradas |
+| Cliente bloqueado com sessão ativa | sessão encerrada na requisição seguinte; novo login recusado com a mensagem de bloqueio |
+| Sessão de cliente acessando `/admin` | redirecionada para o login administrativo |
+| Sessão de administrador na área pública | continua deslogada como cliente (espaços separados) |
+| Inatividade (limite ajustado para 1 minuto) | sessão encerrada após 70 segundos |
+| POST sem token CSRF | **403** e registro no log de segurança |
+| GET numa rota que só aceita POST | **404** |
+| Nome de usuário com `<script>` | escapado; **0** ocorrências executáveis na página |
+| `logs_seguranca` | `LOGIN_INVALIDO`, `LOGIN_SUCESSO`, `LOGIN_BLOQUEIO_TENTATIVAS`, `LOGIN_USUARIO_BLOQUEADO`, `ACESSO_NEGADO`, `SENHA_RECUPERACAO_SOLICITADA` e `SENHA_REDEFINIDA` gravados |
+
+**Contas de teste no banco local** (criadas para verificar a fase — apagar antes de qualquer publicação):
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Cliente | `maria.teste@exemplo.com.br` | `cliente1234` |
+| Administrador | `teste.admin@exemplo.com.br` | `admin12345` |
+
+> O administrador original (`admin@devorandos.local`, id 1) continua com a senha provisória gerada na Fase 2. Se ela tiver sido perdida, defina uma nova pela linha de comando — o sistema exige a troca no primeiro acesso de qualquer forma.
+
 ### ⬜ Fase 5 — Cardápio e produtos — não iniciada
 ### ⬜ Fase 6 — Carrinho, checkout e pedido — não iniciada
 ### ⬜ Fase 7 — Painel administrativo de pedidos — não iniciada
@@ -208,6 +262,15 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 17. **O Model recusa parâmetro posicional.** `Modelo::executar()` verifica que toda chave começa com `:` e lança exceção se não começar. O FSD 24.3 exige parâmetros nomeados; assim a exigência deixa de depender de memória e passa a ser cobrada pelo código.
 18. **Menu público reduzido de propósito.** A seção 16.2 do FSD lista Início, Cardápio, Entrar/Cadastrar-se e Carrinho. Os dois últimos só aparecem quando as telas existirem (Fases 4 e 6) — link para rota inexistente daria 404 e confundiria quem estiver testando.
 19. **A página `base-instalada.php` foi removida.** Era a verificação temporária da Fase 1 e o próprio arquivo dizia que seria substituída pela home na Etapa 3. O que ela conferia está registrado neste arquivo, e ela continua no histórico do Git.
+### Decisões da Fase 4 (07/08/2026)
+
+20. **Link de recuperação gravado em arquivo, em desenvolvimento.** Decisão confirmada com o usuário. No XAMPP a função `mail()` não entrega mensagem, então em `APP_ENV = 'desenvolvimento'` o link vai para `storage/logs/recuperacao-senha-AAAA-MM.log` — pasta interna, bloqueada por `.htaccess` e fora do Git. **Em produção o envio é só `mail()`**, exatamente como o FSD 23 define. O arquivo nunca aparece em tela: a resposta ao usuário continua sendo a mensagem única.
+21. **`Registrador` antecipado, só com o log de segurança.** O FSD manda registrar tentativa inválida, bloqueio e recuperação de senha no log de segurança (15.2, 15.5 e F03) — sem isso a fase não fecha. Foi criada apenas a gravação em `logs_seguranca`. **O log de erros em banco (`logs_erro`) e a tela de consulta A20 continuam na Fase 14.**
+22. **Sessões antigas caem quando a senha muda.** O FSD 15.4 exige encerrar todas as sessões ativas depois da redefinição. Como o PHP não permite alcançar as sessões de outros navegadores, a sessão guarda um **resumo derivado** do hash da senha (não o hash). A cada requisição esse resumo é comparado com o do banco: quando a senha muda, deixa de bater e a sessão cai sozinha.
+23. **IP lido só de `REMOTE_ADDR`.** Cabeçalhos como `X-Forwarded-For` são enviados pelo cliente e podem ser inventados. Usá-los permitiria burlar o bloqueio por tentativas trocando um cabeçalho a cada requisição.
+24. **Cada tela de login aceita um perfil só.** Cliente não entra pela tela administrativa e administrador não entra pela tela do cliente. A recusa usa a **mesma** mensagem da credencial inválida, para não confirmar que a conta existe.
+25. **Sair é POST, com token CSRF.** Logout altera o estado da sessão. Como GET, bastaria uma imagem apontando para `/sair` numa página qualquer para desconectar o usuário.
+26. **Tela administrativa provisória em `/admin`.** O dashboard de verdade é a tela A02 e vem na Fase 11. Sem um destino protegido, não haveria como verificar que a proteção de rota administrativa funciona.
 
 ---
 

@@ -103,13 +103,13 @@
 **Objetivo:** cadastro, login, sessão e proteção de rotas para os dois perfis.
 
 **Checklist**
-- [ ] Telas T05 (cadastro), T06 (login), T07 (solicitar recuperação), T08 (redefinir senha) e A01 (login administrativo).
-- [ ] `Autenticacao.php`, `Permissao.php`, `Csrf.php` e `Validador.php` em `app/Core/`.
-- [ ] Hash de senha, sessões separadas por área (FSD 15.9), regeneração do identificador de sessão.
-- [ ] Bloqueio por tentativas (`tentativas_login`) com os parâmetros da seção 20.1.
-- [ ] Recuperação de senha por token com expiração e uso único, enviado pela função nativa `mail()` (FSD 23).
-- [ ] Senha provisória do administrador forçando troca no primeiro acesso.
-- [ ] Proteção de rotas por perfil e verificação de propriedade de registro.
+- [x] Telas T05 (cadastro), T06 (login), T07 (solicitar recuperação), T08 (redefinir senha) e A01 (login administrativo).
+- [x] `Autenticacao.php`, `Permissao.php`, `Csrf.php` e `Validador.php` em `app/Core/`.
+- [x] Hash de senha, sessões separadas por área (FSD 15.9), regeneração do identificador de sessão.
+- [x] Bloqueio por tentativas (`tentativas_login`) com os parâmetros da seção 20.1.
+- [x] Recuperação de senha por token com expiração e uso único, enviado pela função nativa `mail()` (FSD 23).
+- [x] Senha provisória do administrador forçando troca no primeiro acesso.
+- [x] Proteção de rotas por perfil e verificação de propriedade de registro.
 
 **Critérios de pronto**
 - Cadastro e login funcionando; rotas protegidas redirecionando; mensagens genéricas sem revelar existência de conta.

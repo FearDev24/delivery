@@ -77,6 +77,49 @@ abstract class Modelo
     }
 
     /**
+     * Identificador gerado pela última inserção.
+     */
+    protected function ultimoId(): int
+    {
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    /**
+     * Executa um conjunto de operações em transação única.
+     *
+     * Qualquer falha desfaz tudo. Usado onde o FSD exige atomicidade — por
+     * exemplo, invalidar tokens antigos e criar o novo (F03).
+     *
+     * @template T
+     * @param callable(): T $operacoes
+     * @return T
+     */
+    protected function emTransacao(callable $operacoes)
+    {
+        $this->pdo->beginTransaction();
+
+        try {
+            $resultado = $operacoes();
+            $this->pdo->commit();
+
+            return $resultado;
+        } catch (\Throwable $erro) {
+            $this->pdo->rollBack();
+            throw $erro;
+        }
+    }
+
+    /**
+     * Data e hora atuais, no fuso da aplicação.
+     *
+     * Toda data gravada vem daqui, nunca de NOW() do MySQL (FSD 20.3).
+     */
+    protected function agora(): string
+    {
+        return date('Y-m-d H:i:s');
+    }
+
+    /**
      * Prepara e executa a instrução.
      *
      * @param array<string, scalar|null> $parametros

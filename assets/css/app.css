@@ -421,3 +421,150 @@ main {
     white-space: pre-wrap;
     word-break: break-word;
 }
+
+/* -------------------------------------------------------------------------
+   Formulários e autenticação (Fase 4)
+   ------------------------------------------------------------------------- */
+
+.formulario-cartao {
+    max-width: 520px;
+    margin-inline: auto;
+    padding: var(--esp-xl);
+}
+
+.formulario-cartao__apoio {
+    margin-block: var(--esp-sm) var(--esp-lg);
+    color: var(--cor-on-surface-variant);
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-md);
+}
+
+.formulario-inline {
+    display: inline;
+    margin: 0;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-xs);
+}
+
+.campo label {
+    font-size: var(--tipo-body-sm-tamanho);
+    font-weight: 600;
+    color: var(--cor-on-surface);
+}
+
+.campo__ajuda {
+    margin: 0;
+    font-size: var(--tipo-label-sm-tamanho);
+    color: var(--cor-on-surface-variant);
+}
+
+.campo__erro {
+    margin: 0;
+    font-size: var(--tipo-body-sm-tamanho);
+    color: var(--cor-error);
+}
+
+.btn-bloco {
+    width: 100%;
+    margin-top: var(--esp-sm);
+}
+
+.formulario-rodape {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--esp-sm);
+    margin-top: var(--esp-lg);
+    padding-top: var(--esp-md);
+    border-top: 1px solid var(--cor-surface-container-highest);
+}
+
+.formulario-rodape a {
+    font-size: var(--tipo-body-sm-tamanho);
+    color: var(--cor-primary);
+}
+
+/* Avisos de sucesso e de erro ---------------------------------------------- */
+
+.aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-sm);
+    margin-block: var(--esp-md);
+    padding: var(--esp-sm) var(--esp-md);
+    border-radius: var(--raio-md);
+    font-size: var(--tipo-body-sm-tamanho);
+}
+
+.aviso--sucesso {
+    background-color: var(--cor-status-entregue-fundo);
+    color: var(--cor-status-entregue-texto);
+}
+
+.aviso--erro {
+    background-color: var(--cor-error-container);
+    color: var(--cor-on-error-container);
+}
+
+/* Usuário no menu ---------------------------------------------------------- */
+
+.menu-usuario {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-xs);
+    height: 40px;
+    padding-inline: var(--esp-sm);
+    font-size: var(--tipo-body-sm-tamanho);
+    color: var(--cor-on-surface-variant);
+    max-width: 180px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.menu-item--botao {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Área administrativa ------------------------------------------------------ */
+
+.cabecalho-admin {
+    background-color: var(--cor-inverse-surface);
+    box-shadow: var(--elevacao-2);
+}
+
+.cabecalho-admin .cabecalho-publico__marca {
+    color: var(--cor-inverse-on-surface);
+}
+
+.cabecalho-admin .menu-usuario {
+    color: var(--cor-inverse-on-surface);
+}
+
+.cabecalho-admin .menu-item {
+    color: var(--cor-inverse-on-surface);
+}
+
+.cabecalho-admin .menu-item:hover,
+.cabecalho-admin .menu-item:focus-visible {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--cor-inverse-on-surface);
+}
+
+.login-admin__marca {
+    margin-bottom: var(--esp-sm);
+    color: var(--cor-primary);
+    text-transform: uppercase;
+}

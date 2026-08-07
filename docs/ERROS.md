@@ -17,6 +17,24 @@ Registro dos erros encontrados durante a construção e das soluções aplicadas
 
 ---
 
+## 07/08/2026 - Cadastro de cliente falhava com "Invalid parameter number"
+
+- **Sintoma:** o cadastro com dados válidos respondia com a tela 500. O arquivo de contingência registrou `SQLSTATE[HY093]: Invalid parameter number` na instrução `UPDATE usuarios SET criado_por = :id WHERE id = :id`.
+- **Causa:** a conexão PDO usa `ATTR_EMULATE_PREPARES => false`, ou seja, quem prepara a consulta é o próprio MySQL, e não o PHP. Nesse modo **o mesmo parâmetro nomeado não pode aparecer duas vezes** na instrução: o MySQL espera um valor para cada marcador. Com a emulação ligada (o padrão do PDO) o erro não apareceria — o PHP substituiria os dois.
+- **Solução aplicada:** dois nomes diferentes para o mesmo valor: `UPDATE usuarios SET criado_por = :autor WHERE id = :id`, passando `[':autor' => $id, ':id' => $id]`.
+- **Como evitar no futuro:** neste projeto, cada marcador da consulta precisa de um nome próprio, mesmo quando o valor se repete. Vale a pena lembrar que a emulação está desligada de propósito: é ela que garante consulta preparada de verdade no servidor, conforme o FSD 24.3.
+
+---
+
+## 07/08/2026 - Login redirecionava de volta para a própria tela de login
+
+- **Sintoma:** depois de entrar com e-mail e senha corretos, o sistema redirecionava para `/entrar` em vez de levar o usuário à loja. A tela de login então percebia a sessão ativa e mandava para a home — funcionava, mas com um salto a mais e a impressão de que o login tinha falhado.
+- **Causa:** o controller da tela de login chamava `Permissao::guardarDestino()`, que guarda a rota atual para retomar depois da autenticação. Só que a rota atual, naquele momento, era `entrar`. O sistema guardava o login como destino do próprio login.
+- **Solução aplicada:** a chamada saiu do controller de login — quem guarda o destino é `Permissao::exigirCliente()`, no momento em que uma rota protegida barra o acesso. Como reforço, `guardarDestino()` passou a ignorar as telas de acesso (`entrar`, `cadastro`, `sair`, `recuperar-senha`, `redefinir-senha`, `trocar-senha`).
+- **Como evitar no futuro:** "guardar de onde o usuário veio" só faz sentido no ponto em que ele é **interrompido**, nunca na tela que faz a interrupção.
+
+---
+
 ## 07/08/2026 - Tela 404 exibia o caminho interno do arquivo
 
 - **Sintoma:** ao acessar uma rota inexistente, a tela 404 mostrava, além da mensagem genérica, um bloco com `C:\xampp\htdocs\SistemaDelivery\app\Core\ErroHttp.php:46` e a pilha de chamadas.

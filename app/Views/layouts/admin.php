@@ -1,0 +1,66 @@
+<?php
+/**
+ * Layout base da área administrativa.
+ *
+ * A densidade é maior que a da área pública, com a mesma paleta de tokens
+ * (FSD 12). O menu completo da seção 16.2 vai sendo montado conforme as
+ * telas nascem, uma fase por vez.
+ */
+
+if (!defined('APP_INICIADA')) {
+    http_response_code(404);
+    exit;
+}
+
+/** @var string $conteudo */
+/** @var string $nomeLoja */
+/** @var array<string, mixed>|null $adminLogado */
+$tituloPagina = $tituloPagina ?? '';
+$adminLogado = $adminLogado ?? null;
+$csrfToken = $csrfToken ?? '';
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $tituloPagina !== '' ? e($tituloPagina) . ' — ' : '' ?><?= e($nomeLoja) ?> · Administração</title>
+
+    <link rel="stylesheet" href="<?= url_asset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="<?= url_asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') ?>">
+    <link rel="stylesheet" href="<?= url_asset('assets/css/tokens.css') ?>">
+    <link rel="stylesheet" href="<?= url_asset('assets/css/app.css') ?>">
+</head>
+<body>
+    <header class="cabecalho-admin">
+        <div class="container-app cabecalho-publico__interno">
+            <a class="cabecalho-publico__marca" href="<?= url('admin') ?>">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                <span><?= e($nomeLoja) ?></span>
+            </a>
+
+            <?php if ($adminLogado !== null): ?>
+                <div class="cabecalho-publico__menu">
+                    <span class="menu-usuario">
+                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+                        <?= e($adminLogado['nome']) ?>
+                    </span>
+                    <form method="post" action="<?= url('admin/sair') ?>" class="formulario-inline">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <button type="submit" class="menu-item menu-item--botao">Sair</button>
+                    </form>
+                </div>
+            <?php endif; ?>
+        </div>
+    </header>
+
+    <?php require __DIR__ . '/../parciais/mensagem.php'; ?>
+
+    <main id="conteudo">
+        <?= $conteudo ?>
+    </main>
+
+    <script src="<?= url_asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') ?>"></script>
+    <script src="<?= url_asset('assets/js/app.js') ?>"></script>
+</body>
+</html>

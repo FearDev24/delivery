@@ -34,6 +34,11 @@ abstract class Controlador
     protected function exibir(string $view, array $dados = [], string $layout = 'publico'): void
     {
         $this->visao->compartilhar('nomeLoja', (new Configuracao())->valor('loja.nome'));
+        $this->visao->compartilhar('clienteLogado', Autenticacao::usuario(Autenticacao::AREA_CLIENTE));
+        $this->visao->compartilhar('adminLogado', Autenticacao::usuario(Autenticacao::AREA_ADMIN));
+        $this->visao->compartilhar('mensagem', $this->consumirMensagem());
+        $this->visao->compartilhar('csrfToken', Csrf::token());
+
         $this->visao->exibir($view, $dados, $layout);
     }
 
@@ -50,28 +55,64 @@ abstract class Controlador
         exit;
     }
 
+    // ---------------------------------------------------------------------
+    // Entrada da requisição
+    // ---------------------------------------------------------------------
+
     /**
-     * Interrompe a requisição com a tela 404.
-     *
-     * Também é a resposta correta para recurso que existe mas o usuário não
-     * pode nem saber que existe (FSD 16.4).
+     * Aceita apenas requisições POST. Ação que altera dados nunca responde a
+     * GET, para não ser disparada por um simples link.
      */
-    protected function naoEncontrado(string $motivo = ''): void
+    protected function apenasPost(): void
     {
-        throw ErroHttp::naoEncontrado($motivo);
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            throw ErroHttp::naoEncontrado('Método não aceito para esta rota.');
+        }
     }
 
     /**
-     * Interrompe a requisição com a tela 403.
+     * Valida o token CSRF antes de qualquer processamento (FSD 24.2).
      */
-    protected function semPermissao(string $motivo = ''): void
+    protected function exigirCsrf(): void
     {
-        throw ErroHttp::semPermissao($motivo);
+        if (!Csrf::valido(Csrf::tokenRecebido())) {
+            Registrador::seguranca(
+                Registrador::ACESSO_NEGADO,
+                'Requisição sem token CSRF válido.'
+            );
+
+            throw ErroHttp::semPermissao('Token CSRF ausente ou inválido.');
+        }
     }
 
     /**
-     * Lê um parâmetro da query string como texto, já limpo de bytes nulos e
-     * espaços nas pontas. A validação de conteúdo é de quem chama.
+     * Lê um campo do formulário como texto, sem bytes nulos e sem espaços
+     * nas pontas. A validação de conteúdo é do Validador.
+     */
+    protected function campo(string $nome, string $padrao = ''): string
+    {
+        $valor = $_POST[$nome] ?? $padrao;
+
+        if (!is_string($valor)) {
+            return $padrao;
+        }
+
+        return trim(str_replace("\0", '', $valor));
+    }
+
+    /**
+     * Lê um campo de senha. Diferente de `campo()`, não corta espaços: eles
+     * podem fazer parte da senha escolhida pelo usuário.
+     */
+    protected function campoSenha(string $nome): string
+    {
+        $valor = $_POST[$nome] ?? '';
+
+        return is_string($valor) ? $valor : '';
+    }
+
+    /**
+     * Lê um parâmetro da query string como texto.
      */
     protected function parametro(string $nome, string $padrao = ''): string
     {
@@ -82,5 +123,47 @@ abstract class Controlador
         }
 
         return trim(str_replace("\0", '', $valor));
+    }
+
+    // ---------------------------------------------------------------------
+    // Mensagens de uma tela para a outra
+    // ---------------------------------------------------------------------
+
+    protected function mensagemSucesso(string $texto): void
+    {
+        $_SESSION['mensagem'] = ['tipo' => 'sucesso', 'texto' => $texto];
+    }
+
+    protected function mensagemErro(string $texto): void
+    {
+        $_SESSION['mensagem'] = ['tipo' => 'erro', 'texto' => $texto];
+    }
+
+    /**
+     * Devolve a mensagem pendente e a remove, para não repetir na tela
+     * seguinte.
+     *
+     * @return array{tipo: string, texto: string}|null
+     */
+    private function consumirMensagem(): ?array
+    {
+        $mensagem = $_SESSION['mensagem'] ?? null;
+        unset($_SESSION['mensagem']);
+
+        return is_array($mensagem) ? $mensagem : null;
+    }
+
+    // ---------------------------------------------------------------------
+    // Interrupções
+    // ---------------------------------------------------------------------
+
+    protected function naoEncontrado(string $motivo = ''): void
+    {
+        throw ErroHttp::naoEncontrado($motivo);
+    }
+
+    protected function semPermissao(string $motivo = ''): void
+    {
+        throw ErroHttp::semPermissao($motivo);
     }
 }

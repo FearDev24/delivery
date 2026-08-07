@@ -28,6 +28,8 @@ $tituloPagina = $tituloPagina ?? '';
     <link rel="stylesheet" href="<?= url_asset('assets/css/app.css') ?>">
 </head>
 <body class="pagina-centralizada">
+    <?php require __DIR__ . '/../parciais/mensagem.php'; ?>
+
     <main id="conteudo" class="container-app">
         <?= $conteudo ?>
     </main>
