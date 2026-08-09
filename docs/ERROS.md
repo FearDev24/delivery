@@ -64,6 +64,24 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 
 ---
 
+## 09/08/2026 - Filtro por cliente do painel não devolvia nada
+
+- **Sintoma:** no painel de pedidos, filtrar por nome ou telefone do cliente não trazia resultado nenhum, e a tela de "nenhum pedido no filtro" também não aparecia direito. Os outros filtros (status, período) funcionavam.
+- **Causa:** a consulta usava o **mesmo parâmetro nomeado duas vezes**: `... cliente_nome LIKE :cliente OR cliente_telefone LIKE :cliente`. A conexão do projeto tem `PDO::ATTR_EMULATE_PREPARES => false`, ou seja, usa prepared statements **nativos** do MySQL — e eles não aceitam um placeholder nomeado repetido na mesma instrução. A consulta lançava exceção e a requisição terminava na tela de erro.
+- **Solução aplicada:** dois nomes distintos (`:cliente_nome` e `:cliente_telefone`) recebendo o mesmo valor.
+- **Como evitar no futuro:** com prepares nativos, cada placeholder aparece **uma vez só** na instrução. Precisando do mesmo valor em dois lugares, criar dois parâmetros. Vale para todo `OR` de busca que compara o mesmo texto contra colunas diferentes.
+
+---
+
+## 09/08/2026 - Painel travado pelo diálogo de impressão
+
+- **Sintoma:** ao abrir o painel de pedidos com um pedido ainda não impresso, a página congelava e nenhuma interação respondia. O navegador ficava preso.
+- **Causa:** **não é defeito do código.** A impressão automática chama `window.print()`, que num navegador comum abre um diálogo modal e bloqueia a página até alguém responder. Com vários pedidos pendentes, um diálogo aparece atrás do outro.
+- **Solução aplicada:** nenhuma alteração no código — o comportamento é o que o FSD especifica no fluxo F06, cuja pré-condição é "navegador configurado para impressão silenciosa". Para o ambiente da loja, o Chrome precisa ser iniciado com `--kiosk-printing` e ter a impressora térmica como padrão do sistema. A limitação ficou registrada em `docs/STATUS.md`, decisão A da Fase 7.
+- **Como evitar no futuro:** ao testar o painel num navegador comum, deixar a fila sem pedidos pendentes de impressão (marcar como impresso no banco) ou aceitar que o diálogo vai aparecer. Não confundir esse travamento com defeito da tela.
+
+---
+
 ## 09/08/2026 - Rolagem horizontal no celular depois do link "Carrinho"
 
 - **Sintoma:** em 375px de largura, as telas do carrinho e do checkout tinham 691px de conteúdo, obrigando a rolar de lado. No desktop estava tudo certo.

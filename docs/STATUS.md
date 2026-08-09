@@ -1,14 +1,14 @@
 # STATUS — Devorandos
 
 **Última atualização:** 09/08/2026
-**Fase atual:** Fase 7 — Painel administrativo de pedidos (não iniciada)
-**Próximo passo recomendado:** construir o painel de pedidos (A03), a rota interna de verificação de novos pedidos, a comanda (A05) com impressão automática e o detalhe do pedido (A04) com a máquina de estados, conforme a Fase 7 de `docs/PLANO.md`.
+**Fase atual:** Fase 8 — Cancelamento, pagamento e WhatsApp (não iniciada)
+**Próximo passo recomendado:** implementar o cancelamento por cliente e por administrador, a confirmação manual de pagamento e o botão de WhatsApp no detalhe do pedido, conforme a Fase 8 de `docs/PLANO.md`.
 
 ---
 
 ## Estado atual do projeto
 
-O **ciclo de compra do cliente está fechado**: o visitante monta o carrinho, entra na conta, escolhe entrega ou retirada, cadastra endereço, escolhe o pagamento e o pedido é gravado. O que falta agora é a loja **operar** esse pedido — painel, comanda e status —, que é a Fase 7.
+O **ciclo completo já roda**: o cliente compra e a loja opera. O pedido entra, aparece no painel administrativo, a comanda é impressa e o status avança até a conclusão. Faltam o cancelamento, a confirmação de pagamento e o botão de WhatsApp — que são a Fase 8.
 
 O que já funciona hoje:
 
@@ -23,6 +23,9 @@ O que já funciona hoje:
 - Checkout com entrega ou retirada, endereço, taxa por bairro, valor mínimo e horário de funcionamento — tudo validado no servidor.
 - Pedido gravado em transação única, com cópia histórica de nome, preço, adicionais, contato e endereço.
 - Tela de confirmação com chave Pix, QR Code e botão que abre o WhatsApp com a mensagem pronta.
+- Painel administrativo de pedidos com filtros, verificação periódica de novidades e impressão automática da comanda.
+- Comanda em formato de cupom térmico, na largura configurada, sem cor e sem navegação.
+- Avanço de status pela máquina de estados, com transições inválidas recusadas pelo servidor.
 - Upload de imagem com validação do tipo real do arquivo, nome gerado pelo sistema e limite de 2 MB.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
@@ -430,7 +433,48 @@ Adicionais: Bacon (R$ 4,50), Queijo extra (R$ 3,00) e Molho da casa (R$ 0,00).
 
 *Interface:* XSS em observação de item escapado (`<script>` exibido como texto, zero scripts injetados); zero requisições a host externo nas 6 telas; tokens do design aplicados (total em `#bb001b`, Plus Jakarta Sans, chip em pílula 9999px, cartão 12px); sem rolagem horizontal em 375px e em 1265px.
 
-### ⬜ Fase 7 — Painel administrativo de pedidos — não iniciada
+### ✅ Fase 7 — Painel administrativo de pedidos (Etapa 7 do FSD) — **concluída em 09/08/2026**
+
+- [x] Tela A03 (painel) com filtros por status, período e cliente
+- [x] Rota interna de verificação de novos pedidos, autenticada e restrita ao administrador
+- [x] Verificação periódica no navegador, no intervalo de `painel.intervalo_verificacao_seg`
+- [x] Tela A05 (comanda) em cupom térmico, na largura configurada, sem cor
+- [x] Impressão automática ao detectar pedido novo, com contingência de abertura
+- [x] Reimpressão manual sempre disponível
+- [x] Tela A04 (detalhe) com avanço de status pela máquina de estados
+- [x] Ajuste do tempo estimado
+
+**Verificações executadas em 09/08/2026 — 64 automatizadas, todas aprovadas, mais 6 no navegador.**
+
+*Proteção de rota (5):* painel sem sessão redireciona ao login; cliente logado não entra; rota interna sem sessão responde **401 em JSON**; cliente não acessa a rota interna.
+
+*Verificação periódica (4):* sem novidade devolve `quantidade: 0`; com dois pedidos devolve `2`; a resposta traz **somente `quantidade` e `ids`**; nenhum dado do cliente vaza na resposta.
+
+*Comanda (13):* número, nome, telefone, endereço, adicional, observação do item, observação geral e total presentes; largura de 80 mm aplicada; **não carrega o CSS do site**; **não tem menu**; retirada indica "RETIRADA NO LOCAL" e omite a taxa; pedido inexistente responde 404.
+
+*Impressão (8):* nasce não impresso; marcar sem CSRF é recusado (403); com CSRF funciona; grava `impresso`, `impresso_em` e contador; **reimpressão incrementa o contador sem mudar a data da primeira impressão**.
+
+*Máquina de estados (13):*
+
+| Transição testada | Resultado |
+|---|---|
+| `recebido` → `em_preparo` | permitida, "Status atualizado." |
+| `em_preparo` → `entregue` (pulando etapa) | **recusada**, "Transição de status não permitida." |
+| `em_preparo` → `retirado` num pedido de **entrega** | recusada |
+| `em_preparo` → `saiu_entrega` → `entregue` | permitida; `concluido_em` preenchido |
+| Estado terminal → qualquer coisa | recusado |
+| Retirada: `em_preparo` → `retirado` | permitida |
+| Qualquer → `cancelado` | **recusado nesta fase** (é da Fase 8) |
+| Status inventado (`voando`) | recusado |
+| Avanço sem CSRF | 403 |
+
+*Filtros (6):* por status, por cliente, por período; status e data inválidos são descartados sem quebrar; filtro sem resultado mostra o estado vazio.
+
+*Escape (2):* `<script>` em observação sai escapado na comanda e no detalhe.
+
+*Navegador (6):* comanda renderizada em cupom monoespaçado monocromático; painel e detalhe com os tokens do design; **verificação periódica disparando exatamente a cada 10 s** (mínimo do FSD); **queda de sessão faz aparecer o aviso e a fila carregada continua na tela**; sem rolagem horizontal em 375 px no painel e no detalhe.
+
+### ⬜ Fase 8 — Cancelamento, pagamento e WhatsApp — não iniciada
 ### ⬜ Fase 8 — Cancelamento, pagamento e WhatsApp — não iniciada
 ### ⬜ Fase 9 — Promoções e banners — não iniciada
 ### ⬜ Fase 10 — Meus pedidos, avaliação e perfil — não iniciada
@@ -454,6 +498,22 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+### Decisões da Fase 7 (09/08/2026)
+
+**A. A impressão silenciosa é pré-requisito do computador da loja, não do código.** O FSD (fluxo F06) já exige "navegador configurado para impressão silenciosa". Num navegador comum, cada comanda abre o diálogo de impressão e **trava o painel** — foi exatamente o que aconteceu no teste. Para a loja operar de verdade, o Chrome precisa ser iniciado com `--kiosk-printing` e a impressora térmica definida como padrão do sistema. Sem isso, o painel funciona, mas cada pedido novo para na caixa de diálogo.
+
+**B. Cancelamento fica de fora, mesmo sendo transição válida.** `StatusPedido` conhece as transições para `cancelado`, mas o painel e o detalhe filtram esse destino, e o servidor recusa se ele for enviado à força. O motivo: cancelar exige motivo e registro no log de segurança, que são da Fase 8. Assim a fase não entrega meia funcionalidade.
+
+**C. A resposta da verificação periódica é mínima de propósito.** Devolve só `quantidade` e `ids`. Nem nome, nem valor, nem status — nada que não seja necessário para decidir se há o que imprimir. É a consulta que roda o expediente inteiro em hospedagem compartilhada (FSD 11.5).
+
+**D. A comanda dispara a própria impressão.** O painel abre a comanda em quadro oculto com `?imprimir=1`, e é a comanda que chama `window.print()` ao terminar de carregar. Assim o painel não precisa adivinhar quando o conteúdo ficou pronto.
+
+**E. Fila de impressão, um por vez.** Vários pedidos novos no mesmo ciclo entram numa fila e imprimem em sequência, não simultaneamente. Na abertura do painel, até cinco pendentes imprimem sozinhos; acima disso aparece um botão, para não disparar uma rajada inesperada (FSD F06).
+
+**F. `maiorId()`, não `ultimoId()`.** O `Modelo` base já tem `ultimoId()`, que devolve o identificador da última inserção e é do que o `criar()` depende. Um método novo com esse nome teria quebrado a criação de pedidos silenciosamente. Registrado aqui porque é uma armadilha fácil de repetir.
+
+**G. Limpeza de duplicação da Fase 6.** O traço `ExigeCliente` estava reimplementando a verificação de sessão que o `Permissao::exigirCliente()` já faz. Agora ele apenas delega e acrescenta o telefone, que a sessão não guarda e o pedido precisa como cópia histórica. Duplicar regra é proibido pelo FSD 5.4.
 
 ### Decisões da Fase 6 (09/08/2026)
 

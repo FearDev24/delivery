@@ -229,6 +229,192 @@ final class Pedido extends Modelo
         );
     }
 
+    // ---------------------------------------------------------------------
+    // Área administrativa
+    // ---------------------------------------------------------------------
+
+    /**
+     * Fila de pedidos do painel (tela A03), com os filtros da seção 22.1.
+     *
+     * @param array{status: ?string, de: ?string, ate: ?string, cliente: string} $filtros
+     * @return list<array<string, mixed>>
+     */
+    public function listarParaPainel(array $filtros): array
+    {
+        $sql = 'SELECT id, criado_em, cliente_nome, cliente_telefone, tipo_entrega, status,
+                       forma_pagamento, situacao_pagamento, valor_total, impresso,
+                       endereco_bairro, concluido_em
+                  FROM pedidos
+                 WHERE 1 = 1';
+        $parametros = [];
+
+        if ($filtros['status'] !== null && $filtros['status'] !== '') {
+            $sql .= ' AND status = :status';
+            $parametros[':status'] = $filtros['status'];
+        }
+
+        // O período filtra pela data de CRIAÇÃO, que é o que a operação do dia
+        // enxerga. O relatório de faturamento é que usa `concluido_em`.
+        if ($filtros['de'] !== null && $filtros['de'] !== '') {
+            $sql .= ' AND criado_em >= :de';
+            $parametros[':de'] = $filtros['de'] . ' 00:00:00';
+        }
+
+        if ($filtros['ate'] !== null && $filtros['ate'] !== '') {
+            $sql .= ' AND criado_em <= :ate';
+            $parametros[':ate'] = $filtros['ate'] . ' 23:59:59';
+        }
+
+        if ($filtros['cliente'] !== '') {
+            // Dois nomes de parâmetro para o mesmo valor: com prepares nativos
+            // (EMULATE_PREPARES desligado), o MySQL NÃO aceita o mesmo
+            // placeholder nomeado repetido na mesma instrução.
+            $sql .= ' AND (cliente_nome LIKE :cliente_nome OR cliente_telefone LIKE :cliente_telefone)';
+            $busca = '%' . $this->escaparLike($filtros['cliente']) . '%';
+            $parametros[':cliente_nome'] = $busca;
+            $parametros[':cliente_telefone'] = $busca;
+        }
+
+        return $this->buscarTodos($sql . ' ORDER BY id DESC LIMIT 200', $parametros);
+    }
+
+    /**
+     * Pedido pelo identificador, sem filtro de dono: o administrador vê todos
+     * (FSD 8.4).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function porId(int $id): ?array
+    {
+        return $this->buscarUm('SELECT * FROM pedidos WHERE id = :id', [':id' => $id]);
+    }
+
+    /**
+     * Maior identificador de pedido já existente.
+     *
+     * É a marca que o painel guarda ao abrir, para saber a partir de onde
+     * procurar novidade (FSD 13, F06, passo 1).
+     *
+     * O nome NÃO pode ser `ultimoId`: esse já existe no Modelo base e devolve
+     * o identificador da última inserção, do qual o `criar()` depende.
+     */
+    public function maiorId(): int
+    {
+        return (int) $this->buscarValor('SELECT COALESCE(MAX(id), 0) FROM pedidos');
+    }
+
+    /**
+     * Pedidos criados depois do último identificador conhecido.
+     *
+     * Consulta deliberadamente ENXUTA: devolve só os identificadores, porque
+     * roda a cada poucos segundos durante todo o expediente e é o ponto de
+     * maior atenção de desempenho do sistema (FSD 13, F06, passo 3).
+     *
+     * @return list<int>
+     */
+    public function idsNovosDesde(int $ultimoConhecido): array
+    {
+        $linhas = $this->buscarTodos(
+            'SELECT id FROM pedidos WHERE id > :ultimo ORDER BY id LIMIT 20',
+            [':ultimo' => $ultimoConhecido]
+        );
+
+        return array_map(static fn (array $linha): int => (int) $linha['id'], $linhas);
+    }
+
+    /**
+     * Pedidos que ainda não foram impressos.
+     *
+     * Usado na contingência de quando o computador estava desligado ou o
+     * painel fechado (FSD 13, F06).
+     *
+     * @return list<int>
+     */
+    public function idsNaoImpressos(): array
+    {
+        $linhas = $this->buscarTodos(
+            "SELECT id
+               FROM pedidos
+              WHERE impresso = 0 AND status <> 'cancelado'
+              ORDER BY id
+              LIMIT 50"
+        );
+
+        return array_map(static fn (array $linha): int => (int) $linha['id'], $linhas);
+    }
+
+    /**
+     * Registra que a comanda foi impressa.
+     *
+     * `impresso_em` guarda a PRIMEIRA impressão e nunca é sobrescrito; o
+     * contador cresce a cada reimpressão (FSD 11.2).
+     */
+    public function registrarImpressao(int $id): void
+    {
+        $this->alterar(
+            'UPDATE pedidos
+                SET impresso = 1,
+                    impresso_em = COALESCE(impresso_em, :impresso_em),
+                    qtd_impressoes = qtd_impressoes + 1
+              WHERE id = :id',
+            [
+                ':impresso_em' => Auditoria::agora(),
+                ':id'          => $id,
+            ]
+        );
+    }
+
+    /**
+     * Grava o novo status do pedido.
+     *
+     * A validação da transição NÃO acontece aqui: ela é do serviço
+     * StatusPedido, chamado pelo controller antes desta gravação. O model só
+     * persiste o que já foi aprovado.
+     *
+     * Ao entrar em estado concluído, `concluido_em` é preenchido — é a data
+     * que sustenta o faturamento e o dashboard (FSD 13, F07, passo 4).
+     */
+    public function atualizarStatus(int $id, string $novoStatus): void
+    {
+        $agora = Auditoria::agora();
+
+        $this->alterar(
+            'UPDATE pedidos
+                SET status = :status,
+                    concluido_em = :concluido_em,
+                    atualizado_em = :atualizado_em,
+                    atualizado_por = :atualizado_por
+              WHERE id = :id',
+            [
+                ':status'         => $novoStatus,
+                ':concluido_em'   => StatusPedido::concluido($novoStatus) ? $agora : null,
+                ':atualizado_em'  => $agora,
+                ':atualizado_por' => Auditoria::autorAdmin(),
+                ':id'             => $id,
+            ]
+        );
+    }
+
+    /**
+     * Ajusta o tempo estimado do pedido (tela A04).
+     */
+    public function ajustarTempoEstimado(int $id, int $minutos): void
+    {
+        $this->alterar(
+            'UPDATE pedidos
+                SET tempo_estimado_min = :minutos,
+                    atualizado_em = :atualizado_em,
+                    atualizado_por = :atualizado_por
+              WHERE id = :id',
+            [
+                ':minutos'        => $minutos,
+                ':atualizado_em'  => Auditoria::agora(),
+                ':atualizado_por' => Auditoria::autorAdmin(),
+                ':id'             => $id,
+            ]
+        );
+    }
+
     /**
      * Valor monetário no formato que o MySQL espera em DECIMAL(10,2),
      * independente da configuração regional do servidor.
@@ -236,5 +422,13 @@ final class Pedido extends Modelo
     private function decimal(float $valor): string
     {
         return number_format($valor, 2, '.', '');
+    }
+
+    /**
+     * Neutraliza os curingas do LIKE vindos da busca do administrador.
+     */
+    private function escaparLike(string $texto): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $texto);
     }
 }

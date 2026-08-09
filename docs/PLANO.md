@@ -166,12 +166,13 @@
 **Objetivo:** operar a fila de pedidos e imprimir a comanda automaticamente.
 
 **Checklist**
-- [ ] Tela A03 (painel) com filtros por status, período e cliente.
-- [ ] Rota interna autenticada de verificação de novos pedidos (não é API pública — FSD 9.10).
-- [ ] Verificação periódica no navegador, com o intervalo da configuração `painel.intervalo_verificacao_seg`.
-- [ ] Tela A05 (comanda) com CSS de impressão térmica, na largura configurada, sem cor.
-- [ ] Impressão automática ao detectar pedido novo e reimpressão manual.
-- [ ] Tela A04 (detalhe) com avanço de status pela máquina de estados da seção 14.7.
+- [x] Tela A03 (painel) com filtros por status, período e cliente.
+- [x] Rota interna autenticada de verificação de novos pedidos (não é API pública — FSD 9.10).
+- [x] Verificação periódica no navegador, com o intervalo da configuração `painel.intervalo_verificacao_seg`.
+- [x] Tela A05 (comanda) com CSS de impressão térmica, na largura configurada, sem cor.
+- [x] Impressão automática ao detectar pedido novo e reimpressão manual.
+- [x] Tela A04 (detalhe) com avanço de status pela máquina de estados da seção 14.7.
+- [x] Ajuste do tempo estimado (parte da tela A04).
 
 **Critérios de pronto**
 - Novo pedido detectado; comanda impressa; transições inválidas rejeitadas com "Transição de status não permitida."

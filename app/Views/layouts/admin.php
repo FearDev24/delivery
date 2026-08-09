@@ -42,6 +42,8 @@ $csrfToken = $csrfToken ?? '';
             <?php if ($adminLogado !== null): ?>
                 <?php // O menu cresce conforme as telas nascem (FSD 16.2). ?>
                 <nav class="cabecalho-publico__menu menu-admin" aria-label="Menu administrativo">
+                    <a href="<?= url('admin/pedidos') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'pedidos' ? ' menu-item--ativo' : '' ?>">Pedidos</a>
                     <a href="<?= url('admin/categorias') ?>"
                        class="menu-item<?= ($menuAtivo ?? '') === 'categorias' ? ' menu-item--ativo' : '' ?>">Categorias</a>
                     <a href="<?= url('admin/produtos') ?>"

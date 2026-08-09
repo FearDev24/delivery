@@ -1193,3 +1193,61 @@ main {
 
     .cabecalho-publico__menu { flex-wrap: wrap; justify-content: flex-end; }
 }
+
+/* ==========================================================================
+   Fase 7 — painel administrativo de pedidos
+   ========================================================================== */
+
+.painel-verificacao {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-xs);
+    margin: 0;
+    padding: var(--esp-xs) var(--esp-sm);
+    border-radius: var(--raio-full);
+    background-color: var(--cor-status-em-preparo-fundo);
+    color: var(--cor-status-em-preparo-texto);
+    font-family: var(--fonte-texto);
+    font-size: 14px;
+}
+
+/* Etiqueta de alerta: acompanha SEMPRE o texto, nunca é só cor (DESIGN). */
+.etiqueta--alerta {
+    background-color: var(--cor-error-container);
+    color: var(--cor-on-error-container);
+}
+
+.detalhe-pedido {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-lg);
+    flex-wrap: wrap;
+    margin-top: var(--esp-lg);
+}
+
+.detalhe-pedido__coluna { flex: 1 1 420px; min-width: 0; }
+
+.detalhe-pedido__coluna > .cartao { margin-bottom: var(--esp-md); }
+
+.detalhe-pedido__acoes { flex: 0 1 300px; }
+
+.detalhe-pedido__acoes > .cartao { margin-bottom: var(--esp-md); }
+
+.detalhe-pedido__acoes form + form { margin-top: var(--esp-sm); }
+
+/* A coluna de ações do painel acumula vários formulários pequenos. */
+.coluna-acoes .formulario-inline { display: inline-flex; margin-right: var(--esp-xs); }
+
+@media (max-width: 720px) {
+    .detalhe-pedido__acoes { flex-basis: 100%; }
+}
+
+/* Os dois botões do filtro do painel dividem a mesma célula, lado a lado.
+   O `flex` precisa ser declarado aqui: `.filtros .campo` tem especificidade
+   maior que `.campo--botao` e faria os botões esticarem pela linha inteira. */
+.filtros .campo--botao {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: var(--esp-sm);
+}

@@ -18,6 +18,7 @@ use App\Controllers\Admin\AdicionalControlador;
 use App\Controllers\Admin\CategoriaControlador;
 use App\Controllers\Admin\LoginControlador as LoginAdminControlador;
 use App\Controllers\Admin\PainelControlador;
+use App\Controllers\Admin\PedidoControlador as PedidoAdminControlador;
 use App\Controllers\Admin\ProdutoControlador as ProdutoAdminControlador;
 use App\Controllers\Cliente\CarrinhoControlador;
 use App\Controllers\Cliente\CheckoutControlador;
@@ -66,6 +67,20 @@ return static function (Roteador $roteador): void {
     $roteador->post('admin/sair', LoginAdminControlador::class, 'sair');
 
     $roteador->get('admin', PainelControlador::class, 'inicial');
+
+    // --- Operação dos pedidos (FSD 12.2, telas A03, A04 e A05) -----------
+    $roteador->get('admin/pedidos', PedidoAdminControlador::class, 'painel');
+    $roteador->get('admin/pedidos/detalhe', PedidoAdminControlador::class, 'detalhe');
+    $roteador->get('admin/pedidos/comanda', PedidoAdminControlador::class, 'comanda');
+    $roteador->post('admin/pedidos/status', PedidoAdminControlador::class, 'avancarStatus');
+    $roteador->post('admin/pedidos/tempo', PedidoAdminControlador::class, 'ajustarTempo');
+    $roteador->post('admin/pedidos/reimprimir', PedidoAdminControlador::class, 'reimprimir');
+
+    // Rotas internas do painel — autenticadas e restritas ao administrador.
+    // NÃO são API pública: não aceitam origem externa e devolvem o mínimo
+    // necessário (FSD 9.10).
+    $roteador->get('admin/pedidos/verificar', PedidoAdminControlador::class, 'verificarNovos');
+    $roteador->post('admin/pedidos/impresso', PedidoAdminControlador::class, 'marcarImpresso');
 
     // --- Cardápio: gestão (FSD 12.2, telas A06, A07 e A08) ---------------
     $roteador->get('admin/categorias', CategoriaControlador::class, 'listar');
