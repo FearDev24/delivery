@@ -64,6 +64,15 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 
 ---
 
+## 09/08/2026 - Commit quebrou quando a mensagem tinha aspas duplas
+
+- **Sintoma:** `git commit -m @'...'@` no PowerShell falhou com vários `error: pathspec '...' did not match any file(s) known to git`. O Git leu pedaços da mensagem como se fossem nomes de arquivo. Commits anteriores, com o mesmo formato, tinham funcionado.
+- **Causa:** a mensagem desta vez continha **aspas duplas** (`"Recebido"`, `"Saiu para entrega"`). O texto longo do PowerShell é literal, mas na hora de entregar o argumento a um executável **nativo**, o Windows PowerShell 5.1 remonta a linha de comando e as aspas duplas de dentro do texto passam a delimitar argumentos. A mensagem se parte em vários pedaços.
+- **Solução aplicada:** escrever a mensagem num arquivo e usar `git commit -F caminho/arquivo.txt`. O texto vai inteiro, sem passar pela remontagem de argumentos.
+- **Como evitar no futuro:** mensagem de commit com mais de uma linha **ou com aspas duplas** vai por arquivo, com `-F`. O `-m` com texto longo do PowerShell só é seguro quando não há aspas duplas no meio. Está relacionado ao erro de 06/08/2026 sobre heredoc — os dois nascem da diferença entre os dois terminais deste ambiente.
+
+---
+
 ## 09/08/2026 - Filtro por cliente do painel não devolvia nada
 
 - **Sintoma:** no painel de pedidos, filtrar por nome ou telefone do cliente não trazia resultado nenhum, e a tela de "nenhum pedido no filtro" também não aparecia direito. Os outros filtros (status, período) funcionavam.
