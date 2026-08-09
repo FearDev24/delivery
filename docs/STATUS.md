@@ -1,14 +1,14 @@
 # STATUS — Devorandos
 
-**Última atualização:** 07/08/2026
-**Fase atual:** Fase 6 — Carrinho, checkout e pedido (não iniciada)
-**Próximo passo recomendado:** construir o carrinho em sessão, o checkout com todas as validações no servidor e a gravação transacional do pedido, conforme a Fase 6 de `docs/PLANO.md`.
+**Última atualização:** 09/08/2026
+**Fase atual:** Fase 7 — Painel administrativo de pedidos (não iniciada)
+**Próximo passo recomendado:** construir o painel de pedidos (A03), a rota interna de verificação de novos pedidos, a comanda (A05) com impressão automática e o detalhe do pedido (A04) com a máquina de estados, conforme a Fase 7 de `docs/PLANO.md`.
 
 ---
 
 ## Estado atual do projeto
 
-O **cardápio já funciona de ponta a ponta**: o administrador cadastra categorias, produtos com foto e adicionais; o visitante navega, filtra e abre o detalhe do produto. O carrinho e o pedido começam na Fase 6.
+O **ciclo de compra do cliente está fechado**: o visitante monta o carrinho, entra na conta, escolhe entrega ou retirada, cadastra endereço, escolhe o pagamento e o pedido é gravado. O que falta agora é a loja **operar** esse pedido — painel, comanda e status —, que é a Fase 7.
 
 O que já funciona hoje:
 
@@ -19,6 +19,10 @@ O que já funciona hoje:
 - Bloqueio temporário por excesso de tentativas, por e-mail e por IP.
 - Eventos de segurança gravados na tabela `logs_seguranca`.
 - Cardápio: categorias, produtos e adicionais na administração; cardápio e detalhe do produto para o cliente.
+- Carrinho em sessão, com recálculo de preço no servidor a cada exibição.
+- Checkout com entrega ou retirada, endereço, taxa por bairro, valor mínimo e horário de funcionamento — tudo validado no servidor.
+- Pedido gravado em transação única, com cópia histórica de nome, preço, adicionais, contato e endereço.
+- Tela de confirmação com chave Pix, QR Code e botão que abre o WhatsApp com a mensagem pronta.
 - Upload de imagem com validação do tipo real do arquivo, nome gerado pelo sistema e limite de 2 MB.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
@@ -386,7 +390,46 @@ Adicionais: Bacon (R$ 4,50), Queijo extra (R$ 3,00) e Molho da casa (R$ 0,00).
 - **Upload de WebP** — o formato está na lista aceita e o caminho de validação é o mesmo do JPG e do PNG, mas não havia um arquivo WebP à mão para exercitar.
 - **Restauração de registro excluído** — o FSD 18.5 prevê, mas a tela ainda não existe. Os dois registros excluídos nos testes foram restaurados direto no banco.
 
-### ⬜ Fase 6 — Carrinho, checkout e pedido — não iniciada
+### ✅ Fase 6 — Carrinho, checkout e pedido (Etapa 6 do FSD) — **concluída em 09/08/2026**
+
+- [x] Carrinho em sessão, guardando **identificador e quantidade, nunca preço**
+- [x] `app/Core/CalculadoraPedido.php` — serviço único que transforma carrinho em valores
+- [x] `app/Core/HorarioFuncionamento.php` — loja aberta agora, tratando intervalo que cruza a meia-noite
+- [x] `app/Core/StatusPedido.php` — máquina de estados da seção 14.7
+- [x] `app/Core/Carrinho.php` — itens na sessão, com agrupamento de itens idênticos
+- [x] Models `Pedido`, `Endereco`, `TaxaEntrega` e `HorarioFuncionamento`
+- [x] Checkout com as 8 validações do fluxo F05, na ordem, todas no servidor
+- [x] Gravação transacional com cópia histórica
+- [x] Telas T04 (carrinho), T11 (endereço), T12 (checkout) e T13 (confirmação)
+
+**Verificações executadas em 09/08/2026 — 43 no total, todas aprovadas:**
+
+*Caminho feliz (22 verificações):* pedido com 2 produtos, 2 adicionais e observações; subtotal 103,80 + taxa 8,00 = 111,80; preço promocional aplicado (29,90 em vez de 35,00); status inicial `recebido`; pagamento `pendente`; `impresso = 0`; `concluido_em` nulo; contato e endereço copiados; autoria do cliente; carrinho esvaziado só depois da transação; **alterar o preço do produto depois não mudou o pedido gravado**.
+
+*Caminhos de falha (20 verificações):*
+
+| Cenário testado | Resultado |
+|---|---|
+| POST sem token CSRF | 403 |
+| Token CSRF adulterado | 403 |
+| GET em rota POST | 404 |
+| Visitante no checkout | mandado ao login, nenhum pedido criado |
+| **Preço forjado no POST** (`subtotal=0.01`) | **ignorado — gravou 29,90** |
+| Adicional não vinculado ao produto | não cobrado |
+| Produto indisponível | recusado |
+| Abaixo do valor mínimo | recusado, com quanto falta |
+| Loja fechada | recusado, com o horário de hoje |
+| Bairro desativado | recusado |
+| Endereço de outro cliente | recusado |
+| Forma de pagamento fora da lista | recusada |
+| Tipo de entrega fora da lista | recusado |
+| Confirmação de pedido alheio | 404 |
+| Carrinho vazio | nenhum pedido |
+
+*Atomicidade (1 verificação):* a tabela `pedido_item_adicionais` foi renomeada para forçar erro no meio da gravação. Resultado: **nenhuma linha parcial ficou em `pedidos` nem em `pedido_itens`** — a transação desfez tudo.
+
+*Interface:* XSS em observação de item escapado (`<script>` exibido como texto, zero scripts injetados); zero requisições a host externo nas 6 telas; tokens do design aplicados (total em `#bb001b`, Plus Jakarta Sans, chip em pílula 9999px, cartão 12px); sem rolagem horizontal em 375px e em 1265px.
+
 ### ⬜ Fase 7 — Painel administrativo de pedidos — não iniciada
 ### ⬜ Fase 8 — Cancelamento, pagamento e WhatsApp — não iniciada
 ### ⬜ Fase 9 — Promoções e banners — não iniciada
@@ -411,6 +454,38 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+### Decisões da Fase 6 (09/08/2026)
+
+**A. Endereço mínimo entrou nesta fase, por dependência real.** O checkout do FSD (fluxo F05) exige escolher um endereço próprio quando o tipo é entrega, mas a tela de endereços (T10/T11) estava planejada para a Fase 10. Sem endereço não há como testar taxa de entrega, e o critério de pronto da Fase 6 pede "taxa correta". Por isso esta fase construiu **apenas listar e cadastrar** endereço. **Editar, excluir e trocar o endereço principal continuam na Fase 10**, e o checklist da Fase 10 em `docs/PLANO.md` segue valendo por inteiro.
+
+**B. O carrinho nunca guarda preço.** Ele guarda identificador de produto, identificadores de adicionais, quantidade e observação. Todo valor é recalculado pela `CalculadoraPedido` a cada exibição, lendo o banco. Foi testado enviando `subtotal=0.01` no POST de confirmação: o valor foi ignorado e o pedido gravou 29,90.
+
+**C. Itens idênticos somam em vez de duplicar.** Adicionar o mesmo produto, com os mesmos adicionais e a mesma observação, aumenta a quantidade da linha existente. A identidade da linha é um resumo (hash) desses três dados, que também serve de identificador nos formulários de alterar e remover — assim nenhum índice de array é exposto na tela.
+
+**D. Adicional que perdeu a validade simplesmente não é cobrado.** Se um adicional escolhido foi desativado, excluído ou desvinculado do produto entre a montagem do carrinho e a confirmação, ele some do cálculo em vez de derrubar o pedido. Produto indisponível, ao contrário, **bloqueia** a finalização, como manda o FSD 14.7.
+
+**E. `StatusPedido` nasceu antes das telas que mais o usam.** A máquina de estados é da Fase 7 e 8, mas o serviço foi criado agora porque o `docs/PLANO.md` pede os serviços compartilhados nesta fase e a criação do pedido já depende do status inicial. As telas de avanço de status entram na Fase 7.
+
+**F. Rolagem horizontal no celular — corrigida.** O link "Carrinho" no cabeçalho estourou a largura em 375px, e o subtotal do item também. Corrigido com quebra de linha no cabeçalho e no item do carrinho, dentro da media query de 720px. Sem efeito no desktop.
+
+### Dados de teste no banco de desenvolvimento (09/08/2026)
+
+Os pedidos e endereços criados durante os testes **foram apagados**. Ficaram no banco, de propósito, dois cadastros que **você vai precisar para testar** e que ainda não têm tela própria:
+
+| Dado | Motivo de continuar | Tela que vai gerenciá-lo |
+|---|---|---|
+| 3 bairros em `taxas_entrega` (Centro R$ 8,00; Cidade Baixa R$ 12,50; "Bairro Desativado" inativo) | Sem bairro, não dá para testar entrega | A17, na Fase 13 |
+| 7 intervalos em `horarios_funcionamento` (todos os dias, 00:00 às 23:59) | Sem horário ativo, a loja fica **sempre fechada** e nenhum pedido passa | A18, na Fase 13 |
+
+Para remover esses dados de teste quando as telas da Fase 13 existirem:
+
+```sql
+DELETE FROM taxas_entrega;
+DELETE FROM horarios_funcionamento;
+```
+
+**Cliente de teste:** `maria.teste@exemplo.com.br` / `SenhaTeste123` — senha definida durante os testes desta fase, apenas no ambiente local.
 
 ### Decisões da Fase 2 (07/08/2026)
 

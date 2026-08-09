@@ -64,6 +64,15 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 
 ---
 
+## 09/08/2026 - Rolagem horizontal no celular depois do link "Carrinho"
+
+- **Sintoma:** em 375px de largura, as telas do carrinho e do checkout tinham 691px de conteúdo, obrigando a rolar de lado. No desktop estava tudo certo.
+- **Causa:** duas coisas somadas. (1) O cabeçalho ganhou o link "Carrinho" nesta fase, e `.cabecalho-publico__menu` era `display: flex` **sem `flex-wrap`** — os itens não quebravam linha e empurravam a página. (2) A regra de celular do item do carrinho usava `width: 100%` no subtotal dentro de um contêiner flex que também não quebrava, então o `100%` somava à largura da foto e dos dados em vez de ocupar uma linha nova.
+- **Solução aplicada:** dentro da media query de 720px, `flex-wrap: wrap` em `.cabecalho-publico__interno`, `.cabecalho-publico__menu` e `.item-carrinho`, e troca de `width: 100%` por `flex-basis: 100%` no subtotal. O desktop não mudou.
+- **Como evitar no futuro:** ao acrescentar item a um contêiner flex existente, conferir a largura em 375px **antes** de dar a tela por pronta. E em flex, para "ocupar a linha inteira", o certo é `flex-basis: 100%` com `flex-wrap: wrap` no pai — `width: 100%` não quebra linha sozinho.
+
+---
+
 ## 07/08/2026 - Seed do administrador recusou o e-mail `admin@localhost`
 
 - **Sintoma:** as 21 migrations aplicaram sem erro e as 12 configurações foram criadas, mas o executor terminou com `ERRO: ADMIN_EMAIL_INICIAL inválido em config/config.php: admin@localhost` e o administrador não foi criado.

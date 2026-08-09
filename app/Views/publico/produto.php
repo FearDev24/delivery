@@ -2,8 +2,9 @@
 /**
  * Detalhe do produto — tela T03 do FSD.
  *
- * O seletor de quantidade, a observação do item e o botão de adicionar ao
- * carrinho entram na Fase 6, junto com o carrinho em si.
+ * O formulário monta o item e envia ao carrinho: adicionais marcados,
+ * observação e quantidade. Nenhum preço é enviado — o servidor recalcula
+ * tudo a partir do cadastro (FSD 11.3, item 2).
  */
 
 if (!defined('APP_INICIADA')) {
@@ -16,6 +17,7 @@ use App\Models\Produto;
 
 /** @var array<string, mixed> $produto */
 /** @var list<array<string, mixed>> $adicionais */
+/** @var string $csrfToken */
 
 $indisponivel = (int) $produto['disponivel'] !== 1;
 ?>
@@ -54,27 +56,69 @@ $indisponivel = (int) $produto['disponivel'] !== 1;
                 <p><span class="status status-cancelado">Indisponível no momento</span></p>
             <?php endif; ?>
 
-            <?php // Seção some quando o produto não tem adicionais vinculados (FSD 12.1, T03). ?>
-            <?php if ($adicionais !== []): ?>
-                <h2 class="texto-headline-md detalhe-produto__titulo-adicionais">Adicionais</h2>
-                <ul class="lista-adicionais">
-                    <?php foreach ($adicionais as $adicional): ?>
-                        <li>
-                            <span><?= e((string) $adicional['nome']) ?></span>
-                            <span class="lista-adicionais__preco">
-                                <?= (float) $adicional['preco'] > 0 ? '+ ' . e(moeda((float) $adicional['preco'])) : 'sem custo' ?>
-                            </span>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
+            <?php if ($indisponivel): ?>
+                <?php // Produto indisponível não entra no carrinho. O botão some,
+                      // mas quem recusa de verdade é o servidor (FSD 14.4). ?>
+                <a class="btn btn-secundario" href="<?= url('cardapio') ?>">Voltar ao cardápio</a>
+            <?php else: ?>
+                <form method="post" action="<?= url('carrinho/adicionar') ?>" class="form-adicionar">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                    <input type="hidden" name="produto_id" value="<?= (int) $produto['id'] ?>">
+
+                    <?php // Seção some quando o produto não tem adicionais vinculados (FSD 12.1, T03). ?>
+                    <?php if ($adicionais !== []): ?>
+                        <fieldset class="form-adicionar__adicionais">
+                            <legend class="texto-headline-md">Adicionais</legend>
+                            <?php foreach ($adicionais as $adicional): ?>
+                                <label class="opcao opcao--simples">
+                                    <input type="checkbox" name="adicionais[]"
+                                           value="<?= (int) $adicional['id'] ?>"
+                                           data-preco="<?= e(number_format((float) $adicional['preco'], 2, '.', '')) ?>">
+                                    <span>
+                                        <?= e((string) $adicional['nome']) ?>
+                                        <span class="lista-adicionais__preco">
+                                            <?= (float) $adicional['preco'] > 0
+                                                ? '+ ' . e(moeda((float) $adicional['preco']))
+                                                : 'sem custo' ?>
+                                        </span>
+                                    </span>
+                                </label>
+                            <?php endforeach; ?>
+                        </fieldset>
+                    <?php endif; ?>
+
+                    <div class="campo">
+                        <label for="observacao">Observação do item</label>
+                        <input type="text" id="observacao" name="observacao" class="form-control"
+                               maxlength="300" placeholder="Ex.: sem cebola, ponto da carne">
+                    </div>
+
+                    <div class="form-adicionar__rodape">
+                        <div class="campo">
+                            <label for="quantidade">Quantidade</label>
+                            <input type="number" id="quantidade" name="quantidade"
+                                   class="form-control campo-quantidade" value="1" min="1" max="99" step="1">
+                        </div>
+
+                        <?php // Total parcial calculado no navegador só para orientar.
+                              // O preço cobrado é sempre o do servidor (FSD 11.3, item 2). ?>
+                        <p class="form-adicionar__parcial">
+                            <span>Total do item</span>
+                            <strong data-total-item><?= e(moeda(Produto::precoPraticado($produto))) ?></strong>
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primario btn-bloco">
+                        <i class="bi bi-cart-plus" aria-hidden="true"></i> Adicionar ao carrinho
+                    </button>
+                </form>
+
+                <a class="btn btn-secundario btn-bloco" href="<?= url('cardapio') ?>">Voltar ao cardápio</a>
+
+                <script>
+                    window.precoProdutoAtual = <?= json_encode(Produto::precoPraticado($produto), JSON_THROW_ON_ERROR) ?>;
+                </script>
             <?php endif; ?>
-
-            <p class="aviso aviso--neutro">
-                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                <span>O carrinho e a finalização do pedido entram na próxima etapa do projeto.</span>
-            </p>
-
-            <a class="btn btn-secundario" href="<?= url('cardapio') ?>">Voltar ao cardápio</a>
         </div>
     </article>
 </section>

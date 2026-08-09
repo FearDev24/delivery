@@ -145,12 +145,13 @@
 **Objetivo:** fechar o ciclo de compra do cliente com todas as validações no servidor.
 
 **Checklist**
-- [ ] Carrinho em sessão; recálculo de preços no servidor a cada exibição (telas T04 e T12).
-- [ ] Serviços compartilhados em `app/Core/` ou `app/Helpers/`: total do pedido, horário de funcionamento, taxa de entrega por bairro, transições de status. **Sem duplicação entre as áreas.**
-- [ ] Validação no checkout: horário, valor mínimo, taxa, disponibilidade, preço atual.
-- [ ] Gravação transacional do pedido, com cópia histórica de nome, preço, adicionais e endereço.
-- [ ] Cada adicional entrando no máximo uma vez por item.
-- [ ] Tela T13 (confirmação) com chave Pix, QR Code e botão de WhatsApp.
+- [x] Carrinho em sessão; recálculo de preços no servidor a cada exibição (telas T04 e T12).
+- [x] Serviços compartilhados em `app/Core/`: `CalculadoraPedido` (total), `HorarioFuncionamento`, `StatusPedido` (transições) e a resolução da taxa por bairro no checkout. **Sem duplicação entre as áreas.**
+- [x] Validação no checkout: horário, valor mínimo, taxa, disponibilidade, preço atual.
+- [x] Gravação transacional do pedido, com cópia histórica de nome, preço, adicionais e endereço.
+- [x] Cada adicional entrando no máximo uma vez por item.
+- [x] Tela T13 (confirmação) com chave Pix, QR Code e botão de WhatsApp.
+- [x] Cadastro mínimo de endereço (tela T11), do qual o checkout depende. A gestão completa (T10: editar, excluir, trocar o principal) continua na Fase 10.
 
 **Critérios de pronto**
 - Pedido finalizado com sucesso; bloqueado fora do horário; valor mínimo verificado; taxa correta; nenhum preço vindo do navegador.

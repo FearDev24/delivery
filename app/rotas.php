@@ -19,6 +19,10 @@ use App\Controllers\Admin\CategoriaControlador;
 use App\Controllers\Admin\LoginControlador as LoginAdminControlador;
 use App\Controllers\Admin\PainelControlador;
 use App\Controllers\Admin\ProdutoControlador as ProdutoAdminControlador;
+use App\Controllers\Cliente\CarrinhoControlador;
+use App\Controllers\Cliente\CheckoutControlador;
+use App\Controllers\Cliente\EnderecoControlador;
+use App\Controllers\Cliente\PedidoControlador;
 use App\Controllers\Publico\CadastroControlador;
 use App\Controllers\Publico\CardapioControlador;
 use App\Controllers\Publico\HomeControlador;
@@ -88,6 +92,27 @@ return static function (Roteador $roteador): void {
     // --- Cardápio: visão do cliente (FSD 12.1, tela T03) -----------------
     $roteador->get('produto', ProdutoControlador::class, 'detalhe');
 
-    // Fase 6  — carrinho, checkout e confirmação do pedido
-    // Fase 10 — meus pedidos, avaliação, meus dados e endereços do cliente
+    // --- Carrinho (FSD 12.1, tela T04) -----------------------------------
+    // O carrinho é público: visitante monta, mas só finaliza autenticado
+    // (FSD 8.3).
+    $roteador->get('carrinho', CarrinhoControlador::class, 'ver');
+    $roteador->post('carrinho/adicionar', CarrinhoControlador::class, 'adicionar');
+    $roteador->post('carrinho/atualizar', CarrinhoControlador::class, 'atualizar');
+    $roteador->post('carrinho/remover', CarrinhoControlador::class, 'remover');
+    $roteador->post('carrinho/esvaziar', CarrinhoControlador::class, 'esvaziar');
+    $roteador->post('carrinho/observacao', CarrinhoControlador::class, 'salvarObservacao');
+
+    // --- Checkout e confirmação (FSD 12.1, telas T12 e T13) --------------
+    $roteador->get('checkout', CheckoutControlador::class, 'formulario');
+    $roteador->post('checkout/confirmar', CheckoutControlador::class, 'confirmar');
+    $roteador->get('pedido-confirmado', PedidoControlador::class, 'confirmacao');
+
+    // --- Endereços do cliente (FSD 12.1, tela T11) -----------------------
+    // Editar, excluir e trocar o principal (tela T10 completa) entram na
+    // Fase 10.
+    $roteador->get('meus-enderecos', EnderecoControlador::class, 'listar');
+    $roteador->get('meus-enderecos/novo', EnderecoControlador::class, 'formulario');
+    $roteador->post('meus-enderecos/salvar', EnderecoControlador::class, 'salvar');
+
+    // Fase 10 — meus pedidos, avaliação, meus dados e gestão de endereços
 };

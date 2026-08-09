@@ -2,9 +2,9 @@
 /**
  * Cabeçalho da área pública.
  *
- * O menu segue a seção 16.2 do FSD. "Carrinho" e "Meus pedidos" aparecem
- * quando as telas existirem, nas Fases 6 e 10 — link para rota inexistente
- * daria 404 e confundiria quem está testando.
+ * O menu segue a seção 16.2 do FSD. "Meus pedidos" aparece quando a tela
+ * existir, na Fase 10 — link para rota inexistente daria 404 e confundiria
+ * quem está testando.
  */
 
 if (!defined('APP_INICIADA')) {
@@ -15,8 +15,10 @@ if (!defined('APP_INICIADA')) {
 /** @var string $nomeLoja */
 /** @var string $menuAtivo */
 /** @var array<string, mixed>|null $clienteLogado */
+/** @var int $itensNoCarrinho */
 $clienteLogado = $clienteLogado ?? null;
 $csrfToken = $csrfToken ?? '';
+$itensNoCarrinho = $itensNoCarrinho ?? 0;
 ?>
 <header class="cabecalho-publico">
     <div class="container-app cabecalho-publico__interno">
@@ -30,6 +32,17 @@ $csrfToken = $csrfToken ?? '';
                <?= $menuAtivo === 'home' ? 'aria-current="page"' : '' ?>>Início</a>
             <a href="<?= url('cardapio') ?>" class="menu-item<?= $menuAtivo === 'cardapio' ? ' menu-item--ativo' : '' ?>"
                <?= $menuAtivo === 'cardapio' ? 'aria-current="page"' : '' ?>>Cardápio</a>
+
+            <a href="<?= url('carrinho') ?>" class="menu-item menu-item--carrinho<?= $menuAtivo === 'carrinho' ? ' menu-item--ativo' : '' ?>"
+               <?= $menuAtivo === 'carrinho' ? 'aria-current="page"' : '' ?>>
+                <i class="bi bi-cart3" aria-hidden="true"></i>
+                Carrinho
+                <?php if ($itensNoCarrinho > 0): ?>
+                    <span class="selo-contador" aria-label="<?= $itensNoCarrinho ?> item(ns) no carrinho">
+                        <?= $itensNoCarrinho ?>
+                    </span>
+                <?php endif; ?>
+            </a>
 
             <?php if ($clienteLogado === null): ?>
                 <a href="<?= url('entrar') ?>" class="menu-item<?= $menuAtivo === 'entrar' ? ' menu-item--ativo' : '' ?>"

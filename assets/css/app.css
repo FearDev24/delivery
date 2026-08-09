@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    Devorandos — estilos do projeto.
    Carregado por último, depois de bootstrap.min.css, bootstrap-icons.css e
    tokens.css (FSD 3.4). Nenhuma referência a host externo.
@@ -862,3 +862,334 @@ main {
 }
 
 .menu-admin { margin-left: auto; margin-right: var(--esp-md); }
+
+/* ==========================================================================
+   Fase 6 — carrinho, checkout e confirmação do pedido
+   ========================================================================== */
+
+/* Aviso de atenção: usa os tokens de "em preparo" do docs/DESIGN.md, o par
+   laranja já validado para contraste. */
+.aviso--atencao {
+    background-color: var(--cor-status-em-preparo-fundo);
+    color: var(--cor-status-em-preparo-texto);
+}
+
+.aviso a { color: inherit; font-weight: 600; }
+
+/* Rótulo visível só para leitor de tela. */
+.rotulo-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Contador de itens no menu -------------------------------------------------*/
+
+.menu-item--carrinho { position: relative; }
+
+.selo-contador {
+    display: inline-block;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: var(--raio-full);
+    background-color: var(--cor-primary);
+    color: var(--cor-on-primary);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+}
+
+.etiqueta {
+    display: inline-block;
+    padding: 2px var(--esp-sm);
+    border-radius: var(--raio-full);
+    background-color: var(--cor-primary-fixed);
+    color: var(--cor-on-primary-fixed);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+/* Adicionar ao carrinho (T03) ---------------------------------------------- */
+
+.form-adicionar { margin-top: var(--esp-lg); }
+
+.form-adicionar__adicionais {
+    padding: 0;
+    margin-bottom: var(--esp-md);
+    border: 0;
+}
+
+.form-adicionar__adicionais legend {
+    margin-bottom: var(--esp-sm);
+    padding: 0;
+}
+
+.form-adicionar__rodape {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--esp-md);
+    flex-wrap: wrap;
+    margin-bottom: var(--esp-md);
+}
+
+.form-adicionar__parcial {
+    margin: 0;
+    text-align: right;
+}
+
+.form-adicionar__parcial span {
+    display: block;
+    color: var(--cor-on-surface-variant);
+    font-family: var(--fonte-texto);
+    font-size: 14px;
+}
+
+.form-adicionar__parcial strong {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    color: var(--cor-primary);
+}
+
+.campo-quantidade { max-width: 96px; }
+
+/* Opções de escolha (radio e checkbox em cartão) --------------------------- */
+
+.opcao {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-sm);
+    padding: var(--esp-sm) 0;
+    cursor: pointer;
+}
+
+.opcao + .opcao { border-top: 1px solid var(--cor-surface-container-high); }
+
+.opcao input { margin-top: 4px; flex: 0 0 auto; }
+
+.opcao span { display: block; }
+
+.opcao strong { display: block; font-family: var(--fonte-titulo); }
+
+.opcao small {
+    display: block;
+    margin-top: 2px;
+    color: var(--cor-on-surface-variant);
+}
+
+.opcao--simples { align-items: center; }
+.opcao--simples input { margin-top: 0; }
+
+/* Carrinho (T04) ------------------------------------------------------------*/
+
+.carrinho {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-lg);
+    flex-wrap: wrap;
+    margin-top: var(--esp-lg);
+}
+
+.carrinho__itens { flex: 1 1 420px; min-width: 0; }
+
+.carrinho__resumo { flex: 0 1 320px; position: sticky; top: var(--esp-md); }
+
+.item-carrinho {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-md);
+    margin-bottom: var(--esp-md);
+}
+
+.item-carrinho--bloqueado { opacity: 0.7; }
+
+.item-carrinho__foto {
+    width: 88px;
+    height: 88px;
+    flex: 0 0 auto;
+    border-radius: var(--raio-md);
+    object-fit: cover;
+}
+
+.item-carrinho__dados { flex: 1 1 auto; min-width: 0; }
+
+.item-carrinho__dados h2 { margin: 0 0 var(--esp-xs); }
+
+.item-carrinho__observacao { color: var(--cor-on-surface-variant); }
+
+.item-carrinho__acoes {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-sm);
+    flex-wrap: wrap;
+    margin-top: var(--esp-sm);
+}
+
+.item-carrinho__subtotal {
+    flex: 0 0 auto;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lista-adicionais--compacta { margin: var(--esp-xs) 0; }
+
+.lista-adicionais--compacta li {
+    padding: 2px 0;
+    border: 0;
+    font-size: 14px;
+    color: var(--cor-on-surface-variant);
+}
+
+.carrinho__esvaziar { margin-top: var(--esp-sm); text-align: right; }
+
+/* Linhas de total ---------------------------------------------------------- */
+
+.linha-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-md);
+    margin: var(--esp-sm) 0;
+    font-family: var(--fonte-texto);
+}
+
+.linha-total strong { font-family: var(--fonte-titulo); }
+
+.linha-total--sutil { color: var(--cor-on-surface-variant); }
+
+.linha-total--destaque {
+    padding-top: var(--esp-sm);
+    border-top: 1px solid var(--cor-surface-container-high);
+    font-size: 18px;
+}
+
+.linha-total--destaque strong { font-size: 24px; color: var(--cor-primary); }
+
+/* Checkout (T12) ------------------------------------------------------------*/
+
+.checkout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-lg);
+    flex-wrap: wrap;
+    margin-top: var(--esp-lg);
+}
+
+.checkout__coluna { flex: 1 1 420px; min-width: 0; }
+
+.checkout__coluna fieldset { margin-bottom: var(--esp-md); border: 0; }
+
+.checkout__coluna legend { padding: 0; margin-bottom: var(--esp-sm); }
+
+.checkout__resumo { flex: 0 1 320px; position: sticky; top: var(--esp-md); }
+
+.checkout__itens { margin: 0 0 var(--esp-md); padding: 0; list-style: none; }
+
+.checkout__itens li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--esp-sm);
+    padding: var(--esp-xs) 0;
+    border-bottom: 1px solid var(--cor-surface-container-high);
+    font-family: var(--fonte-texto);
+    font-size: 14px;
+}
+
+.checkout__itens li:last-child { border-bottom: 0; }
+
+/* Confirmação (T13) ---------------------------------------------------------*/
+
+.confirmacao { text-align: center; }
+
+.confirmacao__selo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-xs);
+    margin: 0 0 var(--esp-sm);
+    padding: var(--esp-xs) var(--esp-md);
+    border-radius: var(--raio-full);
+    background-color: var(--cor-status-entregue-fundo);
+    color: var(--cor-status-entregue-texto);
+    font-family: var(--fonte-texto);
+    font-weight: 600;
+}
+
+.confirmacao__grade {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-lg);
+    flex-wrap: wrap;
+    margin-top: var(--esp-lg);
+}
+
+.confirmacao__grade > article { flex: 1 1 320px; min-width: 0; }
+
+.confirmacao__adicionais,
+.confirmacao__observacao {
+    display: block;
+    color: var(--cor-on-surface-variant);
+    font-size: 12px;
+}
+
+.chave-pix {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-sm);
+    flex-wrap: wrap;
+    margin-bottom: var(--esp-md);
+    padding: var(--esp-sm) var(--esp-md);
+    border-radius: var(--raio-md);
+    background-color: var(--cor-surface-container);
+}
+
+.chave-pix code { word-break: break-all; font-size: 14px; }
+
+.qrcode-pix {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    margin-bottom: var(--esp-md);
+    border-radius: var(--raio-md);
+}
+
+.lista-enderecos { margin-bottom: var(--esp-md); }
+
+.lista-enderecos .cartao { margin-bottom: var(--esp-sm); }
+
+/* Telas estreitas ---------------------------------------------------------- */
+
+@media (max-width: 720px) {
+    .carrinho__resumo,
+    .checkout__resumo { position: static; flex-basis: 100%; }
+
+    /* O item passa a quebrar em duas linhas: foto + dados em cima, subtotal
+       embaixo. Sem o wrap, o subtotal empurrava a linha para fora da tela. */
+    .item-carrinho { flex-wrap: wrap; }
+
+    .item-carrinho__foto { width: 64px; height: 64px; }
+
+    .item-carrinho__subtotal {
+        flex-basis: 100%;
+        text-align: right;
+        margin-top: var(--esp-xs);
+    }
+
+    /* O cabeçalho ganhou o link do carrinho e não cabia mais em uma linha. */
+    .cabecalho-publico__interno { flex-wrap: wrap; padding-block: var(--esp-sm); }
+
+    .cabecalho-publico__menu { flex-wrap: wrap; justify-content: flex-end; }
+}

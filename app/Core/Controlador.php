@@ -38,6 +38,9 @@ abstract class Controlador
         $this->visao->compartilhar('adminLogado', Autenticacao::usuario(Autenticacao::AREA_ADMIN));
         $this->visao->compartilhar('mensagem', $this->consumirMensagem());
         $this->visao->compartilhar('csrfToken', Csrf::token());
+        // Contador do cabeçalho. Vem do controller para que a view não precise
+        // conhecer o Carrinho (FSD 5.4: view só exibe).
+        $this->visao->compartilhar('itensNoCarrinho', Carrinho::quantidadeTotal());
 
         $this->visao->exibir($view, $dados, $layout);
     }
