@@ -281,11 +281,15 @@
 - [ ] Tela A18 (horário de funcionamento) por dia da semana, com dia fechado.
 - [ ] Tela A19 (configurações) com os blocos e campos da seção 20.1, incluindo upload de logo e QR Code.
 - [ ] Leitura das configurações com valor padrão de fallback em toda a aplicação.
+- [ ] **Bloco "comanda" da tela A19:** largura do papel e **tamanho da fonte** (`comanda.tamanho_fonte_px`, inteiro de 9 a 20, padrão 12), com pré-visualização de um pedido de exemplo e botão de restaurar padrão.
+- [ ] Acrescentar `comanda.tamanho_fonte_px` ao seed (`database/seeds/configuracoes_padrao.php`) e aos padrões de `App\Models\Configuracao`.
+- [ ] Converter os tamanhos fixos do layout da comanda (`app/Views/layouts/comanda.php`) para unidade relativa, de modo que alterar o tamanho base escale a comanda inteira de forma proporcional.
 
 **Critérios de pronto**
 - Configurações salvas e lidas de forma consistente; horário bloqueando pedidos fora do intervalo.
+- Alterar o tamanho da fonte muda a comanda inteira proporcionalmente, sem estourar a largura do papel configurada.
 
-**Áreas alteradas:** `app/Controllers/Admin/`, `app/Models/`, `app/Views/admin/`, `uploads/loja/`.
+**Áreas alteradas:** `app/Controllers/Admin/`, `app/Models/`, `app/Views/admin/`, `app/Views/layouts/comanda.php`, `database/seeds/`, `uploads/loja/`.
 **Dependências:** Fase 6.
 
 ---

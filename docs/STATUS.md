@@ -499,6 +499,22 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
 
+### Pedido de escopo avaliado em 09/08/2026 — personalização da comanda
+
+Foi levantada a ideia de o administrador editar a comanda: tamanho, ordem dos blocos, negrito e posição.
+
+**Decidido:** entra **apenas o tamanho da fonte**, como campo da tela de Configurações (A19), **na Fase 13**. O restante fica fora da primeira versão.
+
+| Item | Situação |
+|---|---|
+| Tamanho da fonte | **Aprovado** — nova configuração `comanda.tamanho_fonte_px` (9 a 20, padrão 12) |
+| Ordem dos blocos, negrito, alinhamento, ocultar blocos | **Fora de escopo** — registrado no FSD, seção 27, item 12 |
+| Posição livre (arrastar, coordenadas, colunas) | **Não é possível** em cupom térmico: é fluxo de texto vertical, não um canvas |
+
+Nada foi codificado agora. A Fase 13 já nasce com esses itens no checklist de `docs/PLANO.md`, incluindo a conversão dos tamanhos do layout da comanda para unidade relativa, para que um número só escale a comanda inteira.
+
+**Motivo de não ter ido além:** ocultar blocos conflita com a seção 5.3 do FSD, que define o conteúdo obrigatório da comanda. Permitir isso deixaria o sistema produzir comanda fora da própria especificação — mudança que exigiria alterar o FSD junto, não só acrescentar uma tela.
+
 ### Decisões da Fase 7 (09/08/2026)
 
 **A. A impressão silenciosa é pré-requisito do computador da loja, não do código.** O FSD (fluxo F06) já exige "navegador configurado para impressão silenciosa". Num navegador comum, cada comanda abre o diálogo de impressão e **trava o painel** — foi exatamente o que aconteceu no teste. Para a loja operar de verdade, o Chrome precisa ser iniciado com `--kiosk-printing` e a impressora térmica definida como padrão do sistema. Sem isso, o painel funciona, mas cada pedido novo para na caixa de diálogo.

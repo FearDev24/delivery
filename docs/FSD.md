@@ -1484,6 +1484,7 @@ O layout visual detalhado (cores, tipografia, espaçamento, raios, sombras e ana
 **A18 — Horário de funcionamento** — grade por dia da semana com os intervalos cadastrados; adicionar e remover intervalos; marcar dia como fechado.
 
 **A19 — Configurações do sistema** — formulário agrupado por blocos: identidade da loja, regras de pedido, pagamento, comanda, painel e segurança. Campos conforme a seção 20, com upload para logo e QR Code.
+- No bloco "comanda", os campos são a **largura do papel** e o **tamanho da fonte**. Ao lado deles, uma **pré-visualização** da comanda com um pedido de exemplo, para o administrador ver o efeito antes de salvar, e um botão de **restaurar os valores padrão**. A pré-visualização é apenas exibição em tela: a conferência definitiva é imprimindo.
 
 **A20 — Logs** — duas abas: log de erros e log de segurança. Filtros por período, nível ou tipo de evento; listagem paginada; detalhe do registro. Acesso exclusivo do administrador.
 
@@ -1832,6 +1833,7 @@ Qualquer transição não listada é inválida e deve ser rejeitada pelo servido
 | Número de WhatsApp | Somente dígitos com DDI e DDD, no formato esperado pela API de links do WhatsApp. |
 | Logo da loja | Arquivo de imagem. Quando ausente, exibir um placeholder. |
 | Largura do papel da comanda | Inteiro positivo em milímetros. Valor padrão: 80 mm. |
+| Tamanho da fonte da comanda | Inteiro entre 9 e 20, em pixels. Valor padrão: 12. Fora dessa faixa o valor é recusado: abaixo de 9 a comanda fica ilegível no papel térmico, e acima de 20 os itens quebram linha e a comanda deixa de caber na largura configurada. Os demais tamanhos da comanda são derivados deste, em unidade relativa. |
 
 ### 14.12 Taxas de entrega
 
@@ -2081,6 +2083,7 @@ Armazenadas na tabela `configuracoes`, editáveis pelo administrador na tela A19
 | `pagamento.chave_pix` | texto | (vazio) | Chave Pix exibida ao cliente. |
 | `pagamento.qrcode_pix` | arquivo | (vazio) | Nome do arquivo do QR Code do Pix. |
 | `comanda.largura_mm` | inteiro | 80 | Largura do papel da impressora térmica em mm. |
+| `comanda.tamanho_fonte_px` | inteiro | 12 | Tamanho base da fonte da comanda impressa. Os demais tamanhos da comanda (título, detalhe de adicional, total) são proporcionais a ele, de modo que alterar este número reduz ou aumenta a comanda inteira de forma harmônica. |
 | `painel.intervalo_verificacao_seg` | inteiro | 30 | Intervalo de verificação de novos pedidos, em segundos. Mínimo 10, máximo 300. |
 | `seguranca.limite_tentativas_login` | inteiro | 5 | Tentativas inválidas antes do bloqueio. |
 | `seguranca.tempo_bloqueio_min` | inteiro | 15 | Duração do bloqueio em minutos. |
@@ -2573,6 +2576,14 @@ As decisões abaixo não bloqueiam a implementação e foram classificadas como 
 10. **SMTP autenticado.** A primeira versão envia e-mail pela função nativa `mail()`. Se a hospedagem passar a exigir SMTP autenticado, será necessário decidir explicitamente entre adotar uma biblioteca de envio em cópia local ou escrever um cliente SMTP próprio — hoje ambos são vedados pela seção 3.2. Os parâmetros `SMTP_*` já estão previstos no arquivo de configuração.
 
 11. **Status "Pronto para retirada".** Nos pedidos de retirada, o fluxo vai direto de `em_preparo` para `retirado`, e o cliente se orienta pelo tempo estimado. Um status intermediário avisando que o pedido está pronto para ser buscado seria útil, mas exigiria alterar a máquina de estados e ficou para uma versão futura.
+
+12. **Editor de layout da comanda.** Foi avaliada, em 09/08/2026, a possibilidade de o administrador personalizar a comanda: reordenar blocos, ocultar blocos, escolher negrito e alinhamento por bloco. **A decisão foi não fazer** na primeira versão. Entra apenas o **tamanho da fonte** (configuração `comanda.tamanho_fonte_px`), junto da largura do papel que já existia.
+
+    Registros dessa análise, para quem retomar o assunto:
+
+    - **Posicionamento livre não é possível.** A comanda térmica é um fluxo de texto vertical numa tira estreita; não há canvas, coordenadas nem colunas. O que seria controlável é ordem, visibilidade, tamanho, negrito e alinhamento — nada além disso.
+    - **Ocultar blocos conflita com a seção 5.3.** Aquela seção define o conteúdo **obrigatório** da comanda. Um editor que permitisse ocultá-los deixaria o sistema produzir comanda fora da própria especificação. Se um dia isso for aprovado, a seção 5.3 precisa ser alterada junto, definindo qual é o piso que nunca pode sumir.
+    - **A comanda é crítica na operação.** Qualquer editor precisa nascer com pré-visualização e com restauração dos valores padrão, para um layout ruim não parar a cozinha no meio do movimento.
 
 Não foram identificadas pendências que impeçam o início da codificação com base neste FSD.
 
