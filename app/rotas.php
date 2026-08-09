@@ -76,6 +76,12 @@ return static function (Roteador $roteador): void {
     $roteador->post('admin/pedidos/tempo', PedidoAdminControlador::class, 'ajustarTempo');
     $roteador->post('admin/pedidos/reimprimir', PedidoAdminControlador::class, 'reimprimir');
 
+    // Rota própria para o cancelamento: exige motivo, grava autoria e perfil,
+    // e vai para o log de segurança (F08).
+    $roteador->post('admin/pedidos/cancelar', PedidoAdminControlador::class, 'cancelar');
+    $roteador->post('admin/pedidos/pagamento', PedidoAdminControlador::class, 'confirmarPagamento');
+    $roteador->post('admin/pedidos/observacao', PedidoAdminControlador::class, 'salvarObservacaoInterna');
+
     // Rotas internas do painel — autenticadas e restritas ao administrador.
     // NÃO são API pública: não aceitam origem externa e devolvem o mínimo
     // necessário (FSD 9.10).
@@ -121,6 +127,8 @@ return static function (Roteador $roteador): void {
     $roteador->get('checkout', CheckoutControlador::class, 'formulario');
     $roteador->post('checkout/confirmar', CheckoutControlador::class, 'confirmar');
     $roteador->get('pedido-confirmado', PedidoControlador::class, 'confirmacao');
+    // Cancelamento pelo cliente — só enquanto o status for "Recebido" (F08).
+    $roteador->post('pedido/cancelar', PedidoControlador::class, 'cancelar');
 
     // --- Endereços do cliente (FSD 12.1, tela T11) -----------------------
     // Editar, excluir e trocar o principal (tela T10 completa) entram na

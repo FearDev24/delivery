@@ -1,14 +1,14 @@
 # STATUS — Devorandos
 
 **Última atualização:** 09/08/2026
-**Fase atual:** Fase 8 — Cancelamento, pagamento e WhatsApp (não iniciada)
-**Próximo passo recomendado:** implementar o cancelamento por cliente e por administrador, a confirmação manual de pagamento e o botão de WhatsApp no detalhe do pedido, conforme a Fase 8 de `docs/PLANO.md`.
+**Fase atual:** Fase 9 — Promoções e banners (não iniciada)
+**Próximo passo recomendado:** construir a gestão de banners (tela A09) e o carrossel na home, conforme a Fase 9 de `docs/PLANO.md`.
 
 ---
 
 ## Estado atual do projeto
 
-O **ciclo completo já roda**: o cliente compra e a loja opera. O pedido entra, aparece no painel administrativo, a comanda é impressa e o status avança até a conclusão. Faltam o cancelamento, a confirmação de pagamento e o botão de WhatsApp — que são a Fase 8.
+A **gestão do pedido está completa, do começo ao fim**. O cliente compra, desiste enquanto dá tempo, e a loja opera: painel, comanda, avanço de status, cancelamento com motivo, confirmação de pagamento e contato por WhatsApp. Daqui em diante são os módulos de apoio — promoções, histórico do cliente, estoque, financeiro e configurações.
 
 O que já funciona hoje:
 
@@ -26,6 +26,10 @@ O que já funciona hoje:
 - Painel administrativo de pedidos com filtros, verificação periódica de novidades e impressão automática da comanda.
 - Comanda em formato de cupom térmico, na largura configurada, sem cor e sem navegação.
 - Avanço de status pela máquina de estados, com transições inválidas recusadas pelo servidor.
+- Cancelamento pelo cliente (só em "Recebido") e pelo administrador (até "Saiu para entrega"), com motivo e log de segurança.
+- Confirmação manual de pagamento, exclusiva do administrador, sem confirmar duas vezes nem pedido cancelado.
+- Observação interna do pedido, que não aparece ao cliente nem na comanda.
+- Botão de WhatsApp nas duas pontas: cliente fala com a loja, loja fala com o cliente.
 - Upload de imagem com validação do tipo real do arquivo, nome gerado pelo sistema e limite de 2 MB.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
@@ -474,8 +478,38 @@ Adicionais: Bacon (R$ 4,50), Queijo extra (R$ 3,00) e Molho da casa (R$ 0,00).
 
 *Navegador (6):* comanda renderizada em cupom monoespaçado monocromático; painel e detalhe com os tokens do design; **verificação periódica disparando exatamente a cada 10 s** (mínimo do FSD); **queda de sessão faz aparecer o aviso e a fila carregada continua na tela**; sem rolagem horizontal em 375 px no painel e no detalhe.
 
-### ⬜ Fase 8 — Cancelamento, pagamento e WhatsApp — não iniciada
-### ⬜ Fase 8 — Cancelamento, pagamento e WhatsApp — não iniciada
+### ✅ Fase 8 — Cancelamento, pagamento e WhatsApp (Etapa 8 do FSD) — **concluída em 09/08/2026**
+
+- [x] Cancelamento pelo cliente, só em "Recebido", com motivo opcional
+- [x] Cancelamento pelo administrador, até "Saiu para entrega", com motivo opcional
+- [x] Confirmação manual de pagamento, exclusiva do administrador
+- [x] Observação interna do pedido
+- [x] Link do WhatsApp nas duas pontas (F11), em `app/Helpers/whatsapp.php`
+- [x] Eventos `PEDIDO_CANCELADO` e `PAGAMENTO_CONFIRMADO` no log de segurança
+
+**Verificações executadas em 09/08/2026 — 53 nesta fase, todas aprovadas, mais 84 de regressão das Fases 6 e 7.**
+
+*Cancelamento pelo cliente (14):* botão aparece em "Recebido" e some depois; sem CSRF é 403; grava data, autor, **perfil do autor** e motivo; `concluido_em` continua nulo; log de segurança gravado com entidade e registro; cancelar duas vezes é recusado.
+
+*Regras por perfil e status (8):*
+
+| Situação | Cliente | Administrador |
+|---|---|---|
+| `recebido` | ✅ cancela | ✅ cancela |
+| `em_preparo` | ❌ recusado | ✅ cancela |
+| `saiu_entrega` | ❌ recusado | ✅ cancela |
+| `entregue` / `retirado` | ❌ recusado | ❌ recusado |
+| Pedido de outro cliente | ❌ **404** | — |
+
+*Confirmação de pagamento (12):* sem CSRF é 403; grava situação, data e autor; log gravado; **confirmar duas vezes é recusado e a data da primeira não muda**; pedido cancelado não aceita confirmação e nem oferece o botão; cliente não consegue confirmar.
+
+*Observação interna (3):* gravada; **não vai para a comanda**; **não aparece ao cliente**.
+
+*WhatsApp (6):* link para o cliente com **DDI 55 acrescentado** ao telefone de 11 dígitos; link para a loja usando o número configurado; `rel="noopener noreferrer"`; mensagem acompanha a situação do pedido; sem número configurado, o botão some.
+
+*Faturamento (3):* nenhum pedido cancelado tem `concluido_em`, então cancelado nunca entra nas vendas.
+
+*Navegador:* detalhe do pedido com os seis cartões de ação; cancelamento pela tela do cliente funcionando de ponta a ponta; sem rolagem horizontal.
 ### ⬜ Fase 9 — Promoções e banners — não iniciada
 ### ⬜ Fase 10 — Meus pedidos, avaliação e perfil — não iniciada
 ### ⬜ Fase 11 — Estoque, financeiro e faturamento — não iniciada
@@ -498,6 +532,20 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+### Decisões da Fase 8 (09/08/2026)
+
+**A. Cancelamento tem rota própria, separada do avanço de status.** Ele exige motivo, grava autoria e perfil, e vai para o log de segurança. Se fosse só mais um destino do `avancarStatus`, essas exigências ficariam escondidas atrás de um `if`.
+
+**B. A condição de "não confirmar duas vezes" está no `WHERE` da gravação.** O controller também verifica antes, para dar mensagem clara — mas quem garante é o banco. Duas abas confirmando ao mesmo tempo não sobrescrevem a data e o autor da primeira confirmação.
+
+**C. `concluido_em` é zerado ao cancelar.** Mesmo que o pedido já tivesse sido concluído por engano, cancelar limpa a data de conclusão. É ela que sustenta o faturamento (FSD F15), então pedido cancelado nunca entra nas vendas.
+
+**D. O DDI é acrescentado ao telefone do cliente.** O cadastro guarda 10 ou 11 dígitos (DDD + número), sem código do país, conforme a validação da seção 14.1. O link `wa.me` exige DDI, então o helper acrescenta `55` nesses dois casos. O número da loja, cadastrado nas configurações, já vem com DDI e passa sem alteração.
+
+**E. A mensagem do WhatsApp acompanha a situação.** Um pedido cancelado não chega ao cliente com "está a caminho", e a tela de confirmação não oferece "enviar comprovante" de um pedido cancelado.
+
+**F. Observação interna entrou nesta fase.** Ela é ação da tela A04 no FSD, mas não estava no checklist da Fase 8 do plano e nenhuma fase posterior a reivindicava. Como o objetivo da fase é "completar a gestão do pedido", ela entrou aqui para A04 não ficar pela metade.
 
 ### Pedido de escopo avaliado em 09/08/2026 — personalização da comanda
 

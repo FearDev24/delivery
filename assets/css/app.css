@@ -1251,3 +1251,36 @@ main {
     align-items: flex-end;
     gap: var(--esp-sm);
 }
+
+/* ==========================================================================
+   Fase 8 — cancelamento e pagamento
+   ========================================================================== */
+
+/* Botão de ação destrutiva dentro dos cartões do detalhe do pedido. */
+.botao-perigo {
+    background-color: var(--cor-error-container);
+    color: var(--cor-on-error-container);
+}
+
+.botao-perigo:hover,
+.botao-perigo:focus-visible {
+    background-color: var(--cor-error);
+    color: var(--cor-on-error);
+}
+
+.confirmacao__cancelar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-sm);
+    flex-wrap: wrap;
+    margin-top: var(--esp-md);
+}
+
+.confirmacao__cancelar .form-control { max-width: 260px; }
+
+/* Selo de pedido cancelado na tela de confirmação (T13). */
+.confirmacao__selo--cancelado {
+    background-color: var(--cor-status-cancelado-fundo);
+    color: var(--cor-status-cancelado-texto);
+}

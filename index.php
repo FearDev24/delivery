@@ -61,6 +61,8 @@ registrarAutoload();
 
 require __DIR__ . '/app/Helpers/url.php';
 require __DIR__ . '/app/Helpers/formato.php';
+// whatsapp.php usa moeda(), de formato.php — por isso vem depois dele.
+require __DIR__ . '/app/Helpers/whatsapp.php';
 
 // 8) Tratamento global de erros — a partir daqui, nenhum erro chega cru à
 //    tela: todos passam pelas telas 403, 404 e 500 (FSD 19.1 e 24.5).

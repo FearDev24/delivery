@@ -396,6 +396,103 @@ final class Pedido extends Modelo
     }
 
     /**
+     * Cancela o pedido (fluxo F08).
+     *
+     * `concluido_em` é deixado explicitamente NULO: pedido cancelado nunca
+     * entra no faturamento, mesmo que já tivesse sido concluído por engano
+     * antes (FSD 13, F15).
+     *
+     * O perfil de quem cancelou fica gravado junto, porque a regra de quem
+     * podia cancelar depende dele e o histórico precisa disso.
+     */
+    public function cancelar(int $id, string $perfilAutor, ?int $autorId, ?string $motivo): void
+    {
+        $agora = Auditoria::agora();
+
+        $this->alterar(
+            'UPDATE pedidos
+                SET status = :status,
+                    cancelado_em = :cancelado_em,
+                    cancelado_por = :cancelado_por,
+                    cancelado_por_perfil = :perfil,
+                    motivo_cancelamento = :motivo,
+                    concluido_em = NULL,
+                    atualizado_em = :atualizado_em,
+                    atualizado_por = :atualizado_por
+              WHERE id = :id',
+            [
+                ':status'         => StatusPedido::CANCELADO,
+                ':cancelado_em'   => $agora,
+                ':cancelado_por'  => $autorId,
+                ':perfil'         => $perfilAutor,
+                ':motivo'         => $motivo,
+                ':atualizado_em'  => $agora,
+                ':atualizado_por' => $autorId,
+                ':id'             => $id,
+            ]
+        );
+    }
+
+    /**
+     * Confirma o pagamento (fluxo F09).
+     *
+     * A condição `situacao_pagamento = 'pendente'` está na própria instrução:
+     * assim uma segunda confirmação simultânea não sobrescreve a data e o
+     * autor da primeira. O retorno diz se a confirmação realmente aconteceu.
+     */
+    public function confirmarPagamento(int $id, ?int $autorId): bool
+    {
+        $agora = Auditoria::agora();
+
+        $linhas = $this->alterar(
+            "UPDATE pedidos
+                SET situacao_pagamento = :confirmado,
+                    pagamento_confirmado_em = :confirmado_em,
+                    pagamento_confirmado_por = :confirmado_por,
+                    atualizado_em = :atualizado_em,
+                    atualizado_por = :atualizado_por
+              WHERE id = :id
+                AND situacao_pagamento = :pendente
+                AND status <> :cancelado",
+            [
+                ':confirmado'     => self::PAGAMENTO_CONFIRMADO,
+                ':confirmado_em'  => $agora,
+                ':confirmado_por' => $autorId,
+                ':atualizado_em'  => $agora,
+                ':atualizado_por' => $autorId,
+                ':id'             => $id,
+                ':pendente'       => self::PAGAMENTO_PENDENTE,
+                ':cancelado'      => StatusPedido::CANCELADO,
+            ]
+        );
+
+        return $linhas > 0;
+    }
+
+    /**
+     * Grava a observação interna do administrador (tela A04).
+     *
+     * É de uso exclusivo da loja: não aparece para o cliente e não vai para a
+     * comanda.
+     */
+    public function registrarObservacaoInterna(int $id, ?string $observacao): void
+    {
+        $this->alterar(
+            'UPDATE pedidos
+                SET observacao_interna = :observacao,
+                    atualizado_em = :atualizado_em,
+                    atualizado_por = :atualizado_por
+              WHERE id = :id',
+            [
+                ':observacao'     => $observacao,
+                ':atualizado_em'  => Auditoria::agora(),
+                ':atualizado_por' => Auditoria::autorAdmin(),
+                ':id'             => $id,
+            ]
+        );
+    }
+
+    /**
      * Ajusta o tempo estimado do pedido (tela A04).
      */
     public function ajustarTempoEstimado(int $id, int $minutos): void

@@ -187,10 +187,12 @@
 **Objetivo:** completar a gestão do pedido.
 
 **Checklist**
-- [ ] Cancelamento pelo cliente apenas em "Recebido"; pelo administrador em qualquer status ativo, com motivo opcional.
-- [ ] Confirmação manual de pagamento, exclusiva do administrador.
-- [ ] Ajuste do tempo estimado de entrega.
-- [ ] Link `https://wa.me/{numero}?text=...` com mensagem pré-preenchida, sem envio automático.
+- [x] Cancelamento pelo cliente apenas em "Recebido"; pelo administrador em qualquer status ativo, com motivo opcional.
+- [x] Confirmação manual de pagamento, exclusiva do administrador.
+- [x] Ajuste do tempo estimado de entrega. *(Entregue na Fase 7, junto da tela A04.)*
+- [x] Link `https://wa.me/{numero}?text=...` com mensagem pré-preenchida, sem envio automático.
+- [x] Observação interna do pedido (ação da tela A04 que faltava completar).
+- [x] Eventos `PEDIDO_CANCELADO` e `PAGAMENTO_CONFIRMADO` no log de segurança.
 
 **Critérios de pronto**
 - Regras de cancelamento por perfil e status respeitadas; pagamento confirmado; link do WhatsApp abrindo com a mensagem correta.

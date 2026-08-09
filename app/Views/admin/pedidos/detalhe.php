@@ -2,9 +2,9 @@
 /**
  * Detalhe do pedido — tela A04 do FSD.
  *
- * ESCOPO DESTA FASE: ver o pedido, avançar o status, ajustar o tempo estimado
- * e reimprimir. Cancelamento, confirmação de pagamento, observação interna e
- * WhatsApp entram na Fase 8, conforme docs/PLANO.md.
+ * Reúne todas as ações da seção 12.2: avançar status, cancelar com motivo,
+ * ajustar o tempo estimado, confirmar o pagamento, reimprimir a comanda,
+ * abrir o WhatsApp e registrar observação interna.
  */
 
 if (!defined('APP_INICIADA')) {
@@ -18,6 +18,9 @@ use App\Models\Pedido;
 /** @var array<string, mixed> $pedido */
 /** @var list<array<string, mixed>> $itens */
 /** @var list<array{para: string, rotulo: string}> $proximos */
+/** @var bool $podeCancelar */
+/** @var bool $podeConfirmarPagamento */
+/** @var string $linkWhatsapp */
 /** @var string $csrfToken */
 
 $id = (int) $pedido['id'];
@@ -120,6 +123,35 @@ $status = (string) $pedido['status'];
                     — <?= $pedido['situacao_pagamento'] === Pedido::PAGAMENTO_CONFIRMADO
                         ? 'confirmado' : 'aguardando confirmação' ?>
                 </p>
+
+                <?php if ($linkWhatsapp !== ''): ?>
+                    <?php // Link wa.me: abre o aplicativo. Não há envio automático (FSD 23). ?>
+                    <a class="btn btn-secundario" href="<?= e($linkWhatsapp) ?>"
+                       target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Falar com o cliente
+                    </a>
+                <?php endif; ?>
+            </article>
+
+            <article class="cartao cartao-grande">
+                <h2 class="texto-headline-md">Observação interna</h2>
+                <p class="texto-body-sm estado-vazio__texto">
+                    Só a loja vê. Não aparece para o cliente nem na comanda.
+                </p>
+
+                <form method="post" action="<?= url('admin/pedidos/observacao') ?>" class="formulario">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                    <input type="hidden" name="id" value="<?= $id ?>">
+
+                    <div class="campo">
+                        <label class="rotulo-oculto" for="observacao_interna">Observação interna</label>
+                        <textarea id="observacao_interna" name="observacao_interna" class="form-control"
+                                  rows="3" maxlength="500"
+                                  placeholder="Ex.: cliente pediu para ligar ao chegar"><?= e((string) ($pedido['observacao_interna'] ?? '')) ?></textarea>
+                    </div>
+
+                    <button type="submit" class="botao-acao">Salvar observação</button>
+                </form>
             </article>
         </div>
 
@@ -146,8 +178,69 @@ $status = (string) $pedido['status'];
                     <?php endforeach; ?>
                 <?php endif; ?>
 
-                <?php // Cancelamento e confirmação de pagamento entram na Fase 8. ?>
+                <?php if ($pedido['status'] === StatusPedido::CANCELADO): ?>
+                    <p class="texto-body-sm">
+                        Cancelado em <?= e(data_br((string) $pedido['cancelado_em'], true)) ?>
+                        <?= $pedido['cancelado_por_perfil'] === StatusPedido::PERFIL_CLIENTE
+                            ? 'pelo cliente' : 'pela loja' ?>.
+                        <?php if (!empty($pedido['motivo_cancelamento'])): ?>
+                            <br><strong>Motivo:</strong> <?= e((string) $pedido['motivo_cancelamento']) ?>
+                        <?php endif; ?>
+                    </p>
+                <?php endif; ?>
             </article>
+
+            <article class="cartao cartao-grande">
+                <h2 class="texto-headline-md">Pagamento</h2>
+
+                <?php if ($pedido['situacao_pagamento'] === Pedido::PAGAMENTO_CONFIRMADO): ?>
+                    <p class="texto-body-sm">
+                        <span class="status status-entregue">Confirmado</span><br>
+                        em <?= e(data_br((string) $pedido['pagamento_confirmado_em'], true)) ?>.
+                    </p>
+                <?php elseif ($podeConfirmarPagamento): ?>
+                    <p class="texto-body-sm estado-vazio__texto">
+                        Confira o comprovante fora do sistema antes de confirmar.
+                        O sistema não verifica pagamento.
+                    </p>
+
+                    <form method="post" action="<?= url('admin/pedidos/pagamento') ?>"
+                          onsubmit="return confirm('Confirmar o recebimento do pagamento deste pedido?');">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="id" value="<?= $id ?>">
+                        <button type="submit" class="btn btn-primario btn-bloco">
+                            <i class="bi bi-cash-coin" aria-hidden="true"></i> Confirmar pagamento
+                        </button>
+                    </form>
+                <?php else: ?>
+                    <p class="texto-body-sm estado-vazio__texto">
+                        Pedido cancelado: não há pagamento a confirmar.
+                    </p>
+                <?php endif; ?>
+            </article>
+
+            <?php if ($podeCancelar): ?>
+                <article class="cartao cartao-grande">
+                    <h2 class="texto-headline-md">Cancelar</h2>
+
+                    <form method="post" action="<?= url('admin/pedidos/cancelar') ?>" class="formulario"
+                          onsubmit="return confirm('Cancelar este pedido? A ação não pode ser desfeita.');">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                        <input type="hidden" name="id" value="<?= $id ?>">
+
+                        <div class="campo">
+                            <label for="motivo_cancelamento">Motivo (opcional)</label>
+                            <input type="text" id="motivo_cancelamento" name="motivo_cancelamento"
+                                   class="form-control" maxlength="300"
+                                   placeholder="Ex.: faltou ingrediente">
+                        </div>
+
+                        <button type="submit" class="btn btn-secundario btn-bloco botao-perigo">
+                            Cancelar pedido
+                        </button>
+                    </form>
+                </article>
+            <?php endif; ?>
 
             <article class="cartao cartao-grande">
                 <h2 class="texto-headline-md">Tempo estimado</h2>

@@ -3,10 +3,12 @@
  * Operação dos pedidos — telas A03 (painel), A04 (detalhe) e A05 (comanda),
  * e o fluxo F06 (detecção e impressão automática).
  *
- * ESCOPO DESTA FASE: acompanhar a fila, imprimir a comanda e AVANÇAR o status.
- * O cancelamento e a confirmação de pagamento são da Fase 8, conforme
- * docs/PLANO.md — por isso o avanço para `cancelado` é recusado aqui, mesmo
- * sendo uma transição válida na máquina de estados.
+ * Cobre também os fluxos F08 (cancelamento), F09 (confirmação de pagamento) e
+ * F11 (WhatsApp), acrescentados na Fase 8.
+ *
+ * O cancelamento tem rota PRÓPRIA, separada do avanço de status: ele exige
+ * motivo, grava autoria e perfil, e vai para o log de segurança. Misturá-lo
+ * com o avanço comum esconderia essas exigências.
  */
 
 declare(strict_types=1);
@@ -16,6 +18,7 @@ namespace App\Controllers\Admin;
 use App\Core\Autenticacao;
 use App\Core\Controlador;
 use App\Core\Permissao;
+use App\Core\Registrador;
 use App\Core\StatusPedido;
 use App\Models\Configuracao;
 use App\Models\Pedido;
@@ -67,13 +70,144 @@ final class PedidoControlador extends Controlador
             $this->naoEncontrado('Pedido inexistente.');
         }
 
+        $nomeLoja = (new Configuracao())->valor('loja.nome');
+
         $this->exibir('admin/pedidos/detalhe', [
-            'tituloPagina' => 'Pedido nº ' . (int) $pedido['id'],
-            'menuAtivo'    => 'pedidos',
-            'pedido'       => $pedido,
-            'itens'        => $modelo->itens((int) $pedido['id']),
-            'proximos'     => $this->avancosPermitidos($pedido),
+            'tituloPagina'  => 'Pedido nº ' . (int) $pedido['id'],
+            'menuAtivo'     => 'pedidos',
+            'pedido'        => $pedido,
+            'itens'         => $modelo->itens((int) $pedido['id']),
+            'proximos'      => $this->avancosPermitidos($pedido),
+            'podeCancelar'  => $this->podeCancelar($pedido),
+            'podeConfirmarPagamento' => $this->podeConfirmarPagamento($pedido),
+            // Link para falar com o cliente. Vazio quando o telefone não
+            // permite montar o link — aí o botão não aparece (F11).
+            'linkWhatsapp'  => whatsapp_link(
+                (string) $pedido['cliente_telefone'],
+                whatsapp_mensagem_do_pedido($pedido, $nomeLoja)
+            ),
         ], 'admin');
+    }
+
+    /**
+     * Cancela o pedido (fluxo F08).
+     */
+    public function cancelar(): void
+    {
+        $this->apenasPost();
+        $this->exigirCsrf();
+        $administrador = Permissao::exigirAdministrador();
+
+        $modelo = new Pedido();
+        $pedidoId = (int) $this->campo('id');
+        $pedido = $modelo->porId($pedidoId);
+
+        if ($pedido === null) {
+            $this->naoEncontrado('Pedido inexistente.');
+        }
+
+        // O administrador cancela enquanto o pedido está em andamento; não
+        // cancela pedido já concluído nem já cancelado (FSD 14.7).
+        if (!$this->podeCancelar($pedido)) {
+            $this->mensagemErro('Este pedido não pode mais ser cancelado.');
+            $this->redirecionar('admin/pedidos/detalhe?id=' . $pedidoId);
+        }
+
+        $motivo = mb_substr($this->campo('motivo_cancelamento'), 0, 300);
+
+        $modelo->cancelar(
+            $pedidoId,
+            StatusPedido::PERFIL_ADMIN,
+            $administrador['id'],
+            $motivo === '' ? null : $motivo
+        );
+
+        Registrador::seguranca(
+            Registrador::PEDIDO_CANCELADO,
+            'Pedido cancelado pelo administrador.',
+            $administrador['id'],
+            null,
+            'pedidos',
+            $pedidoId
+        );
+
+        $this->mensagemSucesso('Pedido cancelado.');
+        $this->redirecionar('admin/pedidos/detalhe?id=' . $pedidoId);
+    }
+
+    /**
+     * Confirma o pagamento (fluxo F09).
+     *
+     * O sistema NÃO verifica pagamento: quem confere o comprovante é o
+     * administrador, fora do sistema. Aqui só se registra a decisão dele.
+     */
+    public function confirmarPagamento(): void
+    {
+        $this->apenasPost();
+        $this->exigirCsrf();
+        $administrador = Permissao::exigirAdministrador();
+
+        $modelo = new Pedido();
+        $pedidoId = (int) $this->campo('id');
+        $pedido = $modelo->porId($pedidoId);
+
+        if ($pedido === null) {
+            $this->naoEncontrado('Pedido inexistente.');
+        }
+
+        // A gravação também tem essas condições na cláusula WHERE; a
+        // verificação aqui existe para dar uma mensagem clara ao usuário.
+        if (!$this->podeConfirmarPagamento($pedido)) {
+            $this->mensagemErro(
+                $pedido['status'] === StatusPedido::CANCELADO
+                    ? 'Pedido cancelado não tem pagamento a confirmar.'
+                    : 'O pagamento deste pedido já está confirmado.'
+            );
+            $this->redirecionar('admin/pedidos/detalhe?id=' . $pedidoId);
+        }
+
+        if (!$modelo->confirmarPagamento($pedidoId, $administrador['id'])) {
+            // Só chega aqui em disputa: outra aba confirmou no mesmo instante.
+            $this->mensagemErro('O pagamento deste pedido já está confirmado.');
+            $this->redirecionar('admin/pedidos/detalhe?id=' . $pedidoId);
+        }
+
+        Registrador::seguranca(
+            Registrador::PAGAMENTO_CONFIRMADO,
+            'Pagamento confirmado pelo administrador.',
+            $administrador['id'],
+            null,
+            'pedidos',
+            $pedidoId
+        );
+
+        $this->mensagemSucesso('Pagamento confirmado.');
+        $this->redirecionar('admin/pedidos/detalhe?id=' . $pedidoId);
+    }
+
+    /**
+     * Observação interna do pedido (tela A04).
+     *
+     * Uso exclusivo da loja: não aparece ao cliente nem na comanda.
+     */
+    public function salvarObservacaoInterna(): void
+    {
+        $this->apenasPost();
+        $this->exigirCsrf();
+        Permissao::exigirAdministrador();
+
+        $modelo = new Pedido();
+        $pedidoId = (int) $this->campo('id');
+
+        if ($modelo->porId($pedidoId) === null) {
+            $this->naoEncontrado('Pedido inexistente.');
+        }
+
+        $observacao = mb_substr($this->campo('observacao_interna'), 0, 500);
+        $modelo->registrarObservacaoInterna($pedidoId, $observacao === '' ? null : $observacao);
+
+        $this->mensagemSucesso('Observação interna salva.');
+        $this->redirecionar('admin/pedidos/detalhe?id=' . $pedidoId);
     }
 
     /**
@@ -260,11 +394,41 @@ final class PedidoControlador extends Controlador
     // ---------------------------------------------------------------------
 
     /**
-     * Avanços que o administrador pode executar NESTA fase.
+     * O administrador pode cancelar este pedido?
      *
-     * O cancelamento é uma transição válida na máquina de estados, mas exige
-     * motivo e registro no log de segurança — isso é a Fase 8. Até lá ele fica
-     * de fora, tanto do botão quanto da validação do servidor.
+     * Vale enquanto o status for `recebido`, `em_preparo` ou `saiu_entrega`.
+     * Pedido já entregue, retirado ou cancelado não volta atrás (FSD 14.7).
+     *
+     * @param array<string, mixed> $pedido
+     */
+    private function podeCancelar(array $pedido): bool
+    {
+        return StatusPedido::podeIr(
+            (string) $pedido['status'],
+            StatusPedido::CANCELADO,
+            StatusPedido::PERFIL_ADMIN,
+            (string) $pedido['tipo_entrega']
+        );
+    }
+
+    /**
+     * Há pagamento a confirmar?
+     *
+     * Não se confirma pedido cancelado nem se confirma duas vezes (FSD 14.7).
+     *
+     * @param array<string, mixed> $pedido
+     */
+    private function podeConfirmarPagamento(array $pedido): bool
+    {
+        return $pedido['situacao_pagamento'] === Pedido::PAGAMENTO_PENDENTE
+            && $pedido['status'] !== StatusPedido::CANCELADO;
+    }
+
+    /**
+     * Avanços de status oferecidos ao administrador.
+     *
+     * O cancelamento sai desta lista de propósito: ele tem rota própria,
+     * porque exige motivo e registro no log de segurança (F08).
      *
      * @param array<string, mixed> $pedido
      * @return list<array{para: string, rotulo: string}>

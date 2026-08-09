@@ -21,17 +21,30 @@ use App\Models\Pedido;
 /** @var string $chavePix */
 /** @var string $qrCodePix */
 /** @var string $linkWhatsapp */
+/** @var bool $podeCancelar */
+/** @var string $csrfToken */
 
-$ehPix = $pedido['forma_pagamento'] === Pedido::PAGAMENTO_PIX;
-$temDadosPix = $chavePix !== '' || $qrCodePix !== '';
 $status = (string) $pedido['status'];
+$cancelado = $status === StatusPedido::CANCELADO;
+
+// Pedido cancelado não tem pagamento a combinar: o bloco do Pix e o botão de
+// comprovante deixam de fazer sentido.
+$ehPix = $pedido['forma_pagamento'] === Pedido::PAGAMENTO_PIX && !$cancelado;
+$temDadosPix = $chavePix !== '' || $qrCodePix !== '';
 ?>
 <section class="container-app secao">
     <div class="cartao cartao-grande confirmacao">
-        <p class="confirmacao__selo">
-            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-            Pedido recebido!
-        </p>
+        <?php if ($cancelado): ?>
+            <p class="confirmacao__selo confirmacao__selo--cancelado">
+                <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                Pedido cancelado
+            </p>
+        <?php else: ?>
+            <p class="confirmacao__selo">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                Pedido recebido!
+            </p>
+        <?php endif; ?>
 
         <h1 class="texto-headline-lg">Pedido nº <?= (int) $pedido['id'] ?></h1>
 
@@ -39,16 +52,46 @@ $status = (string) $pedido['status'];
             <span class="<?= e(StatusPedido::classeCss($status)) ?>"><?= e(StatusPedido::rotulo($status)) ?></span>
         </p>
 
-        <p class="texto-body-md">
-            <?php if ($ehRetirada): ?>
-                <i class="bi bi-shop" aria-hidden="true"></i>
-                Retirada no local. Ficará pronto em cerca de
-            <?php else: ?>
-                <i class="bi bi-scooter" aria-hidden="true"></i>
-                Entrega prevista em cerca de
-            <?php endif; ?>
-            <strong><?= (int) $pedido['tempo_estimado_min'] ?> minutos</strong>.
-        </p>
+        <?php if ($cancelado): ?>
+            <p class="texto-body-md">
+                Este pedido foi cancelado
+                <?= $pedido['cancelado_por_perfil'] === StatusPedido::PERFIL_CLIENTE
+                    ? 'por você' : 'pela loja' ?>.
+                <?php if (!empty($pedido['motivo_cancelamento'])): ?>
+                    <br><strong>Motivo:</strong> <?= e((string) $pedido['motivo_cancelamento']) ?>
+                <?php endif; ?>
+            </p>
+        <?php else: ?>
+            <p class="texto-body-md">
+                <?php if ($ehRetirada): ?>
+                    <i class="bi bi-shop" aria-hidden="true"></i>
+                    Retirada no local. Ficará pronto em cerca de
+                <?php else: ?>
+                    <i class="bi bi-scooter" aria-hidden="true"></i>
+                    Entrega prevista em cerca de
+                <?php endif; ?>
+                <strong><?= (int) $pedido['tempo_estimado_min'] ?> minutos</strong>.
+            </p>
+        <?php endif; ?>
+
+        <?php // Desistir só vale enquanto a loja não começou a preparar (FSD 14.7). ?>
+        <?php if ($podeCancelar): ?>
+            <form method="post" action="<?= url('pedido/cancelar') ?>" class="confirmacao__cancelar"
+                  onsubmit="return confirm('Cancelar este pedido?');">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="id" value="<?= (int) $pedido['id'] ?>">
+
+                <label class="rotulo-oculto" for="motivo_cancelamento">Motivo do cancelamento</label>
+                <input type="text" id="motivo_cancelamento" name="motivo_cancelamento"
+                       class="form-control" maxlength="300" placeholder="Motivo (opcional)">
+
+                <button type="submit" class="botao-acao botao-acao--perigo">Cancelar pedido</button>
+            </form>
+
+            <p class="texto-body-sm estado-vazio__texto">
+                O cancelamento só é possível enquanto a loja não começa a preparar.
+            </p>
+        <?php endif; ?>
     </div>
 
     <div class="confirmacao__grade">
@@ -128,7 +171,11 @@ $status = (string) $pedido['status'];
         <article class="cartao cartao-grande">
             <h2 class="texto-headline-md">Pagamento</h2>
 
-            <?php if ($ehPix && $temDadosPix): ?>
+            <?php if ($cancelado): ?>
+                <p class="texto-body-md">
+                    Não há nada a pagar: este pedido foi cancelado.
+                </p>
+            <?php elseif ($ehPix && $temDadosPix): ?>
                 <?php if ($chavePix !== ''): ?>
                     <p class="rotulo">Chave Pix</p>
                     <div class="chave-pix">
@@ -159,12 +206,12 @@ $status = (string) $pedido['status'];
 
             <?php if ($linkWhatsapp !== ''): ?>
                 <?php // Link wa.me: abre o aplicativo, não envia nada sozinho (FSD 23). ?>
-                <a class="btn btn-primario btn-bloco" href="<?= e($linkWhatsapp) ?>"
-                   target="_blank" rel="noopener noreferrer">
+                <a class="btn <?= $cancelado ? 'btn-secundario' : 'btn-primario' ?> btn-bloco"
+                   href="<?= e($linkWhatsapp) ?>" target="_blank" rel="noopener noreferrer">
                     <i class="bi bi-whatsapp" aria-hidden="true"></i>
                     <?= $ehPix ? 'Enviar comprovante pelo WhatsApp' : 'Falar com a loja no WhatsApp' ?>
                 </a>
-            <?php else: ?>
+            <?php elseif (!$cancelado): ?>
                 <p class="texto-body-sm">A loja ainda não cadastrou o número de WhatsApp.</p>
             <?php endif; ?>
 
