@@ -23,6 +23,7 @@ use App\Controllers\Admin\PedidoControlador as PedidoAdminControlador;
 use App\Controllers\Admin\ProdutoControlador as ProdutoAdminControlador;
 use App\Controllers\Cliente\CarrinhoControlador;
 use App\Controllers\Cliente\CheckoutControlador;
+use App\Controllers\Cliente\ContaControlador;
 use App\Controllers\Cliente\EnderecoControlador;
 use App\Controllers\Cliente\PedidoControlador;
 use App\Controllers\Publico\CadastroControlador;
@@ -139,12 +140,22 @@ return static function (Roteador $roteador): void {
     // Cancelamento pelo cliente — só enquanto o status for "Recebido" (F08).
     $roteador->post('pedido/cancelar', PedidoControlador::class, 'cancelar');
 
-    // --- Endereços do cliente (FSD 12.1, tela T11) -----------------------
-    // Editar, excluir e trocar o principal (tela T10 completa) entram na
-    // Fase 10.
+    // --- Meus pedidos (FSD 12.1, telas T14, T15 e T16) -------------------
+    $roteador->get('meus-pedidos', PedidoControlador::class, 'listar');
+    $roteador->get('meus-pedidos/detalhe', PedidoControlador::class, 'detalhe');
+    $roteador->get('meus-pedidos/avaliar', PedidoControlador::class, 'formularioAvaliacao');
+    $roteador->post('meus-pedidos/avaliar', PedidoControlador::class, 'avaliar');
+
+    // --- Minha conta (FSD 12.1, tela T09) --------------------------------
+    $roteador->get('minha-conta', ContaControlador::class, 'formulario');
+    $roteador->post('minha-conta/salvar', ContaControlador::class, 'salvar');
+    $roteador->post('minha-conta/senha', ContaControlador::class, 'trocarSenha');
+
+    // --- Endereços do cliente (FSD 12.1, telas T10 e T11) ----------------
     $roteador->get('meus-enderecos', EnderecoControlador::class, 'listar');
     $roteador->get('meus-enderecos/novo', EnderecoControlador::class, 'formulario');
+    $roteador->get('meus-enderecos/editar', EnderecoControlador::class, 'formulario');
     $roteador->post('meus-enderecos/salvar', EnderecoControlador::class, 'salvar');
-
-    // Fase 10 — meus pedidos, avaliação, meus dados e gestão de endereços
+    $roteador->post('meus-enderecos/principal', EnderecoControlador::class, 'definirPrincipal');
+    $roteador->post('meus-enderecos/excluir', EnderecoControlador::class, 'excluir');
 };

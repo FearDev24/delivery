@@ -1,14 +1,14 @@
 # STATUS — Devorandos
 
 **Última atualização:** 09/08/2026
-**Fase atual:** Fase 10 — Meus pedidos, avaliação e perfil (não iniciada)
-**Próximo passo recomendado:** construir as telas T14 (meus pedidos), T15 (detalhe do pedido), T16 (avaliação), T09 (meus dados) e completar a gestão de endereços (T10), conforme a Fase 10 de `docs/PLANO.md`.
+**Fase atual:** Fase 11 — Estoque, financeiro e faturamento (não iniciada)
+**Próximo passo recomendado:** construir o estoque manual (A10), as categorias de despesa (A11), as despesas (A12) e o relatório de faturamento (A13), conforme a Fase 11 de `docs/PLANO.md`.
 
 ---
 
 ## Estado atual do projeto
 
-A **gestão do pedido está completa, do começo ao fim**. O cliente compra, desiste enquanto dá tempo, e a loja opera: painel, comanda, avanço de status, cancelamento com motivo, confirmação de pagamento e contato por WhatsApp. Daqui em diante são os módulos de apoio — promoções, histórico do cliente, estoque, financeiro e configurações.
+A **área do cliente está fechada** e a **gestão do pedido está completa**. O cliente compra, acompanha pela linha do tempo, desiste enquanto dá tempo, avalia e cuida da própria conta e dos endereços. A loja opera: painel, comanda, status, cancelamento, pagamento e WhatsApp. Daqui em diante são os módulos internos da loja — estoque, financeiro, clientes, configurações e logs.
 
 O que já funciona hoje:
 
@@ -32,6 +32,9 @@ O que já funciona hoje:
 - Botão de WhatsApp nas duas pontas: cliente fala com a loja, loja fala com o cliente.
 - Banners com upload, ordem e ativação, exibidos em carrossel na home.
 - Home completa: logo, situação de aberto ou fechado com o horário do dia e contato por WhatsApp.
+- Meus pedidos com filtros, detalhe com linha do tempo e avaliação de pedido concluído.
+- Minha conta: dados cadastrais e troca de senha exigindo a senha atual.
+- Endereços completos: cadastrar, editar, excluir e trocar o principal.
 - Upload de imagem com validação do tipo real do arquivo, nome gerado pelo sistema e limite de 2 MB.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
@@ -535,8 +538,43 @@ Adicionais: Bacon (R$ 4,50), Queijo extra (R$ 3,00) e Molho da casa (R$ 0,00).
 
 *Navegador:* carrossel com raio de 24px do design, imagens carregando, ordem correta; no celular a proporção muda de 3/1 para 16/9 e não há rolagem horizontal; a home mostra "Aberto agora" com o horário do dia.
 
-### ⬜ Fase 10 — Meus pedidos, avaliação e perfil — não iniciada
-### ⬜ Fase 10 — Meus pedidos, avaliação e perfil — não iniciada
+### ✅ Fase 10 — Meus pedidos, avaliação e perfil (Etapa 10 do FSD) — **concluída em 10/08/2026**
+
+- [x] T14 (meus pedidos) com filtros por status e período
+- [x] T15 (detalhe) com linha do tempo, aviso de que não atualiza sozinha e botão de atualizar
+- [x] T16 (avaliação) com nota de 1 a 5 e comentário opcional
+- [x] T09 (minha conta) com dados cadastrais e troca de senha exigindo a senha atual
+- [x] T10 e T11 (endereços) completos: editar, excluir e trocar o principal
+- [x] Menu do cliente conforme a seção 16.2
+
+**Verificações executadas em 10/08/2026 — 70 nesta fase, todas aprovadas, mais 187 de regressão das Fases 6 a 9.**
+
+*Endereços (13):* o primeiro vira principal sozinho; o segundo não; trocar o principal deixa **exatamente um**; editar funciona; **excluir o principal transfere o papel** para o que sobrou; com um endereço só, o botão de excluir não aparece.
+
+*Isolamento entre clientes (8):*
+
+| Tentativa com registro de outro cliente | Resultado |
+|---|---|
+| Editar endereço alheio | **404** |
+| Excluir endereço alheio | nada acontece |
+| Tornar principal endereço alheio | nada acontece, e o próprio principal não muda |
+| Ver pedido alheio | **404** |
+| Avaliar pedido alheio | **404** |
+| Pedido alheio na listagem | não aparece |
+
+*Meus pedidos (8):* estado vazio; listagem; filtros por status e período; filtros inválidos descartados sem quebrar.
+
+*Detalhe (8):* linha do tempo com **3 etapas na retirada e 4 na entrega**; aviso de que a tela não se atualiza sozinha; botão de atualizar; cancelar só em "Recebido"; avaliar só quando concluído.
+
+*Avaliação (17):* pedido não concluído é recusado **na tela e no servidor**; nota fora de 1 a 5 recusada; sem CSRF é 403; grava nota, comentário e vínculo com o cliente; **segunda avaliação recusada**; e o **cliente não volta a ver o próprio comentário** depois de enviar (FSD 8.2).
+
+*Minha conta (9):* nome e telefone atualizados com autoria do próprio cliente; nome curto e telefone curto recusados; **e-mail e perfil forjados no POST são ignorados**.
+
+*Troca de senha (7):* senha atual errada impede; confirmação divergente impede; troca funciona; **a sessão do próprio cliente continua válida** depois da troca; log `SENHA_REDEFINIDA` gravado.
+
+*Navegador:* três pedidos em estados diferentes na lista; linha do tempo marcando as etapas cumpridas em `#bb001b` e a pendente em cinza; notas da avaliação como rádios de verdade, acessíveis por teclado; e-mail desabilitado na conta; sem rolagem horizontal em 375px nas seis telas.
+
+### ⬜ Fase 11 — Estoque, financeiro e faturamento — não iniciada
 ### ⬜ Fase 11 — Estoque, financeiro e faturamento — não iniciada
 ### ⬜ Fase 12 — Clientes e avaliações (administração) — não iniciada
 ### ⬜ Fase 13 — Taxas, horários e configurações — não iniciada
@@ -557,6 +595,20 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+### Decisões da Fase 10 (10/08/2026)
+
+**A. A linha do tempo mostra o caminho previsto, não um histórico real.** O modelo de dados da seção 11.2 não tem tabela de transições de status: o pedido guarda apenas `criado_em`, `concluido_em` e `cancelado_em`. Então a linha desenha as etapas que aquele tipo de entrega percorre e marca até onde já chegou, com data só no começo e no fim. Registrar cada transição exigiria uma tabela nova, que o FSD não prevê.
+
+**B. O cliente não vê a própria avaliação depois de enviar.** É o que o FSD 8.2 determina — a avaliação é exclusiva do administrador. Por isso o model `Avaliacao` não tem nenhum método que devolva o conteúdo ao cliente: só `pedidoJaAvaliado`, que responde sim ou não. O que a tela precisa saber é apenas se ainda cabe avaliar.
+
+**C. Dados e senha em formulários separados.** Mudar o telefone não deveria exigir digitar a senha, e trocar a senha exige a senha atual. Um formulário só faria uma coisa depender da outra sem necessidade.
+
+**D. Trocar a senha não derruba a própria sessão.** A sessão guarda uma impressão da senha, usada para invalidar sessões antigas quando a senha muda (FSD 15.4). Depois de trocar, a sessão é reaberta com a impressão nova — as outras continuam caindo, esta não. O mesmo cuidado que a troca de senha provisória já tinha.
+
+**E. Excluir o endereço principal transfere o papel.** A regra é "exatamente um principal" (FSD 14.2). Em vez de recusar a exclusão do principal, o mais antigo dos que sobram assume. Se não sobrar nenhum, o cliente fica sem endereço — e o botão de excluir nem aparece quando há só um.
+
+**F. O e-mail não é editável.** Ele identifica a conta e é a chave da recuperação de senha. O campo aparece desabilitado, e o servidor ignora qualquer `email` que venha no POST — assim como ignora `perfil`.
 
 ### Decisões da Fase 9 (09/08/2026)
 

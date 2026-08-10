@@ -225,10 +225,12 @@
 **Objetivo:** fechar a área do cliente.
 
 **Checklist**
-- [ ] Telas T14 (meus pedidos), T15 (detalhe com linha do tempo e botão de atualizar) e T16 (avaliação).
-- [ ] Telas T09 (meus dados) e T10/T11 (endereços, com exatamente um principal).
-- [ ] Uma avaliação por pedido concluído, visível apenas ao administrador.
-- [ ] Verificação de propriedade em todas as ações do cliente.
+- [x] Telas T14 (meus pedidos), T15 (detalhe com linha do tempo e botão de atualizar) e T16 (avaliação).
+- [x] Telas T09 (meus dados) e T10/T11 (endereços, com exatamente um principal).
+- [x] Uma avaliação por pedido concluído, visível apenas ao administrador.
+- [x] Verificação de propriedade em todas as ações do cliente.
+- [x] Troca de senha exigindo a senha atual, sem derrubar a própria sessão.
+- [x] Menu do cliente completo, conforme a seção 16.2 do FSD.
 
 **Critérios de pronto**
 - Cliente vê apenas os próprios registros; troca de identificador na URL é negada e registrada no log de segurança.

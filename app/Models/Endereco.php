@@ -2,9 +2,10 @@
 /**
  * Endereços de entrega do cliente (FSD 10, entidade 2).
  *
- * A tela completa de gestão (T10 e T11 — editar, excluir, trocar o principal)
- * entra na Fase 10. Aqui existe o mínimo de que o checkout depende: listar os
- * endereços do próprio cliente e cadastrar um novo.
+ * Regra central: **exatamente um endereço principal por cliente** entre os
+ * ativos (FSD 14.2). Marcar um como principal desmarca os demais, e isso
+ * acontece dentro de transação para não existir instante nenhum com dois
+ * principais ou nenhum.
  *
  * Toda consulta é filtrada pelo `usuario_id` da SESSÃO. Não existe método que
  * devolva endereço sem dizer de quem ele é — é assim que a troca de
@@ -124,6 +125,146 @@ final class Endereco extends Modelo
 
             return $this->ultimoId();
         });
+    }
+
+    /**
+     * Atualiza um endereço do cliente.
+     *
+     * O `usuario_id` está na cláusula WHERE: um identificador de outro cliente
+     * simplesmente não altera nada (FSD 15.7).
+     *
+     * @param array{taxa_entrega_id: int, apelido: ?string, cep: ?string,
+     *              logradouro: string, numero: string, complemento: ?string,
+     *              referencia: ?string, principal: bool} $dados
+     */
+    public function atualizar(int $id, int $usuarioId, array $dados): void
+    {
+        $this->emTransacao(function () use ($id, $usuarioId, $dados): void {
+            if ($dados['principal']) {
+                $this->desmarcarPrincipais($usuarioId);
+            }
+
+            $this->alterar(
+                'UPDATE enderecos
+                    SET taxa_entrega_id = :taxa_entrega_id, apelido = :apelido, cep = :cep,
+                        logradouro = :logradouro, numero = :numero, complemento = :complemento,
+                        referencia = :referencia, principal = :principal,
+                        atualizado_em = :atualizado_em, atualizado_por = :atualizado_por
+                  WHERE id = :id AND usuario_id = :usuario_id AND excluido_em IS NULL',
+                [
+                    ':taxa_entrega_id' => $dados['taxa_entrega_id'],
+                    ':apelido'         => $dados['apelido'],
+                    ':cep'             => $dados['cep'],
+                    ':logradouro'      => $dados['logradouro'],
+                    ':numero'          => $dados['numero'],
+                    ':complemento'     => $dados['complemento'],
+                    ':referencia'      => $dados['referencia'],
+                    ':principal'       => $dados['principal'] ? 1 : 0,
+                    ':atualizado_em'   => Auditoria::agora(),
+                    ':atualizado_por'  => Auditoria::autorCliente(),
+                    ':id'              => $id,
+                    ':usuario_id'      => $usuarioId,
+                ]
+            );
+
+            // Desmarcar todos e não marcar nenhum deixaria o cliente sem
+            // endereço principal. Se o que era principal deixou de ser, o
+            // primeiro dos restantes assume.
+            $this->garantirUmPrincipal($usuarioId);
+        });
+    }
+
+    /**
+     * Define qual endereço é o principal.
+     */
+    public function definirPrincipal(int $id, int $usuarioId): void
+    {
+        $this->emTransacao(function () use ($id, $usuarioId): void {
+            $this->desmarcarPrincipais($usuarioId);
+
+            $this->alterar(
+                'UPDATE enderecos
+                    SET principal = 1, atualizado_em = :atualizado_em, atualizado_por = :atualizado_por
+                  WHERE id = :id AND usuario_id = :usuario_id AND excluido_em IS NULL',
+                [
+                    ':atualizado_em'  => Auditoria::agora(),
+                    ':atualizado_por' => Auditoria::autorCliente(),
+                    ':id'             => $id,
+                    ':usuario_id'     => $usuarioId,
+                ]
+            );
+        });
+    }
+
+    /**
+     * Exclusão lógica do endereço.
+     *
+     * Não afeta pedidos já registrados: eles guardam cópia do endereço
+     * praticado na compra (FSD 14.2).
+     */
+    public function excluir(int $id, int $usuarioId): void
+    {
+        $this->emTransacao(function () use ($id, $usuarioId): void {
+            $this->alterar(
+                'UPDATE enderecos
+                    SET excluido_em = :excluido_em, excluido_por = :excluido_por, principal = 0
+                  WHERE id = :id AND usuario_id = :usuario_id AND excluido_em IS NULL',
+                [
+                    ':excluido_em'  => Auditoria::agora(),
+                    ':excluido_por' => Auditoria::autorCliente(),
+                    ':id'           => $id,
+                    ':usuario_id'   => $usuarioId,
+                ]
+            );
+
+            // Excluir o principal transfere o papel para outro, se houver
+            // (FSD 14.2).
+            $this->garantirUmPrincipal($usuarioId);
+        });
+    }
+
+    public function quantidadeDoCliente(int $usuarioId): int
+    {
+        return (int) $this->buscarValor(
+            'SELECT COUNT(*) FROM enderecos WHERE usuario_id = :usuario_id AND excluido_em IS NULL',
+            [':usuario_id' => $usuarioId]
+        );
+    }
+
+    /**
+     * Garante que o cliente tenha exatamente um endereço principal.
+     *
+     * Quando nenhum estiver marcado e existir ao menos um ativo, o mais antigo
+     * assume o papel. Chamada sempre de dentro de uma transação.
+     */
+    private function garantirUmPrincipal(int $usuarioId): void
+    {
+        $temPrincipal = $this->buscarValor(
+            'SELECT 1 FROM enderecos
+              WHERE usuario_id = :usuario_id AND excluido_em IS NULL AND principal = 1
+              LIMIT 1',
+            [':usuario_id' => $usuarioId]
+        );
+
+        if ($temPrincipal !== null) {
+            return;
+        }
+
+        $candidato = $this->buscarValor(
+            'SELECT id FROM enderecos
+              WHERE usuario_id = :usuario_id AND excluido_em IS NULL
+              ORDER BY id LIMIT 1',
+            [':usuario_id' => $usuarioId]
+        );
+
+        if ($candidato === null) {
+            return;
+        }
+
+        $this->alterar(
+            'UPDATE enderecos SET principal = 1 WHERE id = :id',
+            [':id' => (int) $candidato]
+        );
     }
 
     private function desmarcarPrincipais(int $usuarioId): void

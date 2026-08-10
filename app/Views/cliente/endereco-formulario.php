@@ -16,12 +16,15 @@ if (!defined('APP_INICIADA')) {
 /** @var array<string, string> $erros */
 /** @var string $csrfToken */
 
+/** @var string $titulo */
+
 $valor = static fn (string $campo): string => e($valores[$campo] ?? '');
 $erroDe = static fn (string $campo): string => $erros[$campo] ?? '';
+$edicao = ($valores['id'] ?? '') !== '' && (int) $valores['id'] > 0;
 ?>
 <section class="container-app secao">
     <div class="cartao cartao-grande formulario-cartao formulario-cartao--largo">
-        <h1 class="texto-headline-lg">Novo endereço</h1>
+        <h1 class="texto-headline-lg"><?= $edicao ? 'Editar endereço' : 'Novo endereço' ?></h1>
 
         <?php if ($bairros === []): ?>
             <p class="aviso aviso--neutro">
@@ -35,6 +38,7 @@ $erroDe = static fn (string $campo): string => $erros[$campo] ?? '';
         <?php else: ?>
             <form method="post" action="<?= url('meus-enderecos/salvar') ?>" class="formulario" novalidate>
                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <input type="hidden" name="id" value="<?= $valor('id') ?>">
                 <?php // Marca a volta ao checkout quando o cliente veio de lá. ?>
                 <input type="hidden" name="voltar_checkout" value="<?= $valor('voltar_checkout') ?>">
 
@@ -126,7 +130,7 @@ $erroDe = static fn (string $campo): string => $erros[$campo] ?? '';
 
                 <div class="formulario-botoes">
                     <button type="submit" class="btn btn-primario">Salvar endereço</button>
-                    <a class="btn btn-secundario" href="<?= url('checkout') ?>">Cancelar</a>
+                    <a class="btn btn-secundario" href="<?= url('meus-enderecos') ?>">Cancelar</a>
                 </div>
             </form>
         <?php endif; ?>

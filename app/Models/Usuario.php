@@ -144,6 +144,56 @@ final class Usuario extends Modelo
      * @param int|null $autor Usuário da sessão. Nulo quando a troca vem da
      *                        recuperação por e-mail, em que não há sessão.
      */
+    /**
+     * Atualiza os dados cadastrais do próprio cliente (tela T09).
+     *
+     * O e-mail NÃO entra: ele identifica a conta e é a chave da recuperação de
+     * senha. O perfil e a situação também ficam de fora — o cliente não muda
+     * o que define o próprio acesso.
+     *
+     * Só o próprio cliente usa este método. O administrador não edita dados
+     * cadastrais de cliente (FSD 8.1).
+     *
+     * @param array{nome: string, telefone: string, cpf: ?string, data_nascimento: ?string} $dados
+     */
+    public function atualizarDadosDoCliente(int $id, array $dados): void
+    {
+        $this->alterar(
+            'UPDATE usuarios
+                SET nome = :nome,
+                    telefone = :telefone,
+                    cpf = :cpf,
+                    data_nascimento = :data_nascimento,
+                    atualizado_em = :atualizado_em,
+                    atualizado_por = :atualizado_por
+              WHERE id = :id AND perfil = :perfil AND excluido_em IS NULL',
+            [
+                ':nome'            => $dados['nome'],
+                ':telefone'        => $dados['telefone'],
+                ':cpf'             => $dados['cpf'],
+                ':data_nascimento' => $dados['data_nascimento'],
+                ':atualizado_em'   => $this->agora(),
+                // O autor é o próprio cliente, vindo da sessão (FSD 17.2).
+                ':atualizado_por'  => $id,
+                ':id'              => $id,
+                ':perfil'          => self::PERFIL_CLIENTE,
+            ]
+        );
+    }
+
+    /**
+     * Hash da senha atual, para conferir antes de permitir a troca (T09).
+     */
+    public function senhaHash(int $id): ?string
+    {
+        $hash = $this->buscarValor(
+            'SELECT senha_hash FROM usuarios WHERE id = :id AND excluido_em IS NULL',
+            [':id' => $id]
+        );
+
+        return $hash === null ? null : (string) $hash;
+    }
+
     public function trocarSenha(int $id, string $senhaNova, ?int $autor): void
     {
         $this->alterar(

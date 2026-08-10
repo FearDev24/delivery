@@ -2,9 +2,9 @@
 /**
  * Cabeçalho da área pública.
  *
- * O menu segue a seção 16.2 do FSD. "Meus pedidos" aparece quando a tela
- * existir, na Fase 10 — link para rota inexistente daria 404 e confundiria
- * quem está testando.
+ * O menu segue a seção 16.2 do FSD: área pública tem Home, Cardápio, Entrar e
+ * Carrinho; o cliente autenticado ganha Meus pedidos, Minha conta e Meus
+ * endereços.
  */
 
 if (!defined('APP_INICIADA')) {
@@ -48,6 +48,11 @@ $itensNoCarrinho = $itensNoCarrinho ?? 0;
                 <a href="<?= url('entrar') ?>" class="menu-item<?= $menuAtivo === 'entrar' ? ' menu-item--ativo' : '' ?>"
                    <?= $menuAtivo === 'entrar' ? 'aria-current="page"' : '' ?>>Entrar</a>
             <?php else: ?>
+                <a href="<?= url('meus-pedidos') ?>" class="menu-item<?= $menuAtivo === 'pedidos' ? ' menu-item--ativo' : '' ?>"
+                   <?= $menuAtivo === 'pedidos' ? 'aria-current="page"' : '' ?>>Meus pedidos</a>
+                <a href="<?= url('minha-conta') ?>" class="menu-item<?= $menuAtivo === 'conta' ? ' menu-item--ativo' : '' ?>"
+                   <?= $menuAtivo === 'conta' ? 'aria-current="page"' : '' ?>>Minha conta</a>
+
                 <span class="menu-usuario" title="<?= e($clienteLogado['email']) ?>">
                     <i class="bi bi-person-circle" aria-hidden="true"></i>
                     <?= e($clienteLogado['nome']) ?>

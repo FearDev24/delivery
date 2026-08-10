@@ -64,6 +64,15 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 
 ---
 
+## 10/08/2026 - Teste caía no login depois de redefinir a senha pelo banco
+
+- **Sintoma:** o último bloco da suíte da Fase 10 reprovou sozinho. O teste de escape de conteúdo dizia que a observação não estava escapada, mas conferindo à mão a página escapava tudo corretamente.
+- **Causa:** logo antes daquele bloco, o script devolvia a senha original do cliente com um `UPDATE` direto na tabela `usuarios`. A sessão guarda uma **impressão da senha** justamente para invalidar sessões antigas quando a senha muda (FSD 15.4). Trocar o hash por fora derrubou a sessão do próprio teste, e as requisições seguintes passaram a receber a tela de login — onde, claro, não há observação nenhuma para escapar.
+- **Solução aplicada:** a devolução da senha foi movida para o bloco de limpeza, no fim do script, depois de todas as verificações.
+- **Como evitar no futuro:** mexer em `senha_hash`, `situacao` ou `perfil` direto no banco **encerra a sessão** de quem estiver logado com aquele usuário. Num teste, isso vai para o fim; no meio do roteiro, é preciso autenticar de novo depois.
+
+---
+
 ## 09/08/2026 - Script de teste dava falha em bloco por cookie e cache antigos
 
 - **Sintoma:** a suíte da Fase 9 reprovou 32 de 50 verificações. O login do administrador parecia não funcionar, telas protegidas devolviam 200 em vez de 403, e um teste de arquivo apagado falhava. Pelo `curl`, na mão, tudo respondia certo.

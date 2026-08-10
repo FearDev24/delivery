@@ -1,13 +1,12 @@
 <?php
 /**
- * Cadastro de endereço de entrega — tela T11 do FSD.
- *
- * ESCOPO DESTA FASE: apenas listar e cadastrar, que é do que o checkout
- * depende. Editar, excluir e trocar o endereço principal são a tela T10 e
- * entram na Fase 10, conforme docs/PLANO.md.
+ * Endereços de entrega — telas T10 (lista) e T11 (formulário) do FSD.
  *
  * Bairro, cidade e UF não são digitados: o cliente escolhe um bairro atendido
  * e os três vêm da tabela de taxas (FSD 12.1, T11).
+ *
+ * Toda ação carrega o `usuario_id` da sessão para dentro da consulta: um
+ * identificador de outro cliente não encontra registro nenhum (FSD 15.7).
  */
 
 declare(strict_types=1);
@@ -44,20 +43,43 @@ final class EnderecoControlador extends Controlador
     }
 
     /**
-     * Formulário de novo endereço (T11).
+     * Formulário de endereço — novo ou edição (T11).
      */
     public function formulario(): void
     {
-        $this->clienteAutenticado();
+        $cliente = $this->clienteAutenticado();
 
-        $bairros = (new TaxaEntrega())->atendidos();
+        $id = (int) $this->parametro('id');
+        $valores = $this->valoresAnteriores();
+
+        // Sem tentativa anterior guardada, o formulário de edição carrega os
+        // dados do próprio endereço.
+        if ($id > 0 && $valores === []) {
+            $endereco = (new Endereco())->doClientePorId($id, $cliente['id']);
+
+            if ($endereco === null) {
+                $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+            }
+
+            $valores = [
+                'id'              => (string) $endereco['id'],
+                'taxa_entrega_id' => (string) $endereco['taxa_entrega_id'],
+                'apelido'         => (string) ($endereco['apelido'] ?? ''),
+                'cep'             => (string) ($endereco['cep'] ?? ''),
+                'logradouro'      => (string) $endereco['logradouro'],
+                'numero'          => (string) $endereco['numero'],
+                'complemento'     => (string) ($endereco['complemento'] ?? ''),
+                'referencia'      => (string) ($endereco['referencia'] ?? ''),
+                'principal'       => (int) $endereco['principal'] === 1 ? '1' : '',
+            ];
+        }
 
         $this->exibir('cliente/endereco-formulario', [
-            'bairros'   => $bairros,
-            'valores'   => $this->valoresAnteriores(),
+            'bairros'   => (new TaxaEntrega())->atendidos(),
+            'valores'   => $valores,
             'erros'     => $this->errosAnteriores(),
             'menuAtivo' => 'conta',
-            'titulo'    => 'Novo endereço',
+            'titulo'    => $id > 0 ? 'Editar endereço' : 'Novo endereço',
         ]);
     }
 
@@ -67,6 +89,17 @@ final class EnderecoControlador extends Controlador
         $this->exigirCsrf();
 
         $cliente = $this->clienteAutenticado();
+
+        $id = (int) $this->campo('id');
+        $existente = null;
+
+        if ($id > 0) {
+            $existente = (new Endereco())->doClientePorId($id, $cliente['id']);
+
+            if ($existente === null) {
+                $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+            }
+        }
 
         $taxaEntregaId = (int) $this->campo('taxa_entrega_id');
         $logradouro = $this->campo('logradouro');
@@ -96,6 +129,7 @@ final class EnderecoControlador extends Controlador
 
         if (!$validador->passou()) {
             $this->guardarTentativa($validador->erros(), [
+                'id'              => (string) $id,
                 'taxa_entrega_id' => (string) $taxaEntregaId,
                 'apelido'         => $apelido,
                 'cep'             => $cep,
@@ -104,12 +138,15 @@ final class EnderecoControlador extends Controlador
                 'complemento'     => $complemento,
                 'referencia'      => $referencia,
                 'principal'       => $this->campo('principal'),
+                'voltar_checkout' => $this->campo('voltar_checkout'),
             ]);
 
-            $this->redirecionar('meus-enderecos/novo');
+            $this->redirecionar(
+                $id > 0 ? 'meus-enderecos/editar?id=' . $id : 'meus-enderecos/novo'
+            );
         }
 
-        (new Endereco())->criar($cliente['id'], [
+        $registro = [
             'taxa_entrega_id' => $taxaEntregaId,
             'apelido'         => $apelido === '' ? null : $apelido,
             'cep'             => $cep === '' ? null : $cep,
@@ -118,12 +155,69 @@ final class EnderecoControlador extends Controlador
             'complemento'     => $complemento === '' ? null : $complemento,
             'referencia'      => $referencia === '' ? null : $referencia,
             'principal'       => $this->campo('principal') !== '',
-        ]);
+        ];
 
-        $this->mensagemSucesso('Endereço salvo.');
+        $modelo = new Endereco();
+
+        if ($id > 0) {
+            $modelo->atualizar($id, $cliente['id'], $registro);
+            $this->mensagemSucesso('Endereço atualizado.');
+        } else {
+            $modelo->criar($cliente['id'], $registro);
+            $this->mensagemSucesso('Endereço salvo.');
+        }
 
         // Volta ao checkout quando foi de lá que o cliente veio.
         $this->redirecionar($this->campo('voltar_checkout') !== '' ? 'checkout' : 'meus-enderecos');
+    }
+
+    /**
+     * Define o endereço principal (FSD 14.2).
+     */
+    public function definirPrincipal(): void
+    {
+        $this->apenasPost();
+        $this->exigirCsrf();
+
+        $cliente = $this->clienteAutenticado();
+        $id = (int) $this->campo('id');
+
+        $modelo = new Endereco();
+
+        if ($modelo->doClientePorId($id, $cliente['id']) === null) {
+            $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+        }
+
+        $modelo->definirPrincipal($id, $cliente['id']);
+
+        $this->mensagemSucesso('Endereço principal atualizado.');
+        $this->redirecionar('meus-enderecos');
+    }
+
+    /**
+     * Exclusão lógica do endereço.
+     *
+     * Não afeta pedidos já registrados: eles guardam a cópia do endereço
+     * praticado na compra (FSD 14.2).
+     */
+    public function excluir(): void
+    {
+        $this->apenasPost();
+        $this->exigirCsrf();
+
+        $cliente = $this->clienteAutenticado();
+        $id = (int) $this->campo('id');
+
+        $modelo = new Endereco();
+
+        if ($modelo->doClientePorId($id, $cliente['id']) === null) {
+            $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+        }
+
+        $modelo->excluir($id, $cliente['id']);
+
+        $this->mensagemSucesso('Endereço excluído. Seus pedidos antigos não foram alterados.');
+        $this->redirecionar('meus-enderecos');
     }
 
     // ---------------------------------------------------------------------

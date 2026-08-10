@@ -193,6 +193,41 @@ final class Pedido extends Modelo
     }
 
     /**
+     * Histórico do cliente (tela T14), com os filtros da seção 22.1.
+     *
+     * O `usuario_id` faz parte da consulta, nunca de uma verificação feita
+     * depois: é assim que um cliente não alcança pedido de outro (FSD 15.7).
+     *
+     * @param array{status: ?string, de: ?string, ate: ?string} $filtros
+     * @return list<array<string, mixed>>
+     */
+    public function listarDoCliente(int $usuarioId, array $filtros): array
+    {
+        $sql = 'SELECT id, criado_em, tipo_entrega, status, forma_pagamento,
+                       situacao_pagamento, valor_total, concluido_em
+                  FROM pedidos
+                 WHERE usuario_id = :usuario_id';
+        $parametros = [':usuario_id' => $usuarioId];
+
+        if ($filtros['status'] !== null && $filtros['status'] !== '') {
+            $sql .= ' AND status = :status';
+            $parametros[':status'] = $filtros['status'];
+        }
+
+        if ($filtros['de'] !== null && $filtros['de'] !== '') {
+            $sql .= ' AND criado_em >= :de';
+            $parametros[':de'] = $filtros['de'] . ' 00:00:00';
+        }
+
+        if ($filtros['ate'] !== null && $filtros['ate'] !== '') {
+            $sql .= ' AND criado_em <= :ate';
+            $parametros[':ate'] = $filtros['ate'] . ' 23:59:59';
+        }
+
+        return $this->buscarTodos($sql . ' ORDER BY id DESC LIMIT 100', $parametros);
+    }
+
+    /**
      * Itens do pedido, sempre pelas colunas COPIADAS — nunca por junção com
      * os cadastros atuais (FSD 11.3, item 1).
      *
