@@ -207,9 +207,10 @@
 **Objetivo:** comunicar promoções na vitrine.
 
 **Checklist**
-- [ ] Tela A09 (banners) com upload, ordem, ativar/desativar e exclusão lógica.
-- [ ] Carrossel de banners ativos na home (T01), na ordem definida, sem expiração automática.
-- [ ] Preço promocional no cardápio, com o valor original riscado.
+- [x] Tela A09 (banners) com upload, ordem, ativar/desativar e exclusão lógica.
+- [x] Carrossel de banners ativos na home (T01), na ordem definida, sem expiração automática.
+- [x] Preço promocional no cardápio, com o valor original riscado. *(Entregue na Fase 5; reverificado nesta fase.)*
+- [x] Home completa (T01): logo, situação de aberto/fechado com o horário do dia e contato por WhatsApp.
 
 **Critérios de pronto**
 - Banner ativo exibido na home; produto em promoção mostrando os dois valores.

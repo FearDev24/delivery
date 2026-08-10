@@ -1,8 +1,8 @@
 # STATUS — Devorandos
 
 **Última atualização:** 09/08/2026
-**Fase atual:** Fase 9 — Promoções e banners (não iniciada)
-**Próximo passo recomendado:** construir a gestão de banners (tela A09) e o carrossel na home, conforme a Fase 9 de `docs/PLANO.md`.
+**Fase atual:** Fase 10 — Meus pedidos, avaliação e perfil (não iniciada)
+**Próximo passo recomendado:** construir as telas T14 (meus pedidos), T15 (detalhe do pedido), T16 (avaliação), T09 (meus dados) e completar a gestão de endereços (T10), conforme a Fase 10 de `docs/PLANO.md`.
 
 ---
 
@@ -30,6 +30,8 @@ O que já funciona hoje:
 - Confirmação manual de pagamento, exclusiva do administrador, sem confirmar duas vezes nem pedido cancelado.
 - Observação interna do pedido, que não aparece ao cliente nem na comanda.
 - Botão de WhatsApp nas duas pontas: cliente fala com a loja, loja fala com o cliente.
+- Banners com upload, ordem e ativação, exibidos em carrossel na home.
+- Home completa: logo, situação de aberto ou fechado com o horário do dia e contato por WhatsApp.
 - Upload de imagem com validação do tipo real do arquivo, nome gerado pelo sistema e limite de 2 MB.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
@@ -510,7 +512,30 @@ Adicionais: Bacon (R$ 4,50), Queijo extra (R$ 3,00) e Molho da casa (R$ 0,00).
 *Faturamento (3):* nenhum pedido cancelado tem `concluido_em`, então cancelado nunca entra nas vendas.
 
 *Navegador:* detalhe do pedido com os seis cartões de ação; cancelamento pela tela do cliente funcionando de ponta a ponta; sem rolagem horizontal.
-### ⬜ Fase 9 — Promoções e banners — não iniciada
+### ✅ Fase 9 — Promoções e banners (Etapa 9 do FSD) — **concluída em 09/08/2026**
+
+- [x] Tela A09 (banners) com upload, ordem, ativar/desativar e exclusão lógica
+- [x] Carrossel na home com os banners ativos, na ordem definida, sem expiração automática
+- [x] Preço promocional no cardápio, com o valor original riscado (reverificado)
+- [x] Home completa: logo, aberto/fechado com o horário do dia e contato por WhatsApp
+
+**Verificações executadas em 09/08/2026 — 50 nesta fase, todas aprovadas, mais 137 de regressão das Fases 6, 7 e 8.**
+
+*Proteção (4):* sem sessão redireciona ao login; cliente logado não entra; administrador entra; estado vazio explica para que serve o carrossel.
+
+*Upload (11):* imagem gravada com **nome gerado pelo sistema**, nunca o nome enviado; arquivo existe no disco; auditoria preenchida; cadastro sem imagem é recusado; título curto é recusado; **arquivo que não é imagem de verdade é recusado mesmo com extensão `.png`**; sem CSRF é 403.
+
+*Carrossel (8):* não aparece quando não há banner ativo; aparece com banner ativo; **título vira o texto alternativo da imagem**; um só banner não mostra setas nem indicadores; dois banners mostram os dois; **a ordem do administrador é respeitada**.
+
+*Ativar, editar e excluir (13):* desativar tira do carrossel e manter na listagem; reativar devolve; editar sem enviar imagem **mantém a atual**; **trocar a imagem apaga a antiga do disco** (FSD 21.5); exclusão lógica marca `excluido_em` e autor, some da listagem e do carrossel, grava `REGISTRO_EXCLUIDO` no log, e **NÃO apaga a imagem do disco**, para permitir restauração; editar banner excluído responde 404.
+
+*Preço promocional (4):* cardápio e detalhe do produto mostram o valor original riscado e o promocional.
+
+*Escape (2):* título com `<script>` sai escapado na home e na listagem.
+
+*Navegador:* carrossel com raio de 24px do design, imagens carregando, ordem correta; no celular a proporção muda de 3/1 para 16/9 e não há rolagem horizontal; a home mostra "Aberto agora" com o horário do dia.
+
+### ⬜ Fase 10 — Meus pedidos, avaliação e perfil — não iniciada
 ### ⬜ Fase 10 — Meus pedidos, avaliação e perfil — não iniciada
 ### ⬜ Fase 11 — Estoque, financeiro e faturamento — não iniciada
 ### ⬜ Fase 12 — Clientes e avaliações (administração) — não iniciada
@@ -532,6 +557,20 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+### Decisões da Fase 9 (09/08/2026)
+
+**A. O carrossel usa o componente do Bootstrap.** Ele já vem na cópia local do projeto, então não entrou biblioteca nova nem JavaScript próprio para isso (FSD 3.2).
+
+**B. A home ganhou aberto/fechado e WhatsApp junto do carrossel.** São itens da tela T01 no FSD que nenhuma fase posterior reivindicava. Os serviços de que dependem já existiam — `HorarioFuncionamento` desde a Fase 6 e `whatsapp_link()` desde a Fase 8 —, então completá-los aqui não custou infraestrutura nova. A T01 não ficou pela metade.
+
+**C. Loja fechada não bloqueia a navegação na home.** O aviso aparece, mas o cliente continua vendo o cardápio e montando o carrinho. Quem recusa o pedido é o servidor, no checkout (FSD 12.1, T01).
+
+**D. Imagem é obrigatória no cadastro, opcional na edição.** Banner sem imagem não teria o que exibir no carrossel. Na edição, campo vazio mantém a imagem atual — evita ter que reenviar o arquivo só para corrigir um título.
+
+**E. O título é o texto alternativo da imagem.** Por isso ele nunca é opcional: é o que descreve o banner para quem usa leitor de tela (FSD 14.6).
+
+**F. Não existe expiração automática.** Nenhuma coluna de validade e nenhum filtro por data no model. O administrador desativa quando a promoção acaba — decisão registrada no FSD 14.6 e reforçada no texto da própria tela.
 
 ### Decisões da Fase 8 (09/08/2026)
 

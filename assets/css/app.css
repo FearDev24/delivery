@@ -1284,3 +1284,75 @@ main {
     background-color: var(--cor-status-cancelado-fundo);
     color: var(--cor-status-cancelado-texto);
 }
+
+/* ==========================================================================
+   Fase 9 — carrossel de banners na home
+   ========================================================================== */
+
+.carrossel-banners {
+    border-radius: var(--raio-xl);   /* card grande, conforme DESIGN */
+    overflow: hidden;
+    box-shadow: var(--elevacao-2);
+}
+
+.carrossel-banners__imagem {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 1;
+    object-fit: cover;
+}
+
+/* Os controles do Bootstrap são brancos: sobre uma foto clara eles somem.
+   A faixa escura atrás garante contraste em qualquer imagem. */
+.carrossel-banners .carousel-control-prev,
+.carrossel-banners .carousel-control-next {
+    width: 12%;
+}
+
+.carrossel-banners .carousel-control-prev-icon,
+.carrossel-banners .carousel-control-next-icon {
+    padding: var(--esp-md);
+    border-radius: var(--raio-full);
+    background-color: rgba(0, 0, 0, 0.45);
+    background-size: 50% 50%;
+}
+
+.carrossel-banners .carousel-indicators [data-bs-target] {
+    width: 10px;
+    height: 10px;
+    border: 0;
+    border-radius: var(--raio-full);
+}
+
+/* Destaque da home ---------------------------------------------------------*/
+
+.destaque-home__logo {
+    display: block;
+    max-width: 140px;
+    height: auto;
+    margin-bottom: var(--esp-md);
+}
+
+.destaque-home__horario {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-sm);
+    flex-wrap: wrap;
+    margin-block: var(--esp-sm) var(--esp-md);
+}
+
+.destaque-home__horario .texto-body-sm { color: var(--cor-on-surface-variant); }
+
+.destaque-home__acoes {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-sm);
+    flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+    /* Em tela estreita a foto ganha altura relativa maior, senão o banner
+       vira uma tira fina e ilegível. */
+    .carrossel-banners__imagem { aspect-ratio: 16 / 9; }
+}

@@ -50,6 +50,8 @@ $csrfToken = $csrfToken ?? '';
                        class="menu-item<?= ($menuAtivo ?? '') === 'produtos' ? ' menu-item--ativo' : '' ?>">Produtos</a>
                     <a href="<?= url('admin/adicionais') ?>"
                        class="menu-item<?= ($menuAtivo ?? '') === 'adicionais' ? ' menu-item--ativo' : '' ?>">Adicionais</a>
+                    <a href="<?= url('admin/banners') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'banners' ? ' menu-item--ativo' : '' ?>">Banners</a>
                 </nav>
 
                 <div class="cabecalho-publico__menu">

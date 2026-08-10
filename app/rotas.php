@@ -15,6 +15,7 @@
 declare(strict_types=1);
 
 use App\Controllers\Admin\AdicionalControlador;
+use App\Controllers\Admin\BannerControlador;
 use App\Controllers\Admin\CategoriaControlador;
 use App\Controllers\Admin\LoginControlador as LoginAdminControlador;
 use App\Controllers\Admin\PainelControlador;
@@ -109,6 +110,14 @@ return static function (Roteador $roteador): void {
     $roteador->post('admin/adicionais/salvar', AdicionalControlador::class, 'salvar');
     $roteador->post('admin/adicionais/alternar', AdicionalControlador::class, 'alternar');
     $roteador->post('admin/adicionais/excluir', AdicionalControlador::class, 'excluir');
+
+    // --- Promoções: banners (FSD 12.2, tela A09) -------------------------
+    $roteador->get('admin/banners', BannerControlador::class, 'listar');
+    $roteador->get('admin/banners/novo', BannerControlador::class, 'formulario');
+    $roteador->get('admin/banners/editar', BannerControlador::class, 'formulario');
+    $roteador->post('admin/banners/salvar', BannerControlador::class, 'salvar');
+    $roteador->post('admin/banners/alternar', BannerControlador::class, 'alternar');
+    $roteador->post('admin/banners/excluir', BannerControlador::class, 'excluir');
 
     // --- Cardápio: visão do cliente (FSD 12.1, tela T03) -----------------
     $roteador->get('produto', ProdutoControlador::class, 'detalhe');

@@ -64,6 +64,18 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 
 ---
 
+## 09/08/2026 - Script de teste dava falha em bloco por cookie e cache antigos
+
+- **Sintoma:** a suíte da Fase 9 reprovou 32 de 50 verificações. O login do administrador parecia não funcionar, telas protegidas devolviam 200 em vez de 403, e um teste de arquivo apagado falhava. Pelo `curl`, na mão, tudo respondia certo.
+- **Causa:** três problemas de higiene do próprio script, nenhum deles na aplicação.
+  1. **Cookies antigos.** Uma execução anterior quebrou no meio e deixou o arquivo de cookie com um identificador de sessão que o servidor já não reconhecia. A execução seguinte tentava autenticar com ele.
+  2. **Banco sujo.** As verificações de "estado vazio" e "carrossel não aparece" só dizem a verdade se a tabela começar vazia, e ela tinha sobras da execução quebrada.
+  3. **Cache de `stat`.** O script chamou `is_file()` num caminho no começo do teste; depois o Apache apagou o arquivo, mas o `is_file()` seguinte devolveu o valor guardado em cache e o teste acusou que o arquivo não tinha sido removido.
+- **Solução aplicada:** o script passou a apagar os arquivos de cookie e a limpar a tabela **no início**, não só no fim, e as verificações de arquivo passaram por uma função que chama `clearstatcache()` antes do `is_file()`.
+- **Como evitar no futuro:** script de teste começa limpando o próprio estado, nunca só terminando. E, quando o arquivo é criado ou apagado por **outro processo** (o Apache), `is_file()` e `filesize()` exigem `clearstatcache()` antes — senão o teste enxerga o passado.
+
+---
+
 ## 09/08/2026 - Commit quebrou quando a mensagem tinha aspas duplas
 
 - **Sintoma:** `git commit -m @'...'@` no PowerShell falhou com vários `error: pathspec '...' did not match any file(s) known to git`. O Git leu pedaços da mensagem como se fossem nomes de arquivo. Commits anteriores, com o mesmo formato, tinham funcionado.
