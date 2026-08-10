@@ -547,6 +547,102 @@ final class Pedido extends Modelo
         );
     }
 
+    // ---------------------------------------------------------------------
+    // Faturamento (tela A13) e dashboard (tela A02)
+    // ---------------------------------------------------------------------
+
+    /**
+     * Vendas do período (FSD 13, F15).
+     *
+     * Conta apenas pedidos CONCLUÍDOS, pela data de CONCLUSÃO. Pedido
+     * cancelado nunca entra — e não entra mesmo que tivesse sido concluído
+     * antes, porque o cancelamento zera `concluido_em`.
+     *
+     * A consulta é agregada e apoiada no índice `pedidos (concluido_em)`:
+     * não varre a tabela inteira (FSD 11.5).
+     *
+     * @return array{quantidade: int, total: float, confirmado: float, pendente: float}
+     */
+    public function vendasNoPeriodo(string $de, string $ate): array
+    {
+        $linha = $this->buscarUm(
+            "SELECT COUNT(*) AS quantidade,
+                    COALESCE(SUM(valor_total), 0) AS total,
+                    COALESCE(SUM(CASE WHEN situacao_pagamento = :confirmado
+                                      THEN valor_total ELSE 0 END), 0) AS confirmado,
+                    COALESCE(SUM(CASE WHEN situacao_pagamento = :pendente
+                                      THEN valor_total ELSE 0 END), 0) AS pendente
+               FROM pedidos
+              WHERE status IN ('entregue', 'retirado')
+                AND concluido_em BETWEEN :de AND :ate",
+            [
+                ':confirmado' => self::PAGAMENTO_CONFIRMADO,
+                ':pendente'   => self::PAGAMENTO_PENDENTE,
+                ':de'         => $de . ' 00:00:00',
+                ':ate'        => $ate . ' 23:59:59',
+            ]
+        );
+
+        return [
+            'quantidade' => (int) ($linha['quantidade'] ?? 0),
+            'total'      => (float) ($linha['total'] ?? 0),
+            'confirmado' => (float) ($linha['confirmado'] ?? 0),
+            'pendente'   => (float) ($linha['pendente'] ?? 0),
+        ];
+    }
+
+    /**
+     * Indicadores do dia para o dashboard (FSD 12.2, tela A02).
+     *
+     * Cada indicador usa a base de data que a tabela daquela seção define:
+     * as filas em andamento por `criado_em`; **os concluídos e o faturamento
+     * por `concluido_em`**, para o número bater com o relatório A13 filtrado
+     * pelo mesmo dia.
+     *
+     * São duas consultas agregadas, ambas restritas ao dia — nunca uma
+     * varredura da tabela inteira (FSD 12.2, "Desempenho").
+     *
+     * @return array<string, int|float>
+     */
+    public function indicadoresDoDia(string $dia): array
+    {
+        $inicio = $dia . ' 00:00:00';
+        $fim = $dia . ' 23:59:59';
+
+        // Filas do dia, por data de criação.
+        $filas = $this->buscarUm(
+            "SELECT
+                COALESCE(SUM(status = 'recebido'), 0)      AS recebidos,
+                COALESCE(SUM(status = 'em_preparo'), 0)    AS em_preparo,
+                COALESCE(SUM(status = 'saiu_entrega'), 0)  AS saiu_entrega,
+                COALESCE(SUM(situacao_pagamento = :pendente
+                             AND status <> 'cancelado'), 0) AS pagamento_pendente,
+                COALESCE(SUM(impresso = 0 AND status <> 'cancelado'), 0) AS nao_impressos
+               FROM pedidos
+              WHERE criado_em BETWEEN :inicio AND :fim",
+            [':pendente' => self::PAGAMENTO_PENDENTE, ':inicio' => $inicio, ':fim' => $fim]
+        );
+
+        // Resultado do dia, por data de conclusão.
+        $concluidos = $this->buscarUm(
+            "SELECT COUNT(*) AS quantidade, COALESCE(SUM(valor_total), 0) AS faturamento
+               FROM pedidos
+              WHERE status IN ('entregue', 'retirado')
+                AND concluido_em BETWEEN :inicio AND :fim",
+            [':inicio' => $inicio, ':fim' => $fim]
+        );
+
+        return [
+            'recebidos'          => (int) ($filas['recebidos'] ?? 0),
+            'em_preparo'         => (int) ($filas['em_preparo'] ?? 0),
+            'saiu_entrega'       => (int) ($filas['saiu_entrega'] ?? 0),
+            'pagamento_pendente' => (int) ($filas['pagamento_pendente'] ?? 0),
+            'nao_impressos'      => (int) ($filas['nao_impressos'] ?? 0),
+            'concluidos'         => (int) ($concluidos['quantidade'] ?? 0),
+            'faturamento'        => (float) ($concluidos['faturamento'] ?? 0),
+        ];
+    }
+
     /**
      * Valor monetário no formato que o MySQL espera em DECIMAL(10,2),
      * independente da configuração regional do servidor.

@@ -41,7 +41,10 @@ $csrfToken = $csrfToken ?? '';
 
             <?php if ($adminLogado !== null): ?>
                 <?php // O menu cresce conforme as telas nascem (FSD 16.2). ?>
+                <?php // O menu segue os agrupamentos da seção 16.2 do FSD. ?>
                 <nav class="cabecalho-publico__menu menu-admin" aria-label="Menu administrativo">
+                    <a href="<?= url('admin') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'painel' ? ' menu-item--ativo' : '' ?>">Dashboard</a>
                     <a href="<?= url('admin/pedidos') ?>"
                        class="menu-item<?= ($menuAtivo ?? '') === 'pedidos' ? ' menu-item--ativo' : '' ?>">Pedidos</a>
                     <a href="<?= url('admin/categorias') ?>"
@@ -52,6 +55,12 @@ $csrfToken = $csrfToken ?? '';
                        class="menu-item<?= ($menuAtivo ?? '') === 'adicionais' ? ' menu-item--ativo' : '' ?>">Adicionais</a>
                     <a href="<?= url('admin/banners') ?>"
                        class="menu-item<?= ($menuAtivo ?? '') === 'banners' ? ' menu-item--ativo' : '' ?>">Banners</a>
+                    <a href="<?= url('admin/estoque') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'estoque' ? ' menu-item--ativo' : '' ?>">Estoque</a>
+                    <a href="<?= url('admin/despesas') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'despesas' ? ' menu-item--ativo' : '' ?>">Despesas</a>
+                    <a href="<?= url('admin/faturamento') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'faturamento' ? ' menu-item--ativo' : '' ?>">Faturamento</a>
                 </nav>
 
                 <div class="cabecalho-publico__menu">

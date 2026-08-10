@@ -64,6 +64,15 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 
 ---
 
+## 10/08/2026 - Menu administrativo estourou a largura da tela
+
+- **Sintoma:** com a Fase 11, o menu da área administrativa passou a ter nove itens e apareceu barra de rolagem horizontal em toda tela administrativa — inclusive no desktop, com 946px de largura. O menu media 1002px numa linha só.
+- **Causa:** a quebra de linha do cabeçalho administrativo tinha sido resolvida na Fase 7 **apenas dentro da media query de 720px**. Entre 721px e ~1100px, o `flex-wrap` continuava `nowrap` e o menu empurrava a página.
+- **Solução aplicada:** `flex-wrap: wrap` em `.cabecalho-admin .cabecalho-publico__interno` e `.menu-admin` em **qualquer largura**, não só no celular.
+- **Como evitar no futuro:** correção de estouro dentro de media query só resolve aquela faixa. Quando o elemento cresce com o tempo — um menu que ganha item a cada fase —, a quebra precisa valer sempre. E vale conferir a largura em uma faixa intermediária, não só em 375px e no monitor cheio.
+
+---
+
 ## 10/08/2026 - Teste caía no login depois de redefinir a senha pelo banco
 
 - **Sintoma:** o último bloco da suíte da Fase 10 reprovou sozinho. O teste de escape de conteúdo dizia que a observação não estava escapada, mas conferindo à mão a página escapava tudo corretamente.

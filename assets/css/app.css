@@ -1537,3 +1537,111 @@ main {
 }
 
 .secao--estreita { max-width: 760px; margin-inline: auto; }
+
+/* ==========================================================================
+   Fase 11 — dashboard, estoque, despesas e faturamento
+   ========================================================================== */
+
+.cabecalho-secao__acoes {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-sm);
+    flex-wrap: wrap;
+}
+
+/* Indicadores do dashboard (A02) ------------------------------------------ */
+
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--esp-md);
+    margin-block: var(--esp-lg);
+}
+
+.indicador {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.15s ease;
+}
+
+.indicador:hover,
+.indicador:focus-visible {
+    box-shadow: var(--elevacao-3);
+    color: inherit;
+}
+
+.indicador__numero {
+    font-family: var(--fonte-titulo);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.indicador__rotulo {
+    font-family: var(--fonte-titulo);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.indicador__nota {
+    font-size: 13px;
+    color: var(--cor-on-surface-variant);
+}
+
+.indicador--destaque .indicador__numero { color: var(--cor-primary); }
+
+/* Chama atenção sem depender só da cor: a nota abaixo diz o que houve. */
+.indicador--alerta {
+    background-color: var(--cor-error-container);
+}
+
+.indicador--alerta .indicador__numero,
+.indicador--alerta .indicador__rotulo,
+.indicador--alerta .indicador__nota {
+    color: var(--cor-on-error-container);
+}
+
+/* Faturamento (A13) ------------------------------------------------------- */
+
+.resultado {
+    display: flex;
+    align-items: stretch;
+    gap: var(--esp-md);
+    flex-wrap: wrap;
+    margin-block: var(--esp-md);
+}
+
+.resultado__cartao { flex: 1 1 260px; min-width: 0; }
+
+.resultado__cartao h2 { margin: 0 0 var(--esp-sm); }
+
+.resultado__valor {
+    margin: 0 0 var(--esp-xs);
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.resultado__valor--positivo { color: var(--cor-status-entregue-texto); }
+.resultado__valor--negativo { color: var(--cor-error); }
+
+.resultado__cartao--destaque { border: 2px solid var(--cor-primary); }
+
+/* O total das despesas fica numa faixa própria acima da tabela. */
+.linha-total.cartao { margin-block: var(--esp-md); }
+
+/* O menu administrativo cresceu para nove itens na Fase 11 e deixou de caber
+   em uma linha mesmo em telas largas. A quebra vale em qualquer largura: a
+   regra da media query de 720px sozinha não resolvia o desktop estreito. */
+.cabecalho-admin .cabecalho-publico__interno {
+    flex-wrap: wrap;
+    padding-block: var(--esp-sm);
+}
+
+.menu-admin {
+    flex-wrap: wrap;
+    margin-left: auto;
+}

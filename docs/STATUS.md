@@ -1,8 +1,8 @@
 # STATUS — Devorandos
 
 **Última atualização:** 09/08/2026
-**Fase atual:** Fase 11 — Estoque, financeiro e faturamento (não iniciada)
-**Próximo passo recomendado:** construir o estoque manual (A10), as categorias de despesa (A11), as despesas (A12) e o relatório de faturamento (A13), conforme a Fase 11 de `docs/PLANO.md`.
+**Fase atual:** Fase 12 — Clientes e avaliações na administração (não iniciada)
+**Próximo passo recomendado:** construir a listagem de clientes (A14), o detalhe com histórico e bloqueio (A15) e a tela de avaliações recebidas (A16), conforme a Fase 12 de `docs/PLANO.md`.
 
 ---
 
@@ -35,6 +35,10 @@ O que já funciona hoje:
 - Meus pedidos com filtros, detalhe com linha do tempo e avaliação de pedido concluído.
 - Minha conta: dados cadastrais e troca de senha exigindo a senha atual.
 - Endereços completos: cadastrar, editar, excluir e trocar o principal.
+- Estoque manual, com ajuste rápido de quantidade e sem nenhum vínculo com pedidos.
+- Despesas por categoria, com filtros e total do período.
+- Relatório de faturamento: vendas, despesas, resultado, ticket médio e situação do pagamento.
+- Dashboard do dia, com o faturamento batendo exatamente com o relatório.
 - Upload de imagem com validação do tipo real do arquivo, nome gerado pelo sistema e limite de 2 MB.
 - As telas de erro 403, 404 e 500 existem e são genéricas; erro inesperado é gravado no arquivo de contingência com um código de referência.
 - As 22 tabelas do banco `devorandos` estão criadas por migrations, com as 12 configurações padrão e o administrador inicial.
@@ -574,8 +578,46 @@ Adicionais: Bacon (R$ 4,50), Queijo extra (R$ 3,00) e Molho da casa (R$ 0,00).
 
 *Navegador:* três pedidos em estados diferentes na lista; linha do tempo marcando as etapas cumpridas em `#bb001b` e a pendente em cinza; notas da avaliação como rádios de verdade, acessíveis por teclado; e-mail desabilitado na conta; sem rolagem horizontal em 375px nas seis telas.
 
-### ⬜ Fase 11 — Estoque, financeiro e faturamento — não iniciada
-### ⬜ Fase 11 — Estoque, financeiro e faturamento — não iniciada
+### ✅ Fase 11 — Estoque, financeiro e faturamento (Etapa 11 do FSD) — **concluída em 10/08/2026**
+
+- [x] A10 (estoque manual) com ajuste rápido de quantidade na própria listagem
+- [x] A11 (categorias de despesa) e A12 (despesas) com filtros e total do período
+- [x] A13 (faturamento) com vendas, despesas, resultado, ticket médio e divisão do pagamento
+- [x] A02 (dashboard) com sete indicadores do dia em duas consultas agregadas
+- [x] `Validador::dataValida()` compartilhado, no lugar de três cópias
+
+**Verificações executadas em 10/08/2026 — 60 nesta fase, todas aprovadas, mais 257 de regressão das Fases 6 a 10.**
+
+*Proteção (6):* as cinco rotas novas recusam visitante; cliente autenticado não entra no faturamento.
+
+*Estoque (14):* a tela **avisa que o controle é manual**; quantidade com vírgula aceita (12,750); **zero é válido** (item em falta); negativo recusado; ajuste rápido funciona e exige CSRF; busca por nome; exclusão lógica some da listagem.
+
+*Categorias de despesa (4):* nome duplicado recusado com mensagem clara; categoria inativa some do formulário de despesa.
+
+*Despesas (11):* valor com vírgula convertido; **data retroativa aceita** (é a data da despesa, não a do lançamento); valor zero, categoria inexistente e data inexistente (31/02) recusados; total do período filtrado bate com as linhas; **categoria com despesas não pode ser excluída**, e a mensagem sugere desativar.
+
+*Faturamento (14) — conferência aritmética completa:*
+
+| Item | Esperado | Resultado |
+|---|---|---|
+| Vendas (2 pedidos hoje + 1 ontem) | R$ 350,00 | ✅ |
+| Despesas do período | R$ 1.650,00 | ✅ |
+| Resultado | −R$ 1.300,00, rotulado "Prejuízo" | ✅ |
+| Confirmado / pendente | R$ 300,00 / R$ 50,00 | ✅ |
+| Ticket médio | R$ 116,67 | ✅ |
+| **Pedido cancelado no período** | **não entra** | ✅ |
+| **Pedido em andamento no período** | **não entra** | ✅ |
+| Pedido concluído fora do período | não entra | ✅ |
+| Período invertido | corrigido sozinho | ✅ |
+| Botão de exportação | **não existe** | ✅ |
+
+*Dashboard (8):* abre com a situação da loja; **o faturamento do dia é idêntico ao do relatório filtrado pelo mesmo dia** — o critério de pronto da fase; as filas conferem com a contagem direta no banco; os indicadores levam ao painel já filtrado.
+
+*Escape (2):* nome de item e descrição de despesa saem escapados.
+
+*Navegador:* dashboard com sete cartões, o de comandas não impressas destacado; faturamento com os números batendo; estoque com o aviso do controle manual e o ajuste rápido na linha; sem rolagem horizontal em 375px.
+
+### ⬜ Fase 12 — Clientes e avaliações (administração) — não iniciada
 ### ⬜ Fase 12 — Clientes e avaliações (administração) — não iniciada
 ### ⬜ Fase 13 — Taxas, horários e configurações — não iniciada
 ### ⬜ Fase 14 — Logs — não iniciada
@@ -595,6 +637,22 @@ O detalhamento de cada fase (objetivo, checklist completo, critérios de pronto 
 4. **Fontes variáveis.** O Google Fonts serve Plus Jakarta Sans e Work Sans como fontes variáveis: um `.woff2` por subconjunto cobre toda a faixa de pesos. Foram baixados 4 arquivos em vez de 6, cobrindo os pesos exigidos pelo design (Jakarta 600/700/800, Work Sans 400/500/600).
 5. **Bloqueio das pastas internas responde 404.** Com `mod_rewrite` presente (caso do XAMPP e da Hostnet), o `.htaccess` interno devolve 404, como pede a verificação da Etapa 1 do FSD. Sem `mod_rewrite`, cai na negação clássica (403), compatível com Apache 2.2 e 2.4.
 6. **`index.php` ainda não roteia.** Ele renderiza a página de verificação da Etapa 1. O Roteador entra na Fase 3 e substitui essa chamada.
+
+### Decisões da Fase 11 (10/08/2026)
+
+**A. O dashboard e o relatório usam a mesma base de data.** Faturamento e concluídos contam por `concluido_em`; as filas em andamento, por `criado_em`. Era o critério de pronto da fase, e está testado: o número do dia no dashboard é idêntico ao do relatório A13 filtrado pelo mesmo dia. Se um dia divergirem, o culpado é uma dessas duas consultas ter trocado de coluna.
+
+**B. Dois `SELECT` agregados, nunca varredura.** Os sete indicadores do dia saem de duas consultas com `COUNT`/`SUM` restritas ao dia, apoiadas nos índices `pedidos (criado_em)` e `pedidos (concluido_em)` (FSD 11.5). Nenhuma delas traz linha de pedido para o PHP.
+
+**C. No estoque, zero é quantidade válida.** Diferente do preço, que precisa ser maior que zero, um item pode estar em falta — e é justamente isso que o administrador quer registrar. Só o negativo é recusado.
+
+**D. Ajuste rápido direto na listagem.** A operação do dia a dia é contar a prateleira e corrigir o número. Abrir o formulário inteiro para isso seria atrito desnecessário, então cada linha tem seu próprio campo e botão.
+
+**E. Categoria de despesa com lançamentos não pode ser excluída.** Mesmo princípio da categoria de produto (FSD 18.7): excluir deixaria a despesa sem classificação e estragaria o relatório de períodos passados. A mensagem sugere desativar, que resolve o caso real — parar de oferecer a categoria em novos lançamentos.
+
+**F. A data da despesa é a da DESPESA, não a do lançamento.** Uma conta de julho paga em agosto pertence a julho. Por isso a data é retroativa e o campo vem preenchido com hoje apenas por conveniência.
+
+**G. `dataValida` deixou de estar repetida em três lugares.** O método virou `Validador::dataValida()`, e os controllers de pedido (as duas áreas) e de despesa passaram a chamá-lo. Duplicar validação é proibido pelo FSD 5.4 — e três cópias já eram duas a mais.
 
 ### Decisões da Fase 10 (10/08/2026)
 

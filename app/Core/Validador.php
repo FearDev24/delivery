@@ -239,6 +239,26 @@ final class Validador
      * Aceita "1.234,56" e "1234.56". A vírgula é tratada como separador
      * decimal, que é como o usuário brasileiro digita.
      */
+    /**
+     * Aceita apenas data no formato AAAA-MM-DD que exista de fato.
+     *
+     * Devolve a data quando ela é válida, ou null. Usada pelos filtros de
+     * período das duas áreas — por isso mora aqui, e não repetida em cada
+     * controller (FSD 5.4).
+     */
+    public static function dataValida(string $valor): ?string
+    {
+        $valor = trim($valor);
+
+        if ($valor === '' || preg_match('/^\d{4}-\d{2}-\d{2}$/', $valor) !== 1) {
+            return null;
+        }
+
+        [$ano, $mes, $dia] = array_map('intval', explode('-', $valor));
+
+        return checkdate($mes, $dia, $ano) ? $valor : null;
+    }
+
     public static function paraNumero(string $valor): ?float
     {
         $limpo = trim($valor);

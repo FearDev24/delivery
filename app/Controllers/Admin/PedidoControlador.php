@@ -20,6 +20,7 @@ use App\Core\Controlador;
 use App\Core\Permissao;
 use App\Core\Registrador;
 use App\Core\StatusPedido;
+use App\Core\Validador;
 use App\Models\Configuracao;
 use App\Models\Pedido;
 use App\Models\Usuario;
@@ -463,8 +464,8 @@ final class PedidoControlador extends Controlador
 
         return [
             'status'  => $status,
-            'de'      => $this->dataValida($this->parametro('de')),
-            'ate'     => $this->dataValida($this->parametro('ate')),
+            'de'      => Validador::dataValida($this->parametro('de')),
+            'ate'     => Validador::dataValida($this->parametro('ate')),
             'cliente' => mb_substr($this->parametro('cliente'), 0, 60),
         ];
     }
@@ -484,19 +485,6 @@ final class PedidoControlador extends Controlador
         ];
     }
 
-    /**
-     * Aceita apenas data no formato AAAA-MM-DD que exista de fato.
-     */
-    private function dataValida(string $valor): ?string
-    {
-        if ($valor === '' || preg_match('/^\d{4}-\d{2}-\d{2}$/', $valor) !== 1) {
-            return null;
-        }
-
-        [$ano, $mes, $dia] = array_map('intval', explode('-', $valor));
-
-        return checkdate($mes, $dia, $ano) ? $valor : null;
-    }
 
     /**
      * Intervalo de verificação, preso aos limites do FSD (mínimo 10, máximo

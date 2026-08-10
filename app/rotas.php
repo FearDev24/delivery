@@ -17,6 +17,10 @@ declare(strict_types=1);
 use App\Controllers\Admin\AdicionalControlador;
 use App\Controllers\Admin\BannerControlador;
 use App\Controllers\Admin\CategoriaControlador;
+use App\Controllers\Admin\CategoriaDespesaControlador;
+use App\Controllers\Admin\DespesaControlador;
+use App\Controllers\Admin\EstoqueControlador;
+use App\Controllers\Admin\FaturamentoControlador;
 use App\Controllers\Admin\LoginControlador as LoginAdminControlador;
 use App\Controllers\Admin\PainelControlador;
 use App\Controllers\Admin\PedidoControlador as PedidoAdminControlador;
@@ -111,6 +115,30 @@ return static function (Roteador $roteador): void {
     $roteador->post('admin/adicionais/salvar', AdicionalControlador::class, 'salvar');
     $roteador->post('admin/adicionais/alternar', AdicionalControlador::class, 'alternar');
     $roteador->post('admin/adicionais/excluir', AdicionalControlador::class, 'excluir');
+
+    // --- Estoque manual (FSD 12.2, tela A10) -----------------------------
+    $roteador->get('admin/estoque', EstoqueControlador::class, 'listar');
+    $roteador->get('admin/estoque/novo', EstoqueControlador::class, 'formulario');
+    $roteador->get('admin/estoque/editar', EstoqueControlador::class, 'formulario');
+    $roteador->post('admin/estoque/salvar', EstoqueControlador::class, 'salvar');
+    $roteador->post('admin/estoque/ajustar', EstoqueControlador::class, 'ajustar');
+    $roteador->post('admin/estoque/excluir', EstoqueControlador::class, 'excluir');
+
+    // --- Financeiro (FSD 12.2, telas A11, A12 e A13) ---------------------
+    $roteador->get('admin/despesas/categorias', CategoriaDespesaControlador::class, 'listar');
+    $roteador->get('admin/despesas/categorias/novo', CategoriaDespesaControlador::class, 'formulario');
+    $roteador->get('admin/despesas/categorias/editar', CategoriaDespesaControlador::class, 'formulario');
+    $roteador->post('admin/despesas/categorias/salvar', CategoriaDespesaControlador::class, 'salvar');
+    $roteador->post('admin/despesas/categorias/alternar', CategoriaDespesaControlador::class, 'alternar');
+    $roteador->post('admin/despesas/categorias/excluir', CategoriaDespesaControlador::class, 'excluir');
+
+    $roteador->get('admin/despesas', DespesaControlador::class, 'listar');
+    $roteador->get('admin/despesas/novo', DespesaControlador::class, 'formulario');
+    $roteador->get('admin/despesas/editar', DespesaControlador::class, 'formulario');
+    $roteador->post('admin/despesas/salvar', DespesaControlador::class, 'salvar');
+    $roteador->post('admin/despesas/excluir', DespesaControlador::class, 'excluir');
+
+    $roteador->get('admin/faturamento', FaturamentoControlador::class, 'relatorio');
 
     // --- Promoções: banners (FSD 12.2, tela A09) -------------------------
     $roteador->get('admin/banners', BannerControlador::class, 'listar');

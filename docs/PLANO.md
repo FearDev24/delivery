@@ -245,10 +245,11 @@
 **Objetivo:** dar visibilidade do resultado e do estoque manual.
 
 **Checklist**
-- [ ] Tela A10 (estoque manual, sem qualquer vínculo com produtos ou pedidos).
-- [ ] Telas A11 (categorias de despesa) e A12 (despesas) com filtros por período e categoria.
-- [ ] Tela A13 (faturamento), com vendas por `concluido_em`, despesas, resultado, ticket médio e divisão entre pagamento confirmado e pendente. **Sem exportação.**
-- [ ] Tela A02 (dashboard) com as bases de data da tabela da seção 12.2, em consultas agregadas do dia.
+- [x] Tela A10 (estoque manual, sem qualquer vínculo com produtos ou pedidos).
+- [x] Telas A11 (categorias de despesa) e A12 (despesas) com filtros por período e categoria.
+- [x] Tela A13 (faturamento), com vendas por `concluido_em`, despesas, resultado, ticket médio e divisão entre pagamento confirmado e pendente. **Sem exportação.**
+- [x] Tela A02 (dashboard) com as bases de data da tabela da seção 12.2, em consultas agregadas do dia.
+- [x] `Validador::dataValida()` compartilhado, no lugar das cópias que existiam em três controllers.
 
 **Critérios de pronto**
 - Faturamento do dia no dashboard idêntico ao do relatório filtrado pelo mesmo dia.
