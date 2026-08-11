@@ -16,7 +16,7 @@
 |---|---|---|
 | 0 | Insumos locais: Bootstrap, Bootstrap Icons, fontes, placeholder | ✅ |
 | 1 | Estrutura, `.htaccess`, `index.php`, tokens do design | ✅ |
-| 2 | Banco: executor de migrations, 21 migrations, seeds | ✅ |
+| 2 | Banco: executor de migrations, 22 migrations, seeds | ✅ |
 | 3 | MVC, roteador, views, telas de erro 403/404/500 | ✅ |
 | 4 | Autenticação, sessão, bloqueio por tentativas, recuperação de senha | ✅ |
 | 5 | Cardápio: categorias, produtos, adicionais, upload | ✅ |
@@ -27,8 +27,8 @@
 | 10 | Meus pedidos, avaliação, conta, endereços | ✅ |
 | 11 | Estoque, despesas, faturamento, dashboard | ✅ |
 | 12 | Clientes, bloqueio e avaliações na administração | ✅ |
-| **13** | **Taxas por bairro, horários, configurações (+ tamanho da fonte da comanda)** | ⬜ **próxima** |
-| 14 | Logs de erro em banco e tela de consulta A20 | ⬜ |
+| 13 | Taxas por bairro, horários, configurações (+ tamanho da fonte da comanda) | ✅ |
+| **14** | **Logs de erro em banco e tela de consulta A20** | ⬜ **próxima** |
 | 15 | Revisão de segurança (lista da seção 24.9 do FSD) | ⬜ |
 | 16 | Qualidade e compatibilidade | ⬜ |
 | 17 | Preparação para o deploy | ⬜ |
@@ -37,7 +37,7 @@
 
 ## Testes
 
-Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 374 verificações automatizadas, todas aprovadas.**
+Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 491 verificações automatizadas, todas aprovadas.**
 
 As suítes moram em `testes/`. Para rodar:
 
@@ -54,6 +54,7 @@ C:\xampp\php\php.exe testes\rodar.php
 | Fase 10 | 70 | isolamento entre clientes, avaliação, conta, endereços |
 | Fase 11 | 60 | estoque, despesas, aritmética do faturamento, dashboard |
 | Fase 12 | 56 | clientes, bloqueio, avaliações, somente leitura da A15 |
+| Fase 13 | 117 | taxas por bairro, horários, configurações, comanda proporcional |
 
 **Garantias verificadas que não podem regredir:**
 
@@ -68,6 +69,10 @@ C:\xampp\php\php.exe testes\rodar.php
 - Conteúdo do cliente sai escapado em todas as telas, inclusive na comanda.
 - Cliente bloqueado perde a sessão na requisição seguinte e não consegue autenticar.
 - A tela de cliente não tem **nenhum** campo editável: o administrador não altera dado cadastral.
+- Com a loja fora do horário, o checkout avisa e **nenhum pedido é criado**.
+- Configuração fora da faixa é recusada **no servidor**, e o valor anterior permanece.
+- Chave de configuração inventada no formulário **não** é criada na tabela.
+- Alterar o tamanho da fonte escala a comanda inteira e **não estoura** a largura do papel — verificado de 9 a 20 px em papel de 58, 80 e 120 mm.
 
 > As suítes ficam em **`testes/`**, versionada no Git. É pasta interna: responde 404 no navegador e cada arquivo recusa execução fora da linha de comando. **Não vai para produção** — ver `testes/LEIA-ME.md`.
 >
@@ -242,6 +247,18 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 54. **Nenhum caminho de máquina nas suítes.** A raiz vem de `__DIR__` e a URL de `APP_URL`. As versões antigas fixavam `C:/xampp/htdocs/SistemaDelivery`, o que contrariava a regra de funcionar em qualquer subpasta (FSD 4.1 e 5.5).
 55. **`testes/preparar.php` zera as tentativas de login das contas de teste.** As suítes erram a senha de propósito; duas execuções seguidas estouravam o limite do FSD 15.5 e a terceira reprovava 246 verificações por redirecionamento. Não era defeito, era a proteção funcionando — mas escondia defeito de verdade. Descoberto ao rodar a bateria três vezes seguidas.
 56. **O executor repõe os dados de apoio antes de cada suíte.** Uma suíte limpa o que criou e podia levar junto algo que a seguinte esperava encontrar. Assim nenhuma depende da ordem.
+
+### Fase 13 — parametrização
+
+59. **Bairro com endereços vinculados não é excluído, só desativado.** Excluir deixaria endereços de clientes apontando para um registro que a aplicação não lista mais. Desativar resolve o caso real — parar de entregar ali — sem esse efeito. O aviso ao desativar diz **quantos** endereços perdem a entrega, porque o número é a informação que decide.
+60. **Alterar a taxa vale só para pedidos futuros.** O pedido gravado guarda a própria cópia (FSD 18.4), então histórico e faturamento não mudam. A tela diz isso em vez de deixar o administrador descobrir depois.
+61. **"Fechar o dia" desativa os intervalos, não os apaga.** Dia sem intervalo ativo já significa fechado (FSD 14.13); apagar obrigaria a redigitar o horário toda vez que a loja voltasse a abrir naquele dia.
+62. **Fim menor que o início é intervalo que cruza a meia-noite**, não erro de digitação — é como a loja que fecha de madrugada cadastra 18:00 às 02:00. O que é recusado é início **igual** ao fim, que seria 24 horas disfarçadas de engano.
+63. **A lista de chaves de configuração é fechada.** A gravação ignora chave que não esteja na seção 20.1, então o formulário não cria configuração nova nem alcança registro fora da lista.
+64. **Toda faixa é validada no servidor.** O `min`/`max` do campo é conforto: intervalo de verificação em 1 segundo derrubaria a hospedagem compartilhada e fonte de comanda em 200 px estouraria o papel. As faixas com número no FSD são o intervalo (10 a 300) e a fonte (9 a 20); as demais têm limites escolhidos aqui só para impedir valor absurdo.
+65. **O log de configuração guarda os NOMES das chaves alteradas, nunca os valores.** Um valor pode ser a chave Pix, que não vai para log (FSD 24.10).
+66. **A prévia da comanda é a comanda de verdade**, mesmo layout e mesma view, com dados inventados. Uma prévia desenhada à parte poderia ficar bonita e mentir sobre o papel. Ela vive num quadro e recarrega ao mudar o campo.
+67. **Um único tamanho em pixel na folha da comanda**: o do corpo. Todo o resto é múltiplo dele em `em`, e é isso que faz a comanda inteira escalar em proporção em vez de desalinhar título, item e total.
 
 ### Publicação
 

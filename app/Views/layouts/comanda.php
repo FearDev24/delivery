@@ -18,9 +18,16 @@ if (!defined('APP_INICIADA')) {
 
 /** @var string $conteudo */
 /** @var int $larguraMm */
+/** @var int $tamanhoFontePx */
 /** @var bool $imprimirSozinha */
 $tituloPagina = $tituloPagina ?? 'Comanda';
 $imprimirSozinha = $imprimirSozinha ?? false;
+
+// Tamanho base da fonte (FSD 20.1, `comanda.tamanho_fonte_px`). Todos os
+// outros tamanhos desta folha são múltiplos DELE, em `em`, para que mexer
+// neste número escale a comanda inteira de forma proporcional em vez de
+// desalinhar título, item e total uns dos outros.
+$tamanhoFontePx = min(20, max(9, (int) ($tamanhoFontePx ?? 12)));
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -45,7 +52,7 @@ $imprimirSozinha = $imprimirSozinha ?? false;
             background: #fff;
             color: #000;
             font-family: 'Courier New', Courier, monospace;
-            font-size: 12px;
+            font-size: <?= $tamanhoFontePx ?>px;
             line-height: 1.35;
         }
 
@@ -54,14 +61,14 @@ $imprimirSozinha = $imprimirSozinha ?? false;
 
         h1 {
             margin: 0 0 2mm;
-            font-size: 15px;
+            font-size: 1.25em;
             text-align: center;
             text-transform: uppercase;
         }
 
         h2 {
             margin: 3mm 0 1mm;
-            font-size: 12px;
+            font-size: 1em;
             text-transform: uppercase;
         }
 
@@ -73,7 +80,7 @@ $imprimirSozinha = $imprimirSozinha ?? false;
         .centro { text-align: center; }
         .direita { text-align: right; }
         .forte { font-weight: bold; }
-        .grande { font-size: 14px; }
+        .grande { font-size: 1.17em; }
 
         .linha {
             display: flex;
@@ -87,18 +94,18 @@ $imprimirSozinha = $imprimirSozinha ?? false;
 
         .item__detalhe {
             padding-left: 4mm;
-            font-size: 11px;
+            font-size: 0.92em;
         }
 
         .total {
             margin-top: 2mm;
-            font-size: 14px;
+            font-size: 1.17em;
             font-weight: bold;
         }
 
         .rodape {
             margin-top: 3mm;
-            font-size: 10px;
+            font-size: 0.83em;
             text-align: center;
         }
 

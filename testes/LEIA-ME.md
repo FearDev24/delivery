@@ -52,6 +52,7 @@ O executor devolve código de saída 0 quando tudo passa e 1 quando alguma suít
 | `fase10_area_cliente.php` | Meus pedidos, avaliação, conta e endereços |
 | `fase11_financeiro.php` | Estoque, despesas, faturamento e dashboard |
 | `fase12_clientes.php` | Clientes, bloqueio e avaliações na administração |
+| `fase13_configuracoes.php` | Taxas por bairro, horários, configurações e comanda proporcional |
 
 ---
 

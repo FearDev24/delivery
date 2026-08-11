@@ -229,6 +229,35 @@ final class Validador
         }
     }
 
+    /**
+     * Número inteiro obrigatório dentro de uma faixa fechada.
+     *
+     * Usada pelas configurações da seção 20.1, onde quase todo campo tem
+     * mínimo e máximo — intervalo de verificação, tamanho da fonte da
+     * comanda, tempo de bloqueio. A mensagem sempre diz a faixa, porque
+     * "valor inválido" não ajuda ninguém a corrigir.
+     */
+    public function inteiroEntre(string $campo, string $valor, int $minimo, int $maximo, string $rotulo): void
+    {
+        $limpo = trim($valor);
+
+        if ($limpo === '') {
+            $this->erro($campo, "Informe {$rotulo}.");
+            return;
+        }
+
+        if (preg_match('/^-?\d+$/', $limpo) !== 1) {
+            $this->erro($campo, ucfirst($rotulo) . ' precisa ser um número inteiro.');
+            return;
+        }
+
+        $numero = (int) $limpo;
+
+        if ($numero < $minimo || $numero > $maximo) {
+            $this->erro($campo, ucfirst($rotulo) . " precisa ficar entre {$minimo} e {$maximo}.");
+        }
+    }
+
     // ---------------------------------------------------------------------
     // Apoio
     // ---------------------------------------------------------------------

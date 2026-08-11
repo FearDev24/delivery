@@ -66,6 +66,12 @@ return [
         'descricao' => 'Largura do papel da impressora térmica, em milímetros.',
     ],
     [
+        'chave'     => 'comanda.tamanho_fonte_px',
+        'valor'     => '12',
+        'tipo'      => 'inteiro',
+        'descricao' => 'Tamanho base da fonte da comanda impressa, em pixels. Mínimo 9, máximo 20. Os demais tamanhos da comanda são proporcionais a este.',
+    ],
+    [
         'chave'     => 'painel.intervalo_verificacao_seg',
         'valor'     => '30',
         'tipo'      => 'inteiro',

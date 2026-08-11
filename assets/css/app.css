@@ -496,6 +496,9 @@ main {
 
 .aviso {
     display: flex;
+    /* Sem a quebra, cada <strong> dentro do aviso vira um item de flex numa
+       linha só e estoura a largura no telefone. */
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--esp-sm);
     margin-block: var(--esp-md);
@@ -1709,4 +1712,96 @@ main {
 @media (max-width: 720px) {
     .dados-cliente { grid-template-columns: 1fr; gap: 0; }
     .dados-cliente dt { margin-top: var(--esp-sm); }
+}
+
+/* ==========================================================================
+   Fase 13 - taxas por bairro, horarios e configuracoes
+   ========================================================================== */
+
+/* Campo curto, para UF e afins. */
+.campo--curto { max-width: 8rem; }
+
+/* Formulario em linha - usado pelo "adicionar intervalo" da tela A18. */
+.formulario-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--esp-md);
+}
+
+.formulario-linha .campo { flex: 1 1 12rem; }
+
+/* Grade dos sete dias da semana (A18) ------------------------------------- */
+
+.grade-dias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--esp-md);
+    margin-block: var(--esp-md);
+}
+
+.dia-semana__cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-sm);
+    margin-bottom: var(--esp-sm);
+}
+
+.dia-semana__vazio { color: var(--cor-on-surface-variant); }
+
+.lista-intervalos {
+    margin: 0 0 var(--esp-sm);
+    padding: 0;
+    list-style: none;
+}
+
+.lista-intervalos__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-sm);
+    padding-block: var(--esp-xs);
+    border-bottom: 1px solid var(--cor-outline-variant);
+}
+
+.lista-intervalos__item:last-child { border-bottom: 0; }
+
+/* Intervalo desativado continua legivel: a opacidade nao e a unica pista,
+   o texto "(desativado)" acompanha sempre. */
+.lista-intervalos__item--inativo { color: var(--cor-on-surface-variant); }
+
+.lista-intervalos small { display: block; }
+
+/* Blocos da tela de configuracoes (A19) ----------------------------------- */
+
+.bloco-config { margin-bottom: var(--esp-md); }
+
+.config-comanda {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--esp-lg);
+    align-items: start;
+}
+
+.previa-comanda {
+    width: 100%;
+    height: 30rem;
+    border: 1px solid var(--cor-outline-variant);
+    border-radius: var(--raio-md);
+    background-color: #fff;
+}
+
+.previa-imagem {
+    display: block;
+    max-width: 12rem;
+    max-height: 12rem;
+    margin-bottom: var(--esp-sm);
+    border-radius: var(--raio-md);
+}
+
+@media (max-width: 900px) {
+    .config-comanda { grid-template-columns: 1fr; }
 }

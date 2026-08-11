@@ -314,6 +314,7 @@ final class PedidoControlador extends Controlador
             'pedido'        => $pedido,
             'itens'         => $modelo->itens((int) $pedido['id']),
             'larguraMm'     => max(30, $configuracao->inteiro('comanda.largura_mm')),
+            'tamanhoFontePx' => $configuracao->inteiro('comanda.tamanho_fonte_px'),
             'nomeLoja'      => $configuracao->valor('loja.nome'),
             // Impressão automática quando a comanda é aberta pelo painel.
             'imprimirSozinha' => $this->parametro('imprimir') === '1',

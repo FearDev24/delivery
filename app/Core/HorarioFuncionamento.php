@@ -43,6 +43,25 @@ final class HorarioFuncionamento
     private static ?array $cache = null;
 
     /**
+     * Nomes dos dias da semana, indexados como o `dia_semana` do banco
+     * (0 = domingo, igual ao `date('w')` do PHP).
+     *
+     * Mora aqui porque a tela A18 e as mensagens ao cliente precisam dos
+     * mesmos nomes: dois mapas separados sairiam do ar um do outro (FSD 5.4).
+     *
+     * @return array<int, string>
+     */
+    public static function nomesDosDias(): array
+    {
+        return self::DIAS;
+    }
+
+    public static function nomeDoDia(int $dia): string
+    {
+        return self::DIAS[$dia] ?? '';
+    }
+
+    /**
      * A loja está aberta neste instante?
      */
     public static function abertaAgora(): bool

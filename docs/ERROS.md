@@ -172,3 +172,22 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 - **Causa:** a suíte da Fase 6 apagava só os registros que criava direto no banco (endereço e pedido de outro cliente) e esquecia os pedidos criados pela própria aplicação durante o teste. A da Fase 7 conta pedidos e casa cada um pela posição, então um pedido sobrando desalinhava tudo.
 - **Solução aplicada:** a suíte da Fase 6 guarda o maior identificador de pedido antes de começar e, no fim, apaga tudo acima dele — adicionais, itens e pedidos, nessa ordem — e verifica que nada sobrou. Além disso, `testes/rodar.php` repõe os dados de apoio antes de cada suíte, para que nenhuma dependa da ordem.
 - **Como evitar no futuro:** limpar por marco (`id > marco anotado no início`) em vez de listar à mão o que apagar. A lista à mão sempre esquece o que o próprio sistema criou.
+
+---
+
+## 11/08/2026 - Aviso da tela estourando a largura no telefone
+
+- **Sintoma:** a tela de horários (A18) tinha rolagem horizontal a 375 px de largura — 381 px de conteúdo em 360 px de tela. Nenhum elemento passava da borda pela medição de posição, o que confundia o diagnóstico.
+- **Causa:** a classe `.aviso` é `display: flex` sem `flex-wrap`. Foi desenhada para ícone + texto, mas um parágrafo com `<strong>` dentro faz cada trecho virar um item de flex, e itens de flex não quebram linha por padrão. O texto ficava numa linha só. A medição por `getBoundingClientRect` não acusava porque o estouro estava no `scrollWidth` do contêiner, não na posição dos filhos.
+- **Solução aplicada:** `flex-wrap: wrap` na própria regra `.aviso`, que conserta a classe inteira em vez de remendar uma tela. Confirmado em 28 combinações de tela e largura (1280, 946, 768 e 375 px), nenhuma com estouro.
+- **Como evitar no futuro:** para achar estouro horizontal, comparar `scrollWidth` com `clientWidth` **elemento a elemento**, não só a posição das bordas. E lembrar que qualquer texto solto dentro de um contêiner flex vira item de flex.
+
+---
+
+## 11/08/2026 - Script da tela carregado do caminho errado
+
+- **Sintoma:** a prévia da comanda não atualizava ao mudar o tamanho da fonte. O console acusava 404 e "Refused to execute script ... MIME type ('text/html')".
+- **Causa:** `url_asset()` recebe o caminho **completo a partir da raiz do projeto**, incluindo o `assets/` — os layouts usam `url_asset('assets/js/app.js')`. Escrevi `url_asset('js/configuracoes.js')` supondo que a função acrescentasse o prefixo. O endereço resultante caiu no roteador, que devolveu a página de erro em HTML; o navegador recusou executar HTML como script.
+- **Solução aplicada:** `url_asset('assets/js/configuracoes.js')`.
+- **Como evitar no futuro:** o nome da função engana — ela não sabe o que é asset, só monta a URL a partir da base. Copiar o formato de uma chamada existente em `app/Views/layouts/` antes de escrever a primeira de um arquivo novo.
+- **Observação:** o teste automatizado não pegaria isto sozinho, porque a tela funciona sem o script — a prévia é melhoria, não requisito. Foi o console do navegador que acusou. Vale a lembrança de que conferir a tela no navegador não é opcional.

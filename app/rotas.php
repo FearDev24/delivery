@@ -19,14 +19,17 @@ use App\Controllers\Admin\BannerControlador;
 use App\Controllers\Admin\AvaliacaoControlador;
 use App\Controllers\Admin\CategoriaControlador;
 use App\Controllers\Admin\ClienteControlador;
+use App\Controllers\Admin\ConfiguracaoControlador;
 use App\Controllers\Admin\CategoriaDespesaControlador;
 use App\Controllers\Admin\DespesaControlador;
 use App\Controllers\Admin\EstoqueControlador;
 use App\Controllers\Admin\FaturamentoControlador;
+use App\Controllers\Admin\HorarioControlador;
 use App\Controllers\Admin\LoginControlador as LoginAdminControlador;
 use App\Controllers\Admin\PainelControlador;
 use App\Controllers\Admin\PedidoControlador as PedidoAdminControlador;
 use App\Controllers\Admin\ProdutoControlador as ProdutoAdminControlador;
+use App\Controllers\Admin\TaxaEntregaControlador;
 use App\Controllers\Cliente\CarrinhoControlador;
 use App\Controllers\Cliente\CheckoutControlador;
 use App\Controllers\Cliente\ContaControlador;
@@ -158,6 +161,26 @@ return static function (Roteador $roteador): void {
     $roteador->post('admin/banners/salvar', BannerControlador::class, 'salvar');
     $roteador->post('admin/banners/alternar', BannerControlador::class, 'alternar');
     $roteador->post('admin/banners/excluir', BannerControlador::class, 'excluir');
+
+    // --- Operação: taxas por bairro (FSD 12.2, tela A17) -----------------
+    $roteador->get('admin/taxas', TaxaEntregaControlador::class, 'listar');
+    $roteador->get('admin/taxas/novo', TaxaEntregaControlador::class, 'formulario');
+    $roteador->get('admin/taxas/editar', TaxaEntregaControlador::class, 'formulario');
+    $roteador->post('admin/taxas/salvar', TaxaEntregaControlador::class, 'salvar');
+    $roteador->post('admin/taxas/alternar', TaxaEntregaControlador::class, 'alternar');
+    $roteador->post('admin/taxas/excluir', TaxaEntregaControlador::class, 'excluir');
+
+    // --- Operação: horário de funcionamento (FSD 12.2, tela A18) ---------
+    $roteador->get('admin/horarios', HorarioControlador::class, 'listar');
+    $roteador->post('admin/horarios/adicionar', HorarioControlador::class, 'adicionar');
+    $roteador->post('admin/horarios/remover', HorarioControlador::class, 'remover');
+    $roteador->post('admin/horarios/dia', HorarioControlador::class, 'alternarDia');
+
+    // --- Configurações do sistema (FSD 12.2, tela A19, e FSD 20.1) -------
+    $roteador->get('admin/configuracoes', ConfiguracaoControlador::class, 'formulario');
+    $roteador->post('admin/configuracoes/salvar', ConfiguracaoControlador::class, 'salvar');
+    $roteador->post('admin/configuracoes/restaurar-comanda', ConfiguracaoControlador::class, 'restaurarComanda');
+    $roteador->get('admin/configuracoes/previa-comanda', ConfiguracaoControlador::class, 'previaComanda');
 
     // --- Cardápio: visão do cliente (FSD 12.1, tela T03) -----------------
     $roteador->get('produto', ProdutoControlador::class, 'detalhe');
