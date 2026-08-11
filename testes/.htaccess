@@ -1,0 +1,25 @@
+# Pasta interna — acesso direto pelo navegador negado (FSD 5.3, item 2).
+# Mesma proteção de config/, app/, database/, storage/ e docs/: responde 404
+# com mod_rewrite, sem confirmar a existência da pasta, e cai na negação de
+# acesso quando o módulo não existe.
+#
+# Esta é a primeira barreira. A segunda é a checagem de PHP_SAPI em
+# testes/apoio.php, que todo arquivo desta pasta carrega antes de qualquer
+# outra coisa — a aplicação não pode depender só do .htaccess (FSD 24.7).
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [R=404,L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</IfModule>
+
+Options -Indexes

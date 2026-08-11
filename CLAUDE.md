@@ -144,10 +144,11 @@ assets/                       Leitura pública
   css/ js/ img/ fonts/ vendor/bootstrap/ vendor/bootstrap-icons/
 uploads/                      Imagens enviadas pelo administrador
   produtos/ banners/ loja/
+testes/                       Suítes de regressão — desenvolvimento, não vai para produção
 docs/                         Documentação — nunca servida ao navegador
 ```
 
-**Somente `index.php`, `assets/` e `uploads/` são de leitura pública.** `config/`, `app/`, `database/`, `storage/` e `docs/` respondem 404.
+**Somente `index.php`, `assets/` e `uploads/` são de leitura pública.** `config/`, `app/`, `database/`, `storage/`, `testes/` e `docs/` respondem 404.
 
 **`docs/` não é pasta de assets.** Imagem que o sistema precise exibir em execução deve ser copiada para `assets/img/` ou enviada para `uploads/`, nunca referenciada a partir de `docs/`.
 
@@ -173,7 +174,14 @@ php database/migrar.php exportar-sql
 
 - As migrations rodam **exclusivamente por linha de comando**. O executor recusa execução por requisição web. **Não existe rota, tela ou URL para migrations.**
 - `exportar-sql` gera o `.sql` completo em `database/exportado/` para importar em hospedagem sem linha de comando.
-- Não há instalação de dependências, build, bundler nem suíte de testes automatizados: a validação é manual, pelos critérios da seção 26 do FSD e pelos "critérios de pronto" de cada fase de `docs/PLANO.md`.
+- Não há instalação de dependências, build nem bundler. A validação de cada fase é **manual**, pelos critérios da seção 26 do FSD e pelos "critérios de pronto" de cada fase de `docs/PLANO.md`.
+
+```bash
+C:\xampp\php\php.exe testes\rodar.php
+```
+
+- `testes/` guarda o registro **executável** do que já foi verificado à mão nas fases anteriores, para a regressão não precisar ser repetida no braço a cada fase nova. É ferramenta de desenvolvimento em PHP puro, sem dependência, e **não vai para produção**. Não substitui a validação manual da fase que está sendo construída. Detalhes em `testes/LEIA-ME.md`.
+- Ao terminar uma fase, rodar a bateria **duas vezes seguidas**: uma passagem só não prova que é repetível.
 
 ---
 

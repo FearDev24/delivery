@@ -154,3 +154,21 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 - **Causa:** `Require all denied` é avaliado na fase de autorização do Apache, que acontece **antes** da fase em que `RedirectMatch 404` e as regras de reescrita são aplicadas. O 403 sempre vencia.
 - **Solução aplicada:** o `.htaccess` de cada pasta interna usa `RewriteRule ^ - [R=404,L]` dentro de `<IfModule mod_rewrite.c>` e mantém `Require all denied` / `Deny from all` dentro de `<IfModule !mod_rewrite.c>`. Assim os dois blocos nunca competem: com `mod_rewrite` a resposta é 404; sem ele, 403.
 - **Como evitar no futuro:** ao combinar diretivas do Apache, lembrar da ordem das fases — autorização (`Require`, `Deny`) roda antes de reescrita e de `Redirect` declarados em `.htaccess`.
+
+---
+
+## 11/08/2026 - Rodar a bateria de testes duas vezes reprovava quase tudo
+
+- **Sintoma:** a primeira execução das suítes passava com 374 aprovadas; a segunda reprovava 1; a terceira reprovava 246, com todas as telas devolvendo redirecionamento e a rota assíncrona devolvendo `{"erro":"sessao_expirada"}`. Parecia que a autenticação tinha quebrado por inteiro.
+- **Causa:** não era defeito do sistema — era o bloqueio por excesso de tentativas do FSD 15.5 funcionando. As suítes erram a senha de propósito para exercitar o caminho de falha, e essas tentativas se acumulam em `tentativas_login` dentro da janela de `seguranca.tempo_bloqueio_min`. Passado o limite, a conta de teste para de autenticar e **todas** as verificações seguintes caem junto.
+- **Solução aplicada:** `testes/preparar.php` apaga as tentativas das contas de teste antes de cada suíte. A regra do sistema fica intacta; só o ponto de partida é restaurado. Confirmado com três execuções seguidas: 374 aprovadas nas três.
+- **Como evitar no futuro:** suíte que exercita caminho de falha precisa desfazer o efeito colateral dessa falha, não só o dado que criou. E uma bateria que só foi executada **uma vez** não provou ser repetível: rodar duas ou três vezes seguidas é parte do teste.
+
+---
+
+## 11/08/2026 - Suíte da Fase 6 deixava um pedido e reprovava a da Fase 7
+
+- **Sintoma:** rodando as suítes em sequência, a da Fase 7 reprovava 19 verificações, começando por `Dois pedidos criados -> 3`. Rodada sozinha, passava.
+- **Causa:** a suíte da Fase 6 apagava só os registros que criava direto no banco (endereço e pedido de outro cliente) e esquecia os pedidos criados pela própria aplicação durante o teste. A da Fase 7 conta pedidos e casa cada um pela posição, então um pedido sobrando desalinhava tudo.
+- **Solução aplicada:** a suíte da Fase 6 guarda o maior identificador de pedido antes de começar e, no fim, apaga tudo acima dele — adicionais, itens e pedidos, nessa ordem — e verifica que nada sobrou. Além disso, `testes/rodar.php` repõe os dados de apoio antes de cada suíte, para que nenhuma dependa da ordem.
+- **Como evitar no futuro:** limpar por marco (`id > marco anotado no início`) em vez de listar à mão o que apagar. A lista à mão sempre esquece o que o próprio sistema criou.

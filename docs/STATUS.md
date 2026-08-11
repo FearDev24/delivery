@@ -37,11 +37,17 @@
 
 ## Testes
 
-Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 373 verificações automatizadas, todas aprovadas.**
+Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 374 verificações automatizadas, todas aprovadas.**
+
+As suítes moram em `testes/`. Para rodar:
+
+```bash
+C:\xampp\php\php.exe testes\rodar.php
+```
 
 | Suíte | Verificações | Cobre |
 |---|---|---|
-| Fase 6 (falhas) | 20 | preço forjado, loja fechada, valor mínimo, bairro inativo, endereço alheio |
+| Fase 6 (falhas) | 21 | preço forjado, loja fechada, valor mínimo, bairro inativo, endereço alheio |
 | Fase 7 | 64 | rota interna, comanda, impressão, máquina de estados, filtros |
 | Fase 8 | 53 | cancelamento por perfil e status, pagamento, WhatsApp |
 | Fase 9 | 50 | upload, carrossel, ordem, exclusão lógica |
@@ -63,7 +69,9 @@ Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banc
 - Cliente bloqueado perde a sessão na requisição seguinte e não consegue autenticar.
 - A tela de cliente não tem **nenhum** campo editável: o administrador não altera dado cadastral.
 
-> ⚠️ **As suítes vivem na pasta temporária da sessão**, não no repositório — o FSD 25 diz que não há suíte automatizada no projeto. Se a pasta for limpa, elas se perdem e a regressão passa a ser manual. Ver "Pendências".
+> As suítes ficam em **`testes/`**, versionada no Git. É pasta interna: responde 404 no navegador e cada arquivo recusa execução fora da linha de comando. **Não vai para produção** — ver `testes/LEIA-ME.md`.
+>
+> Isso convive com o FSD 25, que diz que o projeto não tem suíte automatizada: a validação de cada fase continua sendo manual, pelos critérios de pronto do `docs/PLANO.md`. O que está em `testes/` é o registro executável do que já foi verificado à mão, para não repetir a regressão no braço a cada fase.
 
 ### O que ainda não foi possível testar
 
@@ -135,7 +143,7 @@ Mensagem com mais de uma linha **ou com aspas duplas** vai por arquivo: `git com
 |---|---|---|
 | 1 | **Hostnet tem SSH ou PHP em linha de comando?** Sem isso, as migrations em produção dependem do `exportar-sql` importado pelo phpMyAdmin. | Antes da Fase 17 — precisa de confirmação sua |
 | 2 | **Impressão silenciosa** exige Chrome com `--kiosk-printing` e impressora térmica como padrão do sistema. | Ao instalar o computador da loja |
-| 3 | **As suítes de teste estão em pasta temporária.** Decidir se viram uma pasta no projeto (fora do que o FSD prevê) ou se a regressão passa a ser manual. | Precisa da sua decisão |
+| 3 | ~~As suítes de teste estão em pasta temporária.~~ **Resolvida:** viraram a pasta `testes/`, versionada. Falta só excluí-la do envio para a hospedagem. | Exclusão do deploy: Fase 17 |
 | 4 | `ADMIN_EMAIL_INICIAL` está como `admin@devorandos.local`. Trocar por um endereço real. | Fase 17 |
 | 5 | O Apache do XAMPP anuncia a própria versão no cabeçalho `Server`. É configuração do servidor (`ServerTokens`), não do sistema. | Fase 15 / deploy |
 
@@ -225,3 +233,11 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 49. **Personalização da comanda** (ordem dos blocos, negrito, alinhamento, ocultar) — **fora da v1**. Entra só o **tamanho da fonte**, na Fase 13 (`comanda.tamanho_fonte_px`, 9 a 20, padrão 12). Posicionamento livre não existe em cupom térmico: é fluxo de texto vertical. Ocultar blocos conflitaria com o conteúdo obrigatório da seção 5.3 do FSD. Registrado no FSD, seção 27, item 12.
 50. **Programa de fidelidade** — fora da v1 no PRD, no DECISOES e no FSD seção 7. As insígnias em `docs/referencias/insignias/` ficam como insumo futuro; os níveis delas (Bronze/Prata/Ouro/Diamante) nem batem com os do mockup (Iron/Bronze/Silver/Gold).
 51. **Link de recuperação gravado em arquivo, só em desenvolvimento** (confirmado com você). Em produção o envio é `mail()`, como o FSD 23 define.
+
+### Ferramentas de desenvolvimento
+
+52. **As suítes de regressão viraram a pasta `testes/`, versionada.** O FSD não prevê essa pasta e é bom saber o porquê: manter 374 verificações fora do repositório significava perdê-las na primeira limpeza de pasta temporária, e voltar a repetir no braço a regressão de sete fases a cada fase nova. A pasta é ferramenta de desenvolvimento e **não vai para produção**; o FSD 25 continua valendo, porque a validação de cada fase segue manual pelos critérios de pronto.
+53. **`testes/` é pasta interna, com as duas barreiras de sempre** (FSD 24.7): `.htaccess` respondendo 404 e checagem de `PHP_SAPI` em `testes/apoio.php` — carregado por todo arquivo da pasta — antes de ler configuração ou abrir conexão. Verificado: 404 no navegador e nenhuma saída sob SAPI CGI.
+54. **Nenhum caminho de máquina nas suítes.** A raiz vem de `__DIR__` e a URL de `APP_URL`. As versões antigas fixavam `C:/xampp/htdocs/SistemaDelivery`, o que contrariava a regra de funcionar em qualquer subpasta (FSD 4.1 e 5.5).
+55. **`testes/preparar.php` zera as tentativas de login das contas de teste.** As suítes erram a senha de propósito; duas execuções seguidas estouravam o limite do FSD 15.5 e a terceira reprovava 246 verificações por redirecionamento. Não era defeito, era a proteção funcionando — mas escondia defeito de verdade. Descoberto ao rodar a bateria três vezes seguidas.
+56. **O executor repõe os dados de apoio antes de cada suíte.** Uma suíte limpa o que criou e podia levar junto algo que a seguinte esperava encontrar. Assim nenhuma depende da ordem.
