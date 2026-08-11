@@ -21,6 +21,7 @@ use App\Core\Permissao;
 use App\Core\Registrador;
 use App\Core\StatusPedido;
 use App\Core\Validador;
+use App\Models\Avaliacao;
 use App\Models\Configuracao;
 use App\Models\Pedido;
 use App\Models\Usuario;
@@ -87,6 +88,8 @@ final class PedidoControlador extends Controlador
                 (string) $pedido['cliente_telefone'],
                 whatsapp_mensagem_do_pedido($pedido, $nomeLoja)
             ),
+            // A avaliação aparece no detalhe quando existir (FSD 12.2, A04).
+            'avaliacao'     => (new Avaliacao())->doPedido((int) $pedido['id']),
         ], 'admin');
     }
 

@@ -265,9 +265,10 @@
 **Objetivo:** consultar clientes e conter casos problemáticos.
 
 **Checklist**
-- [ ] Telas A14 (clientes) e A15 (detalhe somente leitura com histórico).
-- [ ] Bloqueio e desbloqueio, com registro no log de segurança.
-- [ ] Tela A16 (avaliações) com filtros por período e nota.
+- [x] Telas A14 (clientes) e A15 (detalhe somente leitura com histórico).
+- [x] Bloqueio e desbloqueio, com registro no log de segurança.
+- [x] Tela A16 (avaliações) com filtros por período e nota.
+- [x] Avaliação exibida no detalhe do pedido (tela A04), que faltava completar.
 
 **Critérios de pronto**
 - Cliente bloqueado impedido de autenticar; sessão encerrada na requisição seguinte.

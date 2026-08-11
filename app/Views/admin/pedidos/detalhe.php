@@ -21,6 +21,7 @@ use App\Models\Pedido;
 /** @var bool $podeCancelar */
 /** @var bool $podeConfirmarPagamento */
 /** @var string $linkWhatsapp */
+/** @var array<string, mixed>|null $avaliacao */
 /** @var string $csrfToken */
 
 $id = (int) $pedido['id'];
@@ -132,6 +133,33 @@ $status = (string) $pedido['status'];
                     </a>
                 <?php endif; ?>
             </article>
+
+            <?php // A avaliação só existe depois do pedido concluído (FSD 14.8). ?>
+            <?php if ($avaliacao !== null): ?>
+                <article class="cartao cartao-grande">
+                    <h2 class="texto-headline-md">Avaliação do cliente</h2>
+
+                    <p class="avaliacao__nota">
+                        <span class="avaliacao__valor"><?= (int) $avaliacao['nota'] ?></span>
+                        <span class="avaliacao__estrelas" aria-hidden="true">
+                            <?= str_repeat('★', (int) $avaliacao['nota'])
+                                . str_repeat('☆', 5 - (int) $avaliacao['nota']) ?>
+                        </span>
+                        <span class="rotulo-oculto"><?= (int) $avaliacao['nota'] ?> de 5</span>
+                    </p>
+
+                    <?php if (!empty($avaliacao['comentario'])): ?>
+                        <p class="avaliacao__comentario"><?= e((string) $avaliacao['comentario']) ?></p>
+                    <?php else: ?>
+                        <p class="texto-body-sm estado-vazio__texto">Sem comentário.</p>
+                    <?php endif; ?>
+
+                    <p class="texto-body-sm estado-vazio__texto">
+                        Enviada em <?= e(data_br((string) $avaliacao['criado_em'], true)) ?>.
+                        O cliente não vê esta avaliação.
+                    </p>
+                </article>
+            <?php endif; ?>
 
             <article class="cartao cartao-grande">
                 <h2 class="texto-headline-md">Observação interna</h2>

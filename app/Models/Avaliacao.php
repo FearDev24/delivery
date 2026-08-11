@@ -67,8 +67,98 @@ final class Avaliacao extends Modelo
     }
 
     // ---------------------------------------------------------------------
-    // Leitura administrativa (tela A16, Fase 12)
+    // Leitura administrativa (tela A16)
     // ---------------------------------------------------------------------
+
+    /**
+     * Avaliações recebidas, com filtros por período e nota (tela A16).
+     *
+     * Esta consulta existe SÓ para o administrador. O cliente nunca chega
+     * aqui: a avaliação é exclusiva da loja (FSD 14.8).
+     *
+     * O nome vem de `pedidos.cliente_nome`, que é a cópia histórica gravada na
+     * compra — não do cadastro atual (FSD 11.3, item 1).
+     *
+     * @param array{de: ?string, ate: ?string, nota: ?int} $filtros
+     * @return list<array<string, mixed>>
+     */
+    public function listarParaAdmin(array $filtros): array
+    {
+        $sql = 'SELECT a.id, a.pedido_id, a.nota, a.comentario, a.criado_em,
+                       p.cliente_nome, p.valor_total, p.status
+                  FROM avaliacoes_pedido a
+                  JOIN pedidos p ON p.id = a.pedido_id
+                 WHERE 1 = 1';
+        $parametros = [];
+
+        if ($filtros['de'] !== null) {
+            $sql .= ' AND a.criado_em >= :de';
+            $parametros[':de'] = $filtros['de'] . ' 00:00:00';
+        }
+
+        if ($filtros['ate'] !== null) {
+            $sql .= ' AND a.criado_em <= :ate';
+            $parametros[':ate'] = $filtros['ate'] . ' 23:59:59';
+        }
+
+        if ($filtros['nota'] !== null) {
+            $sql .= ' AND a.nota = :nota';
+            $parametros[':nota'] = $filtros['nota'];
+        }
+
+        return $this->buscarTodos($sql . ' ORDER BY a.criado_em DESC LIMIT 200', $parametros);
+    }
+
+    /**
+     * Resumo das avaliações do período: quantidade e média.
+     *
+     * @param array{de: ?string, ate: ?string, nota: ?int} $filtros
+     * @return array{quantidade: int, media: float}
+     */
+    public function resumoParaAdmin(array $filtros): array
+    {
+        $sql = 'SELECT COUNT(*) AS quantidade, COALESCE(AVG(nota), 0) AS media
+                  FROM avaliacoes_pedido
+                 WHERE 1 = 1';
+        $parametros = [];
+
+        if ($filtros['de'] !== null) {
+            $sql .= ' AND criado_em >= :de';
+            $parametros[':de'] = $filtros['de'] . ' 00:00:00';
+        }
+
+        if ($filtros['ate'] !== null) {
+            $sql .= ' AND criado_em <= :ate';
+            $parametros[':ate'] = $filtros['ate'] . ' 23:59:59';
+        }
+
+        if ($filtros['nota'] !== null) {
+            $sql .= ' AND nota = :nota';
+            $parametros[':nota'] = $filtros['nota'];
+        }
+
+        $linha = $this->buscarUm($sql, $parametros);
+
+        return [
+            'quantidade' => (int) ($linha['quantidade'] ?? 0),
+            'media'      => round((float) ($linha['media'] ?? 0), 1),
+        ];
+    }
+
+    /**
+     * A avaliação de um pedido, para o detalhe A04 mostrá-la ao administrador.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function doPedido(int $pedidoId): ?array
+    {
+        return $this->buscarUm(
+            'SELECT nota, comentario, criado_em
+               FROM avaliacoes_pedido
+              WHERE pedido_id = :pedido_id',
+            [':pedido_id' => $pedidoId]
+        );
+    }
 
     /**
      * Identificadores dos pedidos já avaliados, entre os informados.

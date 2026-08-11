@@ -1645,3 +1645,68 @@ main {
     flex-wrap: wrap;
     margin-left: auto;
 }
+
+/* ==========================================================================
+   Fase 12 — clientes e avaliações
+   ========================================================================== */
+
+.dados-cliente {
+    display: grid;
+    grid-template-columns: minmax(140px, auto) 1fr;
+    gap: var(--esp-xs) var(--esp-md);
+    margin: var(--esp-md) 0 0;
+}
+
+.dados-cliente dt {
+    font-family: var(--fonte-texto);
+    font-size: 14px;
+    color: var(--cor-on-surface-variant);
+}
+
+.dados-cliente dd { margin: 0; font-size: 15px; }
+
+.lista-avaliacoes .cartao { margin-bottom: var(--esp-sm); }
+
+.avaliacao {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-md);
+    flex-wrap: wrap;
+}
+
+.avaliacao__nota {
+    display: flex;
+    align-items: baseline;
+    gap: var(--esp-xs);
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.avaliacao__valor {
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cor-primary);
+}
+
+/* As estrelas são decorativas: o número ao lado é a informação de verdade,
+   e há um rótulo para leitor de tela. */
+.avaliacao__estrelas {
+    color: var(--cor-tertiary);
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.avaliacao__corpo { flex: 1 1 260px; min-width: 0; }
+
+.avaliacao__comentario {
+    margin: var(--esp-xs) 0 var(--esp-sm);
+    padding: var(--esp-sm) var(--esp-md);
+    border-radius: var(--raio-md);
+    background-color: var(--cor-surface-container);
+}
+
+@media (max-width: 720px) {
+    .dados-cliente { grid-template-columns: 1fr; gap: 0; }
+    .dados-cliente dt { margin-top: var(--esp-sm); }
+}

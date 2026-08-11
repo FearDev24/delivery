@@ -144,6 +144,87 @@ final class Usuario extends Modelo
      * @param int|null $autor Usuário da sessão. Nulo quando a troca vem da
      *                        recuperação por e-mail, em que não há sessão.
      */
+    // ---------------------------------------------------------------------
+    // Consulta administrativa de clientes (telas A14 e A15)
+    // ---------------------------------------------------------------------
+
+    /**
+     * Clientes, com a contagem de pedidos, para a listagem A14.
+     *
+     * Só clientes: o administrador não se lista a si mesmo aqui. A busca cobre
+     * nome, e-mail e telefone (FSD 22.1).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listarClientes(string $busca, ?string $situacao): array
+    {
+        $sql = 'SELECT u.id, u.nome, u.email, u.telefone, u.situacao, u.criado_em,
+                       (SELECT COUNT(*) FROM pedidos p WHERE p.usuario_id = u.id) AS total_pedidos
+                  FROM usuarios u
+                 WHERE u.perfil = :perfil AND u.excluido_em IS NULL';
+        $parametros = [':perfil' => self::PERFIL_CLIENTE];
+
+        if ($busca !== '') {
+            // Três parâmetros para o mesmo valor: com prepares nativos o
+            // MySQL não aceita o mesmo placeholder repetido na instrução.
+            $sql .= ' AND (u.nome LIKE :busca_nome OR u.email LIKE :busca_email OR u.telefone LIKE :busca_telefone)';
+            $termo = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $busca) . '%';
+            $parametros[':busca_nome'] = $termo;
+            $parametros[':busca_email'] = $termo;
+            $parametros[':busca_telefone'] = $termo;
+        }
+
+        if ($situacao !== null) {
+            $sql .= ' AND u.situacao = :situacao';
+            $parametros[':situacao'] = $situacao;
+        }
+
+        return $this->buscarTodos($sql . ' ORDER BY u.nome LIMIT 200', $parametros);
+    }
+
+    /**
+     * Um cliente, para o detalhe A15.
+     *
+     * O perfil faz parte da consulta: o identificador de um administrador não
+     * abre esta tela.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function clientePorId(int $id): ?array
+    {
+        return $this->buscarUm(
+            'SELECT id, nome, email, telefone, cpf, data_nascimento, situacao,
+                    criado_em, ultimo_acesso_em
+               FROM usuarios
+              WHERE id = :id AND perfil = :perfil AND excluido_em IS NULL',
+            [':id' => $id, ':perfil' => self::PERFIL_CLIENTE]
+        );
+    }
+
+    /**
+     * Bloqueia ou desbloqueia um cliente (fluxo F13).
+     *
+     * Só altera a SITUAÇÃO. Os dados cadastrais não são tocados: o
+     * administrador não os edita (FSD 8.1).
+     */
+    public function definirSituacao(int $id, string $situacao, ?int $autor): void
+    {
+        $this->alterar(
+            'UPDATE usuarios
+                SET situacao = :situacao,
+                    atualizado_em = :atualizado_em,
+                    atualizado_por = :atualizado_por
+              WHERE id = :id AND perfil = :perfil AND excluido_em IS NULL',
+            [
+                ':situacao'       => $situacao,
+                ':atualizado_em'  => $this->agora(),
+                ':atualizado_por' => $autor,
+                ':id'             => $id,
+                ':perfil'         => self::PERFIL_CLIENTE,
+            ]
+        );
+    }
+
     /**
      * Atualiza os dados cadastrais do próprio cliente (tela T09).
      *

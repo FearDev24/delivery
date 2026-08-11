@@ -1,8 +1,8 @@
 # STATUS — Devorandos
 
 **Última atualização:** 11/08/2026
-**Fase atual:** Fase 12 — Clientes e avaliações na administração (não iniciada)
-**Próximo passo:** telas A14 (listagem de clientes), A15 (detalhe com histórico e bloqueio) e A16 (avaliações recebidas), conforme a Fase 12 de `docs/PLANO.md`.
+**Fase atual:** Fase 13 — Taxas, horários e configurações (não iniciada)
+**Próximo passo:** telas A17 (taxas por bairro), A18 (horário de funcionamento) e A19 (configurações, incluindo o tamanho da fonte da comanda), conforme a Fase 13 de `docs/PLANO.md`.
 
 > **Como retomar em um chat novo:** leia `docs/FSD.md` (a especificação manda), `docs/PLANO.md` (o que falta) e este arquivo (o que já existe e por quê). As decisões da seção "Decisões tomadas" explicam escolhas que **não** estão no FSD e que não devem ser refeitas por engano.
 
@@ -10,7 +10,7 @@
 
 ## Estado atual
 
-**11 de 17 fases concluídas.** O sistema já roda de ponta a ponta: o cliente compra, acompanha, cancela, avalia e cuida da conta; a loja opera pedidos, imprime comanda, controla estoque e vê o resultado financeiro.
+**12 de 17 fases concluídas.** O sistema roda de ponta a ponta: o cliente compra, acompanha, cancela, avalia e cuida da conta; a loja opera pedidos, imprime comanda, controla estoque, vê o resultado financeiro, consulta clientes, bloqueia quem precisa e lê as avaliações. Falta parametrizar (Fase 13), os logs em tela (14) e as revisões finais (15 a 17).
 
 | Fase | Entrega | Situação |
 |---|---|---|
@@ -26,8 +26,8 @@
 | 9 | Banners e carrossel na home | ✅ |
 | 10 | Meus pedidos, avaliação, conta, endereços | ✅ |
 | 11 | Estoque, despesas, faturamento, dashboard | ✅ |
-| **12** | **Clientes e avaliações na administração (A14, A15, A16)** | ⬜ **próxima** |
-| 13 | Taxas por bairro, horários, configurações (+ tamanho da fonte da comanda) | ⬜ |
+| 12 | Clientes, bloqueio e avaliações na administração | ✅ |
+| **13** | **Taxas por bairro, horários, configurações (+ tamanho da fonte da comanda)** | ⬜ **próxima** |
 | 14 | Logs de erro em banco e tela de consulta A20 | ⬜ |
 | 15 | Revisão de segurança (lista da seção 24.9 do FSD) | ⬜ |
 | 16 | Qualidade e compatibilidade | ⬜ |
@@ -37,7 +37,7 @@
 
 ## Testes
 
-Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 317 verificações automatizadas, todas aprovadas.**
+Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 373 verificações automatizadas, todas aprovadas.**
 
 | Suíte | Verificações | Cobre |
 |---|---|---|
@@ -47,6 +47,7 @@ Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banc
 | Fase 9 | 50 | upload, carrossel, ordem, exclusão lógica |
 | Fase 10 | 70 | isolamento entre clientes, avaliação, conta, endereços |
 | Fase 11 | 60 | estoque, despesas, aritmética do faturamento, dashboard |
+| Fase 12 | 56 | clientes, bloqueio, avaliações, somente leitura da A15 |
 
 **Garantias verificadas que não podem regredir:**
 
@@ -59,6 +60,8 @@ Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banc
 - Transição de status inválida é recusada pelo servidor, não só escondida na tela.
 - Sem CSRF, toda ação que altera dados responde 403.
 - Conteúdo do cliente sai escapado em todas as telas, inclusive na comanda.
+- Cliente bloqueado perde a sessão na requisição seguinte e não consegue autenticar.
+- A tela de cliente não tem **nenhum** campo editável: o administrador não altera dado cadastral.
 
 > ⚠️ **As suítes vivem na pasta temporária da sessão**, não no repositório — o FSD 25 diz que não há suíte automatizada no projeto. Se a pasta for limpa, elas se perdem e a regressão passa a ser manual. Ver "Pendências".
 
@@ -66,7 +69,7 @@ Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banc
 
 - **Envio real de e-mail por `mail()`** — o XAMPP não tem servidor de e-mail. Só na hospedagem (Fase 17).
 - **Impressão silenciosa da comanda** — exige Chrome com `--kiosk-printing`. Num navegador comum o diálogo trava o painel (é o esperado; ver decisão 34).
-- **8 eventos do log de segurança** já existiam sem tela: hoje faltam apenas `CONFIGURACAO_ALTERADA` (Fase 13) e `REGISTRO_RESTAURADO` (não há restauração na v1).
+- **Log de segurança:** faltam apenas `CONFIGURACAO_ALTERADA` (Fase 13) e `REGISTRO_RESTAURADO` (não há restauração na v1). Os demais 13 eventos já são gravados e foram verificados.
 
 ---
 
@@ -191,6 +194,15 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 36. **Fila de impressão, um por vez.** Na abertura, até cinco pendentes imprimem sozinhos; acima disso aparece um botão, para não disparar uma rajada.
 37. **O DDI é acrescentado ao telefone do cliente** (10–11 dígitos, sem país) para o link `wa.me`. O número da loja já vem com DDI.
 38. **O cliente não vê a própria avaliação depois de enviar** (FSD 8.2). O model `Avaliacao` não tem método que devolva o conteúdo ao cliente — só "já avaliado?".
+
+### Clientes e avaliações
+
+52. **A tela do cliente não tem formulário de dados.** O FSD 8.1 diz que o administrador não edita cadastro de cliente; em vez de só omitir os campos, o controller **não tem** método de salvar e a tela diz que é somente leitura. Testado: zero campos editáveis e nenhuma rota de salvar.
+53. **`clientePorId` filtra pelo perfil.** O identificador de um administrador não abre a tela de cliente — responde 404. Sem isso, um administrador poderia ser bloqueado pela rota de bloqueio de cliente.
+54. **O bloqueio já derrubava sessão desde a Fase 4.** `Autenticacao` reconfere a situação no banco a cada requisição, então a Fase 12 só precisou da tela: o efeito de "sessão cai na requisição seguinte" veio de graça e foi verificado agora.
+55. **O nome na tela de avaliações vem de `pedidos.cliente_nome`**, a cópia histórica gravada na compra — não do cadastro atual. Se o cliente mudar de nome depois, a avaliação continua mostrando quem era na época.
+56. **A avaliação também aparece no detalhe do pedido** (A04), que o FSD pedia e faltava completar desde a Fase 7.
+57. **As estrelas são decorativas.** A informação de verdade é o número ao lado, e há rótulo para leitor de tela — a cor e o símbolo nunca carregam sozinhos o significado.
 
 ### Financeiro e estoque
 

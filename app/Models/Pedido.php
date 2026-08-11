@@ -547,6 +547,58 @@ final class Pedido extends Modelo
         );
     }
 
+    /**
+     * Histórico de pedidos de um cliente, para o detalhe A15.
+     *
+     * O administrador vê todos os pedidos daquele cliente — diferente do
+     * `listarDoCliente`, que é a visão do próprio cliente.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function historicoDoCliente(int $usuarioId): array
+    {
+        return $this->buscarTodos(
+            'SELECT id, criado_em, tipo_entrega, status, forma_pagamento,
+                    situacao_pagamento, valor_total, concluido_em
+               FROM pedidos
+              WHERE usuario_id = :usuario_id
+              ORDER BY id DESC
+              LIMIT 100',
+            [':usuario_id' => $usuarioId]
+        );
+    }
+
+    /**
+     * Resumo do relacionamento do cliente com a loja (tela A15).
+     *
+     * Ajuda o administrador a decidir sobre um bloqueio: quantos pedidos, o
+     * quanto já gastou e quantos cancelou.
+     *
+     * @return array{total: int, concluidos: int, cancelados: int, gasto: float, ultimo: ?string}
+     */
+    public function resumoDoCliente(int $usuarioId): array
+    {
+        $linha = $this->buscarUm(
+            "SELECT COUNT(*) AS total,
+                    COALESCE(SUM(status IN ('entregue','retirado')), 0) AS concluidos,
+                    COALESCE(SUM(status = 'cancelado'), 0) AS cancelados,
+                    COALESCE(SUM(CASE WHEN status IN ('entregue','retirado')
+                                      THEN valor_total ELSE 0 END), 0) AS gasto,
+                    MAX(criado_em) AS ultimo
+               FROM pedidos
+              WHERE usuario_id = :usuario_id",
+            [':usuario_id' => $usuarioId]
+        );
+
+        return [
+            'total'      => (int) ($linha['total'] ?? 0),
+            'concluidos' => (int) ($linha['concluidos'] ?? 0),
+            'cancelados' => (int) ($linha['cancelados'] ?? 0),
+            'gasto'      => (float) ($linha['gasto'] ?? 0),
+            'ultimo'     => $linha['ultimo'] ?? null,
+        ];
+    }
+
     // ---------------------------------------------------------------------
     // Faturamento (tela A13) e dashboard (tela A02)
     // ---------------------------------------------------------------------

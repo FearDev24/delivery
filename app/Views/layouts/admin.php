@@ -61,6 +61,10 @@ $csrfToken = $csrfToken ?? '';
                        class="menu-item<?= ($menuAtivo ?? '') === 'despesas' ? ' menu-item--ativo' : '' ?>">Despesas</a>
                     <a href="<?= url('admin/faturamento') ?>"
                        class="menu-item<?= ($menuAtivo ?? '') === 'faturamento' ? ' menu-item--ativo' : '' ?>">Faturamento</a>
+                    <a href="<?= url('admin/clientes') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'clientes' ? ' menu-item--ativo' : '' ?>">Clientes</a>
+                    <a href="<?= url('admin/avaliacoes') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'avaliacoes' ? ' menu-item--ativo' : '' ?>">Avaliações</a>
                 </nav>
 
                 <div class="cabecalho-publico__menu">

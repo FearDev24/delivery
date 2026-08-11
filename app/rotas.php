@@ -16,7 +16,9 @@ declare(strict_types=1);
 
 use App\Controllers\Admin\AdicionalControlador;
 use App\Controllers\Admin\BannerControlador;
+use App\Controllers\Admin\AvaliacaoControlador;
 use App\Controllers\Admin\CategoriaControlador;
+use App\Controllers\Admin\ClienteControlador;
 use App\Controllers\Admin\CategoriaDespesaControlador;
 use App\Controllers\Admin\DespesaControlador;
 use App\Controllers\Admin\EstoqueControlador;
@@ -115,6 +117,15 @@ return static function (Roteador $roteador): void {
     $roteador->post('admin/adicionais/salvar', AdicionalControlador::class, 'salvar');
     $roteador->post('admin/adicionais/alternar', AdicionalControlador::class, 'alternar');
     $roteador->post('admin/adicionais/excluir', AdicionalControlador::class, 'excluir');
+
+    // --- Clientes e avaliações (FSD 12.2, telas A14, A15 e A16) ----------
+    // O administrador NÃO edita dados cadastrais de cliente (FSD 8.1): não
+    // existe rota de salvar aqui, só a de bloquear e desbloquear.
+    $roteador->get('admin/clientes', ClienteControlador::class, 'listar');
+    $roteador->get('admin/clientes/detalhe', ClienteControlador::class, 'detalhe');
+    $roteador->post('admin/clientes/bloqueio', ClienteControlador::class, 'alternarBloqueio');
+
+    $roteador->get('admin/avaliacoes', AvaliacaoControlador::class, 'listar');
 
     // --- Estoque manual (FSD 12.2, tela A10) -----------------------------
     $roteador->get('admin/estoque', EstoqueControlador::class, 'listar');
