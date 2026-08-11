@@ -1805,3 +1805,71 @@ main {
 @media (max-width: 900px) {
     .config-comanda { grid-template-columns: 1fr; }
 }
+/* ==========================================================================
+   Fase 14 - consulta de logs (tela A20)
+   ========================================================================== */
+
+/* Abas do tipo de log ------------------------------------------------------ */
+
+.abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-xs);
+    margin-block: var(--esp-md);
+    border-bottom: 1px solid var(--cor-outline-variant);
+}
+
+.abas__item {
+    padding: var(--esp-sm) var(--esp-md);
+    border-bottom: 3px solid transparent;
+    color: var(--cor-on-surface-variant);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.abas__item:hover { color: var(--cor-on-surface); }
+
+/* A aba ativa tem a borda E o peso do texto: a cor nao e a unica pista, e o
+   aria-current diz o mesmo para quem usa leitor de tela. */
+.abas__item--ativo {
+    border-bottom-color: var(--cor-primary);
+    color: var(--cor-primary);
+}
+
+/* Paginacao ---------------------------------------------------------------- */
+
+.paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-md);
+    margin-block: var(--esp-md);
+}
+
+.paginacao__posicao { color: var(--cor-on-surface-variant); }
+
+.botao-acao--desabilitado {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Conteudo tecnico --------------------------------------------------------- */
+
+/* Caminho de arquivo e pilha de chamadas sao textos longos e sem espaco:
+   precisam quebrar, senao esticam a tabela e estouram a tela. */
+.celula-longa {
+    max-width: 28rem;
+    overflow-wrap: anywhere;
+}
+
+.bloco-tecnico {
+    margin-block: var(--esp-sm);
+    padding: var(--esp-sm) var(--esp-md);
+    border-radius: var(--raio-md);
+    background-color: var(--cor-surface-container);
+    font-family: 'Courier New', Courier, monospace;
+    font-size: var(--tipo-body-sm-tamanho);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

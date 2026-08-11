@@ -87,27 +87,41 @@ final class Permissao
     }
 
     /**
-     * Confere que um registro pertence ao usuário da sessão (FSD 15.7).
+     * Recusa o acesso a um registro que não pertence ao usuário da sessão
+     * (FSD 15.7) e registra o evento quando for o caso (FSD 19.2).
      *
-     * A resposta para registro alheio é 404, não 403: assim o sistema não
-     * confirma que aquele identificador existe (FSD 16.4).
+     * A propriedade em si já é conferida DENTRO da consulta de cada model
+     * (`WHERE ... AND usuario_id = :x`), que é a proteção mais forte: o
+     * registro alheio nem chega a ser lido. O que falta ali é distinguir
+     * "não existe" de "existe e é de outra pessoa" — e essa diferença importa
+     * só para o log, porque a resposta é 404 nos dois casos.
+     *
+     * A resposta é 404 e não 403 de propósito: 403 confirmaria que aquele
+     * identificador existe (FSD 16.4). Por isso quem chama passa
+     * `$registroExiste` já apurado, em vez de este método montar consulta com
+     * nome de tabela vindo de fora.
      */
-    public static function exigirPropriedade(?int $donoDoRegistro, int $usuarioId, string $entidade, ?int $registroId = null): void
-    {
-        if ($donoDoRegistro !== null && $donoDoRegistro === $usuarioId) {
-            return;
+    public static function negarAcessoARegistro(
+        string $entidade,
+        int $registroId,
+        int $usuarioId,
+        bool $registroExiste
+    ): void {
+        // Registro que não existe não é tentativa de invasão, é link velho ou
+        // identificador digitado errado. Registrar isso encheria o log de
+        // ruído e escondereia a tentativa de verdade.
+        if ($registroExiste) {
+            Registrador::seguranca(
+                Registrador::ACESSO_NEGADO,
+                'Tentativa de acesso a registro de outro usuário.',
+                $usuarioId,
+                null,
+                $entidade,
+                $registroId
+            );
         }
 
-        Registrador::seguranca(
-            Registrador::ACESSO_NEGADO,
-            'Tentativa de acesso a registro de outro usuário.',
-            $usuarioId,
-            null,
-            $entidade,
-            $registroId
-        );
-
-        throw ErroHttp::naoEncontrado('Registro de outro usuário.');
+        throw ErroHttp::naoEncontrado('Registro inexistente ou de outro usuário.');
     }
 
     /**

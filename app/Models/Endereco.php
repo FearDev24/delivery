@@ -51,6 +51,20 @@ final class Endereco extends Modelo
     }
 
     /**
+     * O endereço existe, seja de quem for?
+     *
+     * Serve só para o log de segurança distinguir "não existe" de "é de outro
+     * cliente" (FSD 19.2). A resposta ao usuário é 404 nos dois casos.
+     */
+    public function existe(int $id): bool
+    {
+        return $this->buscarValor(
+            'SELECT id FROM enderecos WHERE id = :id AND excluido_em IS NULL',
+            [':id' => $id]
+        ) !== null;
+    }
+
+    /**
      * Um endereço do cliente. O identificador do dono é parte da consulta,
      * não uma verificação feita depois (FSD 24.1).
      *

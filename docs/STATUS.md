@@ -28,8 +28,8 @@
 | 11 | Estoque, despesas, faturamento, dashboard | ✅ |
 | 12 | Clientes, bloqueio e avaliações na administração | ✅ |
 | 13 | Taxas por bairro, horários, configurações (+ tamanho da fonte da comanda) | ✅ |
-| **14** | **Logs de erro em banco e tela de consulta A20** | ⬜ **próxima** |
-| 15 | Revisão de segurança (lista da seção 24.9 do FSD) | ⬜ |
+| 14 | Logs de erro em banco, contingência em arquivo e tela de consulta A20 | ✅ |
+| **15** | **Revisão de segurança (lista da seção 24.9 do FSD)** | ⬜ **próxima** |
 | 16 | Qualidade e compatibilidade | ⬜ |
 | 17 | Preparação para o deploy | ⬜ |
 
@@ -37,7 +37,7 @@
 
 ## Testes
 
-Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 491 verificações automatizadas, todas aprovadas.**
+Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 571 verificações automatizadas, todas aprovadas.**
 
 As suítes moram em `testes/`. Para rodar:
 
@@ -55,6 +55,7 @@ C:\xampp\php\php.exe testes\rodar.php
 | Fase 11 | 60 | estoque, despesas, aritmética do faturamento, dashboard |
 | Fase 12 | 56 | clientes, bloqueio, avaliações, somente leitura da A15 |
 | Fase 13 | 117 | taxas por bairro, horários, configurações, comanda proporcional |
+| Fase 14 | 80 | log de erros em banco, contingência em arquivo, tela A20, paginação |
 
 **Garantias verificadas que não podem regredir:**
 
@@ -73,6 +74,10 @@ C:\xampp\php\php.exe testes\rodar.php
 - Configuração fora da faixa é recusada **no servidor**, e o valor anterior permanece.
 - Chave de configuração inventada no formulário **não** é criada na tabela.
 - Alterar o tamanho da fonte escala a comanda inteira e **não estoura** a largura do papel — verificado de 9 a 20 px em papel de 58, 80 e 120 mm.
+- Erro real grava em `logs_erro` com todos os campos da seção 19.1; com a tabela fora do ar, cai no arquivo de contingência e o sistema continua respondendo.
+- A senha usada no login **não** aparece na pilha gravada nem no arquivo de contingência.
+- **404 e 403 não entram no log de erros** — são respostas previstas, não defeito.
+- Acesso a registro de outro cliente vira evento `ACESSO_NEGADO`; identificador que simplesmente não existe **não** vira.
 
 > As suítes ficam em **`testes/`**, versionada no Git. É pasta interna: responde 404 no navegador e cada arquivo recusa execução fora da linha de comando. **Não vai para produção** — ver `testes/LEIA-ME.md`.
 >
@@ -239,6 +244,18 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 49. **Personalização da comanda** (ordem dos blocos, negrito, alinhamento, ocultar) — **fora da v1**. Entra só o **tamanho da fonte**, na Fase 13 (`comanda.tamanho_fonte_px`, 9 a 20, padrão 12). Posicionamento livre não existe em cupom térmico: é fluxo de texto vertical. Ocultar blocos conflitaria com o conteúdo obrigatório da seção 5.3 do FSD. Registrado no FSD, seção 27, item 12.
 50. **Programa de fidelidade** — fora da v1 no PRD, no DECISOES e no FSD seção 7. As insígnias em `docs/referencias/insignias/` ficam como insumo futuro; os níveis delas (Bronze/Prata/Ouro/Diamante) nem batem com os do mockup (Iron/Bronze/Silver/Gold).
 51. **Link de recuperação gravado em arquivo, só em desenvolvimento** (confirmado com você). Em produção o envio é `mail()`, como o FSD 23 define.
+
+### Fase 14 — logs
+
+68. **A referência que o usuário vê é o identificador do registro.** `E42` é o registro 42 da tabela — o administrador acha na tela A20 sem procurar. Quando o banco está fora do ar não há identificador, então a referência começa com `A` e é gravada junto no arquivo de contingência, para os dois poderem ser cruzados.
+69. **O tratador de erros fala com o PDO direto**, sem passar por `Modelo` nem por model nenhum. Se o erro que está sendo registrado for uma falha da camada de dados, usar essa mesma camada para registrá-lo geraria um segundo erro em cima do primeiro. Tudo ali é embrulhado em `try/catch` pela mesma razão.
+70. **`registrarFalha` passou a ir para o banco com nível "aviso".** Antes só ia para o arquivo, e o administrador não tinha como ver na tela — falha de envio de e-mail, por exemplo, ficava invisível.
+71. **404 e 403 não geram registro de erro.** São respostas previstas do sistema, não defeito. O acesso negado vai para o log de segurança, que é onde ele significa alguma coisa.
+72. **`ACESSO_NEGADO` só é gravado quando existe registro alheio de verdade.** Identificador que não existe é link velho ou digitação errada; registrar isso encheria o log de ruído e esconderia a tentativa real. Para distinguir os dois casos entrou `existe()` em `Pedido` e `Endereco` — consultado **só** no caminho de falha.
+73. **`Permissao::exigirPropriedade` era código morto** e foi substituído por `negarAcessoARegistro`. A propriedade continua sendo conferida dentro da consulta de cada model (`WHERE ... AND usuario_id = :x`), que é a proteção mais forte; o método novo cuida só do log e do 404.
+74. **O log de erros gravava sempre "usuário nenhum".** Lia `$_SESSION['usuario_id']`, que nunca existiu — a sessão guarda em `sess_admin` e `sess_cliente`. Entrou `Autenticacao::usuarioIdNaSessao()`, que lê a sessão **sem** consultar o banco, justamente porque quem a chama pode estar tratando uma falha de banco.
+75. **A tela A20 é somente leitura.** Não existe rota POST para log, e é de propósito: o log é o registro do que aconteceu, e apagá-lo tiraria o valor de tê-lo (FSD 19.2, retenção).
+76. **Listagem paginada em 50 por página.** Log cresce sem limite; sem paginação a tela pararia de abrir depois de alguns meses de operação. Página inventada cai na primeira ou na última, em vez de dar erro.
 
 ### Ferramentas de desenvolvimento
 

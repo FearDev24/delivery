@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Controllers\Cliente;
 
 use App\Core\Controlador;
+use App\Core\Permissao;
 use App\Core\Validador;
 use App\Models\Endereco;
 use App\Models\TaxaEntrega;
@@ -55,10 +56,11 @@ final class EnderecoControlador extends Controlador
         // Sem tentativa anterior guardada, o formulário de edição carrega os
         // dados do próprio endereço.
         if ($id > 0 && $valores === []) {
-            $endereco = (new Endereco())->doClientePorId($id, $cliente['id']);
+            $modelo = new Endereco();
+            $endereco = $modelo->doClientePorId($id, $cliente['id']);
 
             if ($endereco === null) {
-                $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+                Permissao::negarAcessoARegistro('enderecos', $id, $cliente['id'], $modelo->existe($id));
             }
 
             $valores = [
@@ -94,10 +96,11 @@ final class EnderecoControlador extends Controlador
         $existente = null;
 
         if ($id > 0) {
-            $existente = (new Endereco())->doClientePorId($id, $cliente['id']);
+            $modeloEndereco = new Endereco();
+            $existente = $modeloEndereco->doClientePorId($id, $cliente['id']);
 
             if ($existente === null) {
-                $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+                Permissao::negarAcessoARegistro('enderecos', $id, $cliente['id'], $modeloEndereco->existe($id));
             }
         }
 
@@ -185,7 +188,7 @@ final class EnderecoControlador extends Controlador
         $modelo = new Endereco();
 
         if ($modelo->doClientePorId($id, $cliente['id']) === null) {
-            $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+            Permissao::negarAcessoARegistro('enderecos', $id, $cliente['id'], $modelo->existe($id));
         }
 
         $modelo->definirPrincipal($id, $cliente['id']);
@@ -211,7 +214,7 @@ final class EnderecoControlador extends Controlador
         $modelo = new Endereco();
 
         if ($modelo->doClientePorId($id, $cliente['id']) === null) {
-            $this->naoEncontrado('Endereço inexistente ou de outro cliente.');
+            Permissao::negarAcessoARegistro('enderecos', $id, $cliente['id'], $modelo->existe($id));
         }
 
         $modelo->excluir($id, $cliente['id']);

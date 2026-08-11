@@ -6,9 +6,14 @@
  * código de referência. Caminho de arquivo, nome de tabela, SQL e pilha de
  * chamadas ficam apenas no registro interno.
  *
- * Nesta fase o registro é feito no ARQUIVO DE CONTINGÊNCIA
- * (`storage/logs/erros-AAAA-MM.log`, FSD 19.1). O registro em banco, na tabela
- * `logs_erro`, e a tela de consulta A20 entram na Fase 14.
+ * O registro vai para a tabela `logs_erro`. Quando o banco não responde — e
+ * esse é exatamente o caso em que o erro é mais provável —, cai no ARQUIVO DE
+ * CONTINGÊNCIA (`storage/logs/erros-AAAA-MM.log`, FSD 19.1).
+ *
+ * A gravação fala com o PDO direto, sem passar por Modelo nem por model
+ * nenhum: se o erro que estamos registrando for uma falha da camada de dados,
+ * usar essa mesma camada para registrá-lo geraria um segundo erro em cima do
+ * primeiro. Pela mesma razão tudo aqui é embrulhado em try/catch.
  */
 
 declare(strict_types=1);
@@ -58,17 +63,93 @@ final class TratadorErros
      */
     public static function tratar(Throwable $erro): void
     {
-        $codigo    = $erro instanceof ErroHttp ? $erro->codigoHttp() : 500;
-        $referencia = self::gerarReferencia();
+        $codigo = $erro instanceof ErroHttp ? $erro->codigoHttp() : 500;
+        $referencia = null;
 
         // 404 e 403 são respostas previstas do sistema, não defeito: só o 500
-        // precisa de registro no log de erros. Os eventos de acesso negado vão
-        // para o log de SEGURANÇA, que entra na Fase 14 (FSD 19.2).
+        // precisa de registro no log de erros. O acesso negado já vai para o
+        // log de SEGURANÇA, gravado por Permissao (FSD 19.2).
         if ($codigo === 500) {
-            self::registrarEmArquivo($erro, $referencia);
+            $referencia = self::registrarOcorrencia($erro, 'erro');
         }
 
         self::responder($codigo, $referencia, $erro);
+    }
+
+    /**
+     * Registra o erro e devolve a referência que o usuário vê na tela.
+     *
+     * Tenta o banco primeiro; a referência é então o próprio identificador do
+     * registro (FSD 19.1), o que permite achá-lo direto na tela A20. Se o
+     * banco não responder, gera um código aleatório e grava no arquivo de
+     * contingência com esse mesmo código, para os dois poderem ser cruzados.
+     */
+    private static function registrarOcorrencia(Throwable $erro, string $nivel): string
+    {
+        $id = self::registrarEmBanco($erro, $nivel);
+
+        if ($id !== null) {
+            return 'E' . $id;
+        }
+
+        $referencia = 'A' . self::gerarReferencia();
+        self::registrarEmArquivo($erro, $referencia, $nivel);
+
+        return $referencia;
+    }
+
+    /**
+     * Grava na tabela `logs_erro`. Devolve o identificador, ou null se não deu.
+     *
+     * Nunca deixa exceção escapar: uma falha aqui não pode virar um novo erro
+     * dentro do tratamento de erro.
+     */
+    private static function registrarEmBanco(Throwable $erro, string $nivel): ?int
+    {
+        try {
+            $pdo = Banco::conexao();
+
+            $consulta = $pdo->prepare(
+                'INSERT INTO logs_erro
+                    (ocorrido_em, nivel, mensagem, arquivo, linha, pilha,
+                     rota, metodo_http, usuario_id, ip, navegador)
+                 VALUES
+                    (:ocorrido_em, :nivel, :mensagem, :arquivo, :linha, :pilha,
+                     :rota, :metodo_http, :usuario_id, :ip, :navegador)'
+            );
+
+            $usuarioId = Autenticacao::usuarioIdNaSessao();
+
+            $consulta->execute([
+                ':ocorrido_em' => date('Y-m-d H:i:s'),
+                ':nivel'       => $nivel,
+                ':mensagem'    => mb_substr($erro->getMessage(), 0, 500),
+                ':arquivo'     => mb_substr($erro->getFile(), 0, 255),
+                ':linha'       => $erro->getLine(),
+                ':pilha'       => self::resumoDaPilha($erro),
+                ':rota'        => mb_substr((string) ($_GET['rota'] ?? ''), 0, 255),
+                ':metodo_http' => mb_substr((string) ($_SERVER['REQUEST_METHOD'] ?? ''), 0, 10),
+                ':usuario_id'  => $usuarioId,
+                ':ip'          => mb_substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
+                ':navegador'   => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255),
+            ]);
+
+            return (int) $pdo->lastInsertId();
+        } catch (Throwable $semBanco) {
+            return null;
+        }
+    }
+
+    /**
+     * Resumo da pilha, sem os argumentos das chamadas.
+     *
+     * Os argumentos podem conter senha ou token, e log nenhum guarda isso
+     * (FSD 24.10). `getTraceAsString` já os omite; o corte de profundidade
+     * evita um texto gigante por registro.
+     */
+    private static function resumoDaPilha(Throwable $erro): string
+    {
+        return implode("\n", array_slice(explode("\n", $erro->getTraceAsString()), 0, 15));
     }
 
     /**
@@ -94,7 +175,7 @@ final class TratadorErros
     /**
      * Monta e envia a tela de erro.
      */
-    private static function responder(int $codigo, string $referencia, Throwable $erro): void
+    private static function responder(int $codigo, ?string $referencia, Throwable $erro): void
     {
         // Descarta qualquer saída parcial, para a tela de erro não sair
         // grudada em meia página.
@@ -116,11 +197,10 @@ final class TratadorErros
         $dados = [
             'codigo'       => $codigo,
             'tituloPagina' => $titulos[$codigo] ?? 'Erro',
-            // O código de referência só é exibido quando existe um registro
-            // correspondente. Hoje isso vale para o 500, gravado no arquivo de
-            // contingência. Em 403 e 404 ele passa a existir junto com o log de
-            // segurança, na Fase 14 (FSD 16.4).
-            'referencia' => $codigo === 500 ? $referencia : null,
+            // A referência só é exibida quando existe registro correspondente,
+            // ou seja, no 500. Em 403 e 404 não há nada a diagnosticar: são
+            // respostas previstas, e mostrar um código sugeriria defeito.
+            'referencia' => $referencia,
             'nomeLoja' => self::nomeLoja(),
             // Detalhe técnico somente em desenvolvimento (FSD 20.2) e somente
             // no 500. Em 403 e 404 não há defeito para depurar: são respostas
@@ -135,8 +215,10 @@ final class TratadorErros
         } catch (Throwable $falhaNaTela) {
             // Última linha de defesa: se até a tela de erro falhar, responde em
             // texto puro, sem nenhum detalhe.
-            echo 'Ocorreu um erro inesperado. Por favor, tente novamente. '
-                . 'Código de referência: ' . htmlspecialchars($referencia, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            echo 'Ocorreu um erro inesperado. Por favor, tente novamente.'
+                . ($referencia === null
+                    ? ''
+                    : ' Código de referência: ' . htmlspecialchars($referencia, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
 
         exit;
@@ -151,19 +233,14 @@ final class TratadorErros
      */
     public static function registrarFalha(string $mensagem): void
     {
-        $registro = implode(PHP_EOL, [
-            'data: ' . date('Y-m-d H:i:s'),
-            'nivel: aviso',
-            'mensagem: ' . str_replace(["\r", "\n"], ' ', $mensagem),
-            'rota: ' . (string) ($_GET['rota'] ?? ''),
-            'ip: ' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
-        ]) . PHP_EOL . str_repeat('-', 70) . PHP_EOL;
-
-        $arquivo = rtrim(LOG_ARQUIVO_DIR, '/\\') . '/erros-' . date('Y-m') . '.log';
-
-        if (!@error_log($registro, 3, $arquivo)) {
-            @error_log('[Devorandos] ' . $mensagem);
-        }
+        // Entra no mesmo log das exceções, com nível "aviso": é falha que o
+        // administrador precisa ver na tela A20, mas que não derruba a
+        // requisição. A exceção criada aqui nunca é lançada — serve só para
+        // levar mensagem, arquivo e linha ao mesmo formato de registro.
+        self::registrarOcorrencia(
+            new ErrorException($mensagem, 0, E_USER_WARNING, __FILE__, __LINE__),
+            'aviso'
+        );
     }
 
     /**
@@ -172,17 +249,17 @@ final class TratadorErros
      * Usa `error_log()` nativo justamente para que a tentativa de registrar um
      * erro não gere outro erro.
      */
-    private static function registrarEmArquivo(Throwable $erro, string $referencia): void
+    private static function registrarEmArquivo(Throwable $erro, string $referencia, string $nivel): void
     {
         $campos = [
             'data'      => date('Y-m-d H:i:s'),
-            'nivel'     => 'erro',
+            'nivel'     => $nivel,
             'referencia' => $referencia,
             'mensagem'  => $erro->getMessage(),
             'origem'    => $erro->getFile() . ':' . $erro->getLine(),
             'rota'      => (string) ($_GET['rota'] ?? ''),
             'metodo'    => (string) ($_SERVER['REQUEST_METHOD'] ?? ''),
-            'usuario'   => (string) ($_SESSION['usuario_id'] ?? ''),
+            'usuario'   => (string) (Autenticacao::usuarioIdNaSessao() ?? ''),
             'ip'        => (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             'navegador' => substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 200),
         ];

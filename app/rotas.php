@@ -25,6 +25,7 @@ use App\Controllers\Admin\DespesaControlador;
 use App\Controllers\Admin\EstoqueControlador;
 use App\Controllers\Admin\FaturamentoControlador;
 use App\Controllers\Admin\HorarioControlador;
+use App\Controllers\Admin\LogControlador;
 use App\Controllers\Admin\LoginControlador as LoginAdminControlador;
 use App\Controllers\Admin\PainelControlador;
 use App\Controllers\Admin\PedidoControlador as PedidoAdminControlador;
@@ -181,6 +182,15 @@ return static function (Roteador $roteador): void {
     $roteador->post('admin/configuracoes/salvar', ConfiguracaoControlador::class, 'salvar');
     $roteador->post('admin/configuracoes/restaurar-comanda', ConfiguracaoControlador::class, 'restaurarComanda');
     $roteador->get('admin/configuracoes/previa-comanda', ConfiguracaoControlador::class, 'previaComanda');
+
+    // --- Consulta de logs (FSD 12.2, tela A20, e FSD 19) -----------------
+    // Somente leitura: log não é editado nem excluído pela interface
+    // (FSD 19.2, retenção). Não existe rota POST aqui, e é de propósito.
+    $roteador->get('admin/logs', LogControlador::class, 'erros');
+    $roteador->get('admin/logs/erros', LogControlador::class, 'erros');
+    $roteador->get('admin/logs/seguranca', LogControlador::class, 'seguranca');
+    $roteador->get('admin/logs/erro', LogControlador::class, 'detalheErro');
+    $roteador->get('admin/logs/evento', LogControlador::class, 'detalheSeguranca');
 
     // --- Cardápio: visão do cliente (FSD 12.1, tela T03) -----------------
     $roteador->get('produto', ProdutoControlador::class, 'detalhe');

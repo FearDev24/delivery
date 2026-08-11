@@ -253,6 +253,32 @@ final class Autenticacao
     }
 
     /**
+     * Identificador do usuário na sessão, olhando só o `$_SESSION`.
+     *
+     * Diferente de `usuario()`, NÃO consulta o banco nem reconfere a situação
+     * do cadastro. Existe para o log de erros (FSD 19.1), que precisa saber
+     * quem estava na tela justamente quando o banco pode estar fora do ar —
+     * consultar o banco ali geraria um segundo erro dentro do tratamento do
+     * primeiro.
+     *
+     * A área administrativa vem primeiro porque, quando as duas sessões estão
+     * abertas, quem provocou o erro numa tela de administração é o
+     * administrador.
+     */
+    public static function usuarioIdNaSessao(): ?int
+    {
+        foreach ([self::AREA_ADMIN, self::AREA_CLIENTE] as $area) {
+            $id = $_SESSION[self::chave($area)]['usuario_id'] ?? null;
+
+            if ($id !== null) {
+                return (int) $id;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Destrói a sessão inteira e o cookie correspondente.
      */
     public static function destruirSessao(): void

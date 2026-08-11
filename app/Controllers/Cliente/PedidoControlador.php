@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace App\Controllers\Cliente;
 
 use App\Core\Controlador;
+use App\Core\Permissao;
 use App\Core\Registrador;
 use App\Core\StatusPedido;
 use App\Core\Validador;
@@ -78,7 +79,7 @@ final class PedidoControlador extends Controlador
         $pedido = $modelo->doClientePorId($pedidoId, $cliente['id']);
 
         if ($pedido === null) {
-            $this->naoEncontrado('Pedido inexistente ou de outro cliente.');
+            Permissao::negarAcessoARegistro('pedidos', $pedidoId, $cliente['id'], $modelo->existe($pedidoId));
         }
 
         $configuracao = new Configuracao();
@@ -115,7 +116,7 @@ final class PedidoControlador extends Controlador
         $pedido = $modelo->doClientePorId($pedidoId, $cliente['id']);
 
         if ($pedido === null) {
-            $this->naoEncontrado('Pedido inexistente ou de outro cliente.');
+            Permissao::negarAcessoARegistro('pedidos', $pedidoId, $cliente['id'], $modelo->existe($pedidoId));
         }
 
         $configuracao = new Configuracao();
@@ -171,7 +172,7 @@ final class PedidoControlador extends Controlador
         $pedido = $modelo->doClientePorId($pedidoId, $cliente['id']);
 
         if ($pedido === null) {
-            $this->naoEncontrado('Pedido inexistente ou de outro cliente.');
+            Permissao::negarAcessoARegistro('pedidos', $pedidoId, $cliente['id'], $modelo->existe($pedidoId));
         }
 
         if (!StatusPedido::clientePodeCancelar((string) $pedido['status'])) {
@@ -272,10 +273,11 @@ final class PedidoControlador extends Controlador
      */
     private function pedidoAvaliavel(int $pedidoId, int $clienteId): array
     {
-        $pedido = (new Pedido())->doClientePorId($pedidoId, $clienteId);
+        $modelo = new Pedido();
+        $pedido = $modelo->doClientePorId($pedidoId, $clienteId);
 
         if ($pedido === null) {
-            $this->naoEncontrado('Pedido inexistente ou de outro cliente.');
+            Permissao::negarAcessoARegistro('pedidos', $pedidoId, $clienteId, $modelo->existe($pedidoId));
         }
 
         if (!StatusPedido::concluido((string) $pedido['status'])) {

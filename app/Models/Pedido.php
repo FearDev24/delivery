@@ -333,6 +333,17 @@ final class Pedido extends Modelo
      * O nome NÃO pode ser `ultimoId`: esse já existe no Modelo base e devolve
      * o identificador da última inserção, do qual o `criar()` depende.
      */
+    /**
+     * O pedido existe, seja de quem for?
+     *
+     * Serve só para o log de segurança distinguir "não existe" de "é de outro
+     * cliente" (FSD 19.2). A resposta ao usuário é 404 nos dois casos.
+     */
+    public function existe(int $id): bool
+    {
+        return $this->buscarValor('SELECT id FROM pedidos WHERE id = :id', [':id' => $id]) !== null;
+    }
+
     public function maiorId(): int
     {
         return (int) $this->buscarValor('SELECT COALESCE(MAX(id), 0) FROM pedidos');

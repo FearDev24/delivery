@@ -191,3 +191,30 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 - **Solução aplicada:** `url_asset('assets/js/configuracoes.js')`.
 - **Como evitar no futuro:** o nome da função engana — ela não sabe o que é asset, só monta a URL a partir da base. Copiar o formato de uma chamada existente em `app/Views/layouts/` antes de escrever a primeira de um arquivo novo.
 - **Observação:** o teste automatizado não pegaria isto sozinho, porque a tela funciona sem o script — a prévia é melhoria, não requisito. Foi o console do navegador que acusou. Vale a lembrança de que conferir a tela no navegador não é opcional.
+
+---
+
+## 11/08/2026 - Log de erros gravava sempre "usuário nenhum"
+
+- **Sintoma:** o campo `usuario_id` do log de erros vinha vazio mesmo com administrador autenticado. O mesmo valia para o campo `usuario` do arquivo de contingência, desde a Fase 3.
+- **Causa:** o código lia `$_SESSION['usuario_id']`, chave que nunca existiu. A `Autenticacao` guarda a sessão em `$_SESSION['sess_admin']` e `$_SESSION['sess_cliente']`, cada uma com o próprio `usuario_id` dentro — são duas sessões separadas por exigência do FSD 15.3.
+- **Solução aplicada:** `Autenticacao::usuarioIdNaSessao()`, que olha as duas áreas (administrativa primeiro) e lê **apenas** o `$_SESSION`, sem consultar o banco. A consulta ao banco seria errada aqui: quem chama pode estar justamente tratando uma falha de banco.
+- **Como evitar no futuro:** não adivinhar o formato da sessão. Quando precisar de um dado dela, procurar o método que a classe dona já expõe — e, se não existir, criar um lá em vez de ler a estrutura de fora.
+
+---
+
+## 11/08/2026 - Formulário de filtros quebrado na tela de logs
+
+- **Sintoma:** na tela A20 os campos de filtro apareciam empilhados e jogados à direita, em vez de lado a lado como nas outras telas de filtro.
+- **Causa:** escrevi `class="formulario filtros"`. As duas classes definem `display` conflitante — `.formulario` empilha em coluna e `.filtros` alinha em linha. As telas de filtro que já existiam usam `class="cartao filtros"`.
+- **Solução aplicada:** `class="cartao filtros"`, igual às demais.
+- **Como evitar no futuro:** antes de combinar duas classes de layout, conferir como o padrão já resolvido no projeto faz. O teste automatizado passa nos dois casos: layout quebrado não muda o HTML, só a aparência — quem pega isso é o navegador.
+
+---
+
+## 11/08/2026 - Falha intermitente na suíte da Fase 7, não reproduzida
+
+- **Sintoma:** numa execução da bateria completa, a suíte da Fase 7 reprovou 38 verificações em cascata, a partir de "Comanda tem o total". A execução seguinte, sem nenhuma alteração, passou.
+- **Causa: NÃO IDENTIFICADA.** A hipótese inicial era cache de bytecode do PHP servindo arquivo velho logo após uma edição, mas o `opcache` não está sequer habilitado no `php.ini` deste ambiente — a hipótese foi descartada.
+- **O que foi feito:** 13 execuções seguidas da bateria completa depois disso, incluindo a repetição da sequência exata que precedeu a falha (suíte da Fase 14 isolada e depois a bateria). Todas as 13 passaram com 571 aprovadas e nenhuma reprovação. Não foi possível reproduzir.
+- **Situação:** em aberto. Fica registrado por honestidade: **uma falha vista uma vez e não explicada não é uma falha resolvida.** Se reaparecer, capturar a saída completa da suíte da Fase 7 e o conteúdo de `logs_erro` no mesmo instante — agora que o log de erros grava em banco, um 500 durante a suíte deixa rastro, o que antes não acontecia.

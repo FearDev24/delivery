@@ -306,10 +306,10 @@
 **Objetivo:** diagnóstico e rastreamento de segurança.
 
 **Checklist**
-- [ ] `Registrador.php` e `Auditoria.php` em `app/Core/`.
-- [ ] Handler global de erros gravando em `logs_erro`, com contingência em `storage/logs/`.
-- [ ] Log de segurança com a lista fechada de eventos da seção 19.2.
-- [ ] Tela A20 (consulta de logs), exclusiva do administrador.
+- [x] `Registrador.php` e `Auditoria.php` em `app/Core/`.
+- [x] Handler global de erros gravando em `logs_erro`, com contingência em `storage/logs/`.
+- [x] Log de segurança com a lista fechada de eventos da seção 19.2.
+- [x] Tela A20 (consulta de logs), exclusiva do administrador.
 
 **Critérios de pronto**
 - Erro forçado registrado no banco; com o banco indisponível, registrado no arquivo; eventos de segurança aparecendo.

@@ -53,6 +53,9 @@ O executor devolve código de saída 0 quando tudo passa e 1 quando alguma suít
 | `fase11_financeiro.php` | Estoque, despesas, faturamento e dashboard |
 | `fase12_clientes.php` | Clientes, bloqueio e avaliações na administração |
 | `fase13_configuracoes.php` | Taxas por bairro, horários, configurações e comanda proporcional |
+| `fase14_logs.php` | Log de erros em banco, contingência em arquivo e tela A20 |
+
+> A suíte da Fase 14 provoca erros **de verdade**: ela renomeia temporariamente uma tabela para a consulta falhar. As tabelas voltam ao lugar por `register_shutdown_function`, de modo que uma interrupção no meio não deixe o sistema quebrado. Se algum dia sobrar uma tabela com sufixo `_oculta_f14`, é só renomeá-la de volta.
 
 ---
 

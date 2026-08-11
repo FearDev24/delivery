@@ -71,6 +71,8 @@ $csrfToken = $csrfToken ?? '';
                        class="menu-item<?= ($menuAtivo ?? '') === 'horarios' ? ' menu-item--ativo' : '' ?>">Horários</a>
                     <a href="<?= url('admin/configuracoes') ?>"
                        class="menu-item<?= ($menuAtivo ?? '') === 'configuracoes' ? ' menu-item--ativo' : '' ?>">Configurações</a>
+                    <a href="<?= url('admin/logs/erros') ?>"
+                       class="menu-item<?= ($menuAtivo ?? '') === 'logs' ? ' menu-item--ativo' : '' ?>">Logs</a>
                 </nav>
 
                 <div class="cabecalho-publico__menu">
