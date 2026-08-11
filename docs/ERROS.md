@@ -217,4 +217,16 @@ Registrados para que ninguém "corrija" um comportamento que está certo:
 - **Sintoma:** numa execução da bateria completa, a suíte da Fase 7 reprovou 38 verificações em cascata, a partir de "Comanda tem o total". A execução seguinte, sem nenhuma alteração, passou.
 - **Causa: NÃO IDENTIFICADA.** A hipótese inicial era cache de bytecode do PHP servindo arquivo velho logo após uma edição, mas o `opcache` não está sequer habilitado no `php.ini` deste ambiente — a hipótese foi descartada.
 - **O que foi feito:** 13 execuções seguidas da bateria completa depois disso, incluindo a repetição da sequência exata que precedeu a falha (suíte da Fase 14 isolada e depois a bateria). Todas as 13 passaram com 571 aprovadas e nenhuma reprovação. Não foi possível reproduzir.
-- **Situação:** em aberto. Fica registrado por honestidade: **uma falha vista uma vez e não explicada não é uma falha resolvida.** Se reaparecer, capturar a saída completa da suíte da Fase 7 e o conteúdo de `logs_erro` no mesmo instante — agora que o log de erros grava em banco, um 500 durante a suíte deixa rastro, o que antes não acontecia.
+- **Situação em 11/08/2026, mais tarde: reapareceu e a causa foi identificada.** Ver a entrada seguinte.
+
+---
+
+## 11/08/2026 - Suítes reprovando uma a outra por sujeira deixada para trás
+
+- **Sintoma:** durante a Fase 15, a bateria completa passou a reprovar de forma instável — ora a suíte da Fase 7 em "Comanda tem o total", ora a da Fase 9 em "Pasta uploads/banners limpa", ora a da Fase 14. O número de reprovações mudava a cada execução (1, 2, 88), o que dava aparência de defeito aleatório. É a mesma instabilidade registrada na entrada anterior, agora reproduzível.
+- **Causa: sujeira acumulada entre execuções**, de duas origens distintas:
+  1. A suíte da Fase 15 enviava uma imagem de verdade para testar o upload legítimo e apagava só o registro no banco, deixando o **arquivo em `uploads/banners/`**. A suíte da Fase 9 confere que essa pasta termina vazia. A cada execução sobrava mais um arquivo, e o resultado dependia de quantos já havia.
+  2. A suíte da Fase 14 contava eventos de acesso negado filtrando **só pelo identificador**, sem a entidade. Como pedido e endereço têm numeração própria, um evento de `enderecos` com o mesmo número era contado junto.
+- **Solução aplicada:** a suíte da Fase 15 apaga também o arquivo do disco, e a da Fase 14 filtra por `entidade = 'pedidos'`. Os dois arquivos órfãos que já estavam em `uploads/banners/` foram removidos. Depois disso: **8 execuções seguidas da bateria completa, 653 aprovadas em todas**, incluindo as sequências que quebravam antes (suíte isolada seguida da bateria).
+- **Como evitar no futuro:** limpar o que se cria **em disco**, não só no banco — a limpeza que olha apenas para tabelas parece completa e não é. E contagem de log filtra sempre por evento **e** entidade **e** identificador: numeração se repete entre tabelas, e o teste passa a medir coincidência.
+- **Sobre a falha anterior:** a "Comanda tem o total" da entrada acima é dessa mesma família — estado vazando entre execuções. Não consegui amarrá-la a um artefato específico, então não afirmo que aquela ocorrência exata está explicada; afirmo que a classe de problema foi encontrada e corrigida, e que não reapareceu em 8 baterias seguidas.

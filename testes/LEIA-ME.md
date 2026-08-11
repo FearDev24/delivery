@@ -55,6 +55,10 @@ O executor devolve código de saída 0 quando tudo passa e 1 quando alguma suít
 | `fase13_configuracoes.php` | Taxas por bairro, horários, configurações e comanda proporcional |
 | `fase14_logs.php` | Log de erros em banco, contingência em arquivo e tela A20 |
 
+| `fase15_seguranca.php` | Os dez itens da revisão de segurança da seção 24.9 do FSD |
+
+> A suíte da Fase 15 altera temporariamente o `config/config.php` para conferir, na prática, o que o usuário veria em **produção** com um erro 500. O arquivo é restaurado por `register_shutdown_function`. Se algum dia ela for interrompida no pior instante, confira que `APP_DEBUG` voltou a `true` e `APP_ENV` a `desenvolvimento`.
+
 > A suíte da Fase 14 provoca erros **de verdade**: ela renomeia temporariamente uma tabela para a consulta falhar. As tabelas voltam ao lugar por `register_shutdown_function`, de modo que uma interrupção no meio não deixe o sistema quebrado. Se algum dia sobrar uma tabela com sufixo `_oculta_f14`, é só renomeá-la de volta.
 
 ---

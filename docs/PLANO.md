@@ -324,16 +324,16 @@
 **Objetivo:** percorrer item a item a lista da seção 24.9 do FSD.
 
 **Checklist**
-- [ ] Proteção de todas as pastas internas.
-- [ ] Bloqueio por tentativas de login.
-- [ ] CSRF em todos os formulários de alteração.
-- [ ] Escape de conteúdo em observações e avaliações.
-- [ ] Validação do tipo real de arquivo no upload.
-- [ ] Verificação de propriedade de registro (troca de identificador na URL).
-- [ ] Bloqueio de cliente encerrando a sessão na requisição seguinte.
-- [ ] Nenhuma mensagem de erro com detalhe técnico.
-- [ ] `config/config.php` não versionado e inacessível.
-- [ ] Cabeçalhos HTTP de segurança presentes.
+- [x] Proteção de todas as pastas internas.
+- [x] Bloqueio por tentativas de login.
+- [x] CSRF em todos os formulários de alteração.
+- [x] Escape de conteúdo em observações e avaliações.
+- [x] Validação do tipo real de arquivo no upload.
+- [x] Verificação de propriedade de registro (troca de identificador na URL).
+- [x] Bloqueio de cliente encerrando a sessão na requisição seguinte.
+- [x] Nenhuma mensagem de erro com detalhe técnico.
+- [x] `config/config.php` não versionado e inacessível.
+- [x] Cabeçalhos HTTP de segurança presentes.
 
 **Critérios de pronto:** todos os dez itens verificados na prática, não apenas no código.
 **Dependências:** Fases 1 a 14.

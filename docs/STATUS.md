@@ -29,15 +29,15 @@
 | 12 | Clientes, bloqueio e avaliações na administração | ✅ |
 | 13 | Taxas por bairro, horários, configurações (+ tamanho da fonte da comanda) | ✅ |
 | 14 | Logs de erro em banco, contingência em arquivo e tela de consulta A20 | ✅ |
-| **15** | **Revisão de segurança (lista da seção 24.9 do FSD)** | ⬜ **próxima** |
-| 16 | Qualidade e compatibilidade | ⬜ |
+| 15 | Revisão de segurança — os dez itens da seção 24.9 exercitados | ✅ |
+| **16** | **Qualidade e compatibilidade** | ⬜ **próxima** |
 | 17 | Preparação para o deploy | ⬜ |
 
 ---
 
 ## Testes
 
-Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 571 verificações automatizadas, todas aprovadas.**
+Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 653 verificações automatizadas, todas aprovadas.**
 
 As suítes moram em `testes/`. Para rodar:
 
@@ -56,6 +56,7 @@ C:\xampp\php\php.exe testes\rodar.php
 | Fase 12 | 56 | clientes, bloqueio, avaliações, somente leitura da A15 |
 | Fase 13 | 117 | taxas por bairro, horários, configurações, comanda proporcional |
 | Fase 14 | 80 | log de erros em banco, contingência em arquivo, tela A20, paginação |
+| Fase 15 | 82 | os dez itens da revisão de segurança (FSD 24.9) |
 
 **Garantias verificadas que não podem regredir:**
 
@@ -78,6 +79,10 @@ C:\xampp\php\php.exe testes\rodar.php
 - A senha usada no login **não** aparece na pilha gravada nem no arquivo de contingência.
 - **404 e 403 não entram no log de erros** — são respostas previstas, não defeito.
 - Acesso a registro de outro cliente vira evento `ACESSO_NEGADO`; identificador que simplesmente não existe **não** vira.
+- **As 57 rotas POST declaradas recusam a requisição sem token CSRF** — a lista sai do próprio `app/rotas.php`, então rota nova entra no teste sozinha.
+- PHP disfarçado de JPG é recusado pelo upload, e PHP dentro de `uploads/` **não executa**.
+- Em `APP_ENV = producao`, a tela de erro 500 não mostra caminho, SQL, nome de tabela nem pilha — só a mensagem genérica e o código de referência.
+- Os três cabeçalhos de segurança estão presentes inclusive no 404 e nos arquivos estáticos.
 
 > As suítes ficam em **`testes/`**, versionada no Git. É pasta interna: responde 404 no navegador e cada arquivo recusa execução fora da linha de comando. **Não vai para produção** — ver `testes/LEIA-ME.md`.
 >
@@ -256,6 +261,13 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 74. **O log de erros gravava sempre "usuário nenhum".** Lia `$_SESSION['usuario_id']`, que nunca existiu — a sessão guarda em `sess_admin` e `sess_cliente`. Entrou `Autenticacao::usuarioIdNaSessao()`, que lê a sessão **sem** consultar o banco, justamente porque quem a chama pode estar tratando uma falha de banco.
 75. **A tela A20 é somente leitura.** Não existe rota POST para log, e é de propósito: o log é o registro do que aconteceu, e apagá-lo tiraria o valor de tê-lo (FSD 19.2, retenção).
 76. **Listagem paginada em 50 por página.** Log cresce sem limite; sem paginação a tela pararia de abrir depois de alguns meses de operação. Página inventada cai na primeira ou na última, em vez de dar erro.
+
+### Fase 15 — revisão de segurança
+
+77. **A lista de rotas POST do teste de CSRF sai do `app/rotas.php`**, não de uma lista escrita à mão. Rota nova entra no teste sozinha; lista à mão envelhece no dia em que alguém esquece de atualizá-la. Hoje são 57 rotas, todas recusando sem token.
+78. **O item "nenhuma mensagem com detalhe técnico" é verificado com `APP_ENV = producao` de verdade.** A suíte altera o `config/config.php`, mede o que o usuário final veria e devolve o arquivo original, com rede de segurança em `register_shutdown_function`. Em desenvolvimento o detalhe aparece por decisão do FSD 20.2 — testar só nesse modo não provaria nada sobre produção.
+79. **O bloqueio por tentativas é provado recusando a senha CERTA.** Contar mensagens de erro não prova nada: o que prova é que, durante o bloqueio, nem quem sabe a senha entra.
+80. **A proteção das pastas internas é conferida nas duas camadas**: 404 pela web em 18 caminhos, e varredura de todo arquivo PHP interno confirmando a guarda de acesso direto — porque o FSD 24.7 diz que a aplicação não pode depender só do `.htaccess`.
 
 ### Ferramentas de desenvolvimento
 

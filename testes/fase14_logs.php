@@ -291,11 +291,13 @@ verificar(
     'Acesso a registro alheio foi para o log de seguranca',
     (int) $pdo->query("SELECT COUNT(*) FROM logs_seguranca WHERE evento = 'ACESSO_NEGADO'")->fetchColumn() > 0
 );
+// O filtro precisa da entidade: só o identificador não basta, porque o mesmo
+// número existe em tabelas diferentes e a contagem daria falso negativo.
 verificar(
     'O log aponta a entidade e o registro',
     (int) $pdo->query(
         "SELECT COUNT(*) FROM logs_seguranca
-          WHERE evento = 'ACESSO_NEGADO' AND entidade IS NOT NULL AND registro_id = {$pedidoAlheio}"
+          WHERE evento = 'ACESSO_NEGADO' AND entidade = 'pedidos' AND registro_id = {$pedidoAlheio}"
     )->fetchColumn() === 1
 );
 
