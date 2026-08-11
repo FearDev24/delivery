@@ -141,11 +141,12 @@ Mensagem com mais de uma linha **ou com aspas duplas** vai por arquivo: `git com
 
 | # | Pendência | Quando resolve |
 |---|---|---|
-| 1 | **Hostnet tem SSH ou PHP em linha de comando?** Sem isso, as migrations em produção dependem do `exportar-sql` importado pelo phpMyAdmin. | Antes da Fase 17 — precisa de confirmação sua |
-| 2 | **Impressão silenciosa** exige Chrome com `--kiosk-printing` e impressora térmica como padrão do sistema. | Ao instalar o computador da loja |
+| 1 | ~~Hostnet tem SSH ou PHP em linha de comando?~~ **Você confirmou que sim** (11/08/2026). As migrations rodam por `php database/migrar.php aplicar` na hospedagem. O `exportar-sql` continua existindo como alternativa, mas deixa de ser o caminho principal. **A confirmar na prática no primeiro acesso ao servidor.** | Fase 17 |
+| 2 | ~~Impressão silenciosa exige Chrome com `--kiosk-printing`.~~ **Você confirmou que vai configurar** o computador da loja com o Chrome nesse modo e a impressora térmica como padrão do sistema. | Ao instalar o computador da loja |
 | 3 | ~~As suítes de teste estão em pasta temporária.~~ **Resolvida:** viraram a pasta `testes/`, versionada. Falta só excluí-la do envio para a hospedagem. | Exclusão do deploy: Fase 17 |
-| 4 | `ADMIN_EMAIL_INICIAL` está como `admin@devorandos.local`. Trocar por um endereço real. | Fase 17 |
-| 5 | O Apache do XAMPP anuncia a própria versão no cabeçalho `Server`. É configuração do servidor (`ServerTokens`), não do sistema. | Fase 15 / deploy |
+| 4 | `ADMIN_EMAIL_INICIAL` está como `admin@devorandos.local`. Trocar por um endereço real — **falta você informar qual**, um "sim" não resolve esta. | Fase 17 |
+| 5 | ~~O Apache do XAMPP anuncia a própria versão no cabeçalho `Server`.~~ **Ciente e aceito.** É configuração do servidor (`ServerTokens`), não do sistema — nada a fazer no código. | Fase 15 / deploy |
+| 6 | A senha fictícia `SenhaTeste123` está em claro em `testes/preparar.php`. **Você está ciente e aceitou.** É fixture de ambiente local; a pasta não vai para produção. | — |
 
 ---
 
@@ -241,3 +242,8 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 54. **Nenhum caminho de máquina nas suítes.** A raiz vem de `__DIR__` e a URL de `APP_URL`. As versões antigas fixavam `C:/xampp/htdocs/SistemaDelivery`, o que contrariava a regra de funcionar em qualquer subpasta (FSD 4.1 e 5.5).
 55. **`testes/preparar.php` zera as tentativas de login das contas de teste.** As suítes erram a senha de propósito; duas execuções seguidas estouravam o limite do FSD 15.5 e a terceira reprovava 246 verificações por redirecionamento. Não era defeito, era a proteção funcionando — mas escondia defeito de verdade. Descoberto ao rodar a bateria três vezes seguidas.
 56. **O executor repõe os dados de apoio antes de cada suíte.** Uma suíte limpa o que criou e podia levar junto algo que a seguinte esperava encontrar. Assim nenhuma depende da ordem.
+
+### Publicação
+
+57. **Migrations em produção rodam por linha de comando.** Você confirmou que a Hostnet oferece SSH com PHP em linha de comando, então a Fase 17 usa `php database/migrar.php aplicar` no servidor. O `exportar-sql` permanece como plano B, para o caso de o acesso não sair como esperado — vale confirmar na prática no primeiro acesso, antes de contar com ele.
+58. **`testes/` não é enviada para a hospedagem.** Junto com `docs/`, é a pasta que existe só em desenvolvimento. A lista de exclusão do envio entra na Fase 17.
