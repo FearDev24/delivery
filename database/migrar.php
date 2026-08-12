@@ -247,13 +247,20 @@ function comandoExportarSql(): void
     }
 
     // Dados iniciais obrigatórios: apenas as configurações padrão.
+    //
+    // O INSERT é IGNORE de propósito. Uma migration pode ter criado a mesma
+    // chave — a 022 cria `comanda.tamanho_fonte_px` para bancos anteriores a
+    // ela —, e nesse caso o INSERT comum abortaria a importação inteira no
+    // índice único da coluna `chave`. Com IGNORE, a linha que já existe é
+    // apenas ignorada e o arquivo continua sendo aplicável de ponta a ponta.
     $sql[] = '-- ' . str_repeat('-', 70);
     $sql[] = '-- Dados iniciais: configurações padrão (FSD 20.1)';
+    $sql[] = '-- Usa INSERT IGNORE: alguma migration pode já ter criado a chave.';
     $sql[] = '-- ' . str_repeat('-', 70);
 
     foreach (linhasConfiguracaoPadrao() as $config) {
         $sql[] = sprintf(
-            'INSERT INTO `configuracoes` (`chave`, `valor`, `tipo`, `descricao`, `atualizado_em`) VALUES (%s, %s, %s, %s, %s);',
+            'INSERT IGNORE INTO `configuracoes` (`chave`, `valor`, `tipo`, `descricao`, `atualizado_em`) VALUES (%s, %s, %s, %s, %s);',
             aspas($config['chave']),
             aspas($config['valor']),
             aspas($config['tipo']),
@@ -261,6 +268,34 @@ function comandoExportarSql(): void
             aspas($agora)
         );
     }
+
+    // Administrador inicial.
+    //
+    // Sem ele, quem importa este arquivo fica sem nenhuma forma de entrar: o
+    // administrador não tem cadastro público (FSD 9.1) e não há tela para
+    // criá-lo. Vai para o arquivo apenas o HASH da senha; a senha em si é
+    // exibida uma única vez no terminal e não é gravada em lugar nenhum
+    // (FSD 24.4). Nasce com `senha_provisoria = 1`, então o primeiro login
+    // obriga a troca antes de qualquer outra tela (FSD 15.2, passo 7).
+    $senhaAdmin = gerarSenhaProvisoriaExportacao();
+
+    $sql[] = '';
+    $sql[] = '-- ' . str_repeat('-', 70);
+    $sql[] = '-- Administrador inicial (FSD 11.4)';
+    $sql[] = '-- A senha NAO esta neste arquivo, apenas o hash dela.';
+    $sql[] = '-- O primeiro login obriga a troca da senha provisoria.';
+    $sql[] = '-- ' . str_repeat('-', 70);
+    $sql[] = sprintf(
+        'INSERT IGNORE INTO `usuarios` (`nome`, `email`, `telefone`, `senha_hash`, `perfil`, `situacao`, `senha_provisoria`, `criado_em`)'
+        . ' VALUES (%s, %s, %s, %s, %s, %s, 1, %s);',
+        aspas('Administrador'),
+        aspas(ADMIN_EMAIL_INICIAL),
+        aspas('00000000000'),
+        aspas(password_hash($senhaAdmin, PASSWORD_DEFAULT)),
+        aspas('administrador'),
+        aspas('ativo'),
+        aspas($agora)
+    );
 
     $sql[] = '';
     $sql[] = '-- ' . str_repeat('-', 70);
@@ -290,6 +325,36 @@ function comandoExportarSql(): void
     linha('');
     linha(sprintf('%d migration(s) e %d configuração(ões) exportadas.', count($arquivos), count(linhasConfiguracaoPadrao())));
     linha('O banco local NÃO foi alterado por este comando.');
+    linha('');
+    linha(str_repeat('=', 70));
+    linha('ADMINISTRADOR INCLUÍDO NO ARQUIVO');
+    linha('  E-mail: ' . ADMIN_EMAIL_INICIAL);
+    linha('  Senha provisória: ' . $senhaAdmin);
+    linha('');
+    linha('  Anote agora: esta senha aparece UMA única vez e não fica gravada');
+    linha('  em lugar nenhum. O arquivo .sql guarda apenas o hash dela.');
+    linha('  O primeiro login vai exigir a troca da senha.');
+    linha(str_repeat('=', 70));
+}
+
+/**
+ * Senha provisória do administrador incluído no arquivo exportado.
+ *
+ * O alfabeto exclui caracteres que se confundem ao ler da tela (0/O, 1/l/I),
+ * porque esta senha é anotada à mão a partir do terminal. Mesma regra do seed
+ * em `database/seeds/administrador.php`.
+ */
+function gerarSenhaProvisoriaExportacao(): string
+{
+    $alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    $ultimo = strlen($alfabeto) - 1;
+    $senha = '';
+
+    for ($i = 0; $i < 16; $i++) {
+        $senha .= $alfabeto[random_int(0, $ultimo)];
+    }
+
+    return $senha;
 }
 
 // =========================================================================

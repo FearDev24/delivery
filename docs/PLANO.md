@@ -361,10 +361,14 @@
 **Objetivo:** deixar o sistema publicável na Hostnet.
 
 **Checklist**
-- [ ] `config/config.php` de produção: credenciais reais, `APP_ENV = 'producao'`, `APP_DEBUG = false`, `APP_URL` correto, `APP_TIMEZONE` confirmado, `MAIL_FROM` com domínio da hospedagem.
-- [ ] Confirmar que o arquivo não está versionado.
-- [ ] Estrutura do banco em produção: `php database/migrar.php aplicar` ou importação do SQL gerado por `exportar-sql`.
-- [ ] Verificar limites de upload e tempo de execução da hospedagem.
+- [~] `config/config.php` de produção. **Preparado, não executado:** o modelo está completo em `config/config.exemplo.php` e o roteiro em `docs/DEPLOY.md` diz o valor de cada constante. O arquivo real só pode ser criado no servidor, com as credenciais da Hostnet.
+- [x] Confirmar que o arquivo não está versionado. — Conferido por `git check-ignore`; o SQL exportado também é ignorado.
+- [x] Estrutura do banco em produção. — Os **dois** caminhos verificados: `aplicar` no banco local e o SQL do `exportar-sql` **importado num banco vazio**, comparado tabela a tabela com o de desenvolvimento.
+- [~] Verificar limites de upload e tempo de execução da hospedagem. **Ferramenta pronta, servidor não conferido:** `php database/verificar-ambiente.php` reporta versão, extensões, limites, permissões e fuso. Precisa rodar na Hostnet.
+- [x] **Provar que o sistema funciona em qualquer subpasta** (FSD 4.1 e 5.5) — não estava no checklist e faz parte do critério de pronto.
 
 **Critérios de pronto:** sistema funcionando em produção, em subpasta, com todas as proteções ativas.
+
+**Situação:** a parte **em subpasta** e **com todas as proteções ativas** está provada. A parte **em produção** depende de acesso à Hostnet e do e-mail real do administrador — ver `docs/DEPLOY.md` e as pendências do `docs/STATUS.md`.
+
 **Dependências:** Fase 16.

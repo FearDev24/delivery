@@ -139,6 +139,7 @@ database/
   seeds/                      Dados iniciais obrigatórios
   exportado/                  SQL gerado para importação manual (não versionado)
   migrar.php                  Executor de migrations — somente linha de comando
+  verificar-ambiente.php      Conferência da hospedagem — somente linha de comando
 storage/logs/                 Log de contingência em arquivo
 assets/                       Leitura pública
   css/ js/ img/ fonts/ vendor/bootstrap/ vendor/bootstrap-icons/
@@ -172,8 +173,13 @@ php database/migrar.php reverter
 php database/migrar.php exportar-sql
 ```
 
+```bash
+php database/verificar-ambiente.php
+```
+
 - As migrations rodam **exclusivamente por linha de comando**. O executor recusa execução por requisição web. **Não existe rota, tela ou URL para migrations.**
-- `exportar-sql` gera o `.sql` completo em `database/exportado/` para importar em hospedagem sem linha de comando.
+- `exportar-sql` gera o `.sql` completo em `database/exportado/` para importar em hospedagem sem linha de comando. O arquivo inclui o administrador inicial com **apenas o hash** da senha; a senha aparece uma vez no terminal.
+- `verificar-ambiente` roda **na hospedagem**, antes de publicar, e reporta versão do PHP, extensões, limites de upload, tempo, memória, permissões de pasta e fuso. Não altera nada. O roteiro completo de publicação está em `docs/DEPLOY.md`.
 - Não há instalação de dependências, build nem bundler. A validação de cada fase é **manual**, pelos critérios da seção 26 do FSD e pelos "critérios de pronto" de cada fase de `docs/PLANO.md`.
 
 ```bash

@@ -31,7 +31,7 @@
 | 14 | Logs de erro em banco, contingência em arquivo e tela de consulta A20 | ✅ |
 | 15 | Revisão de segurança — os dez itens da seção 24.9 exercitados | ✅ |
 | 16 | Qualidade e compatibilidade | ✅ (Firefox pendente — ver Pendências) |
-| **17** | **Preparação para o deploy** | ⬜ **próxima** |
+| 17 | Preparação para o deploy | ✅ preparada — **publicação depende de você**, ver `docs/DEPLOY.md` |
 
 ---
 
@@ -92,6 +92,12 @@ C:\xampp\php\php.exe testes\rodar.php
 > As suítes ficam em **`testes/`**, versionada no Git. É pasta interna: responde 404 no navegador e cada arquivo recusa execução fora da linha de comando. **Não vai para produção** — ver `testes/LEIA-ME.md`.
 >
 > Isso convive com o FSD 25, que diz que o projeto não tem suíte automatizada: a validação de cada fase continua sendo manual, pelos critérios de pronto do `docs/PLANO.md`. O que está em `testes/` é o registro executável do que já foi verificado à mão, para não repetir a regressão no braço a cada fase.
+
+### Verificações da Fase 17
+
+- **Sistema rodando de outra subpasta.** O projeto foi copiado para `LojaTeste-Deploy`, com `APP_URL` apontando para lá, e exercitado inteiro. **292 links e assets em 12 telas, todos apontando para a subpasta nova**, e nenhum vestígio do nome da pasta original em resposta alguma. A bateria completa rodou contra a cópia: 722 de 730 — as 8 diferenças são das suítes lendo o disco do projeto original enquanto o sistema roda da cópia, nenhuma do sistema.
+- **SQL do `exportar-sql` importado num banco vazio.** As 22 tabelas recriadas, estrutura comparada uma a uma com `SHOW CREATE TABLE` — idênticas. 22 migrations registradas como aplicadas, 13 configurações, 1 administrador, e **zero** dado de operação.
+- **Conferidor de ambiente** (`database/verificar-ambiente.php`) rodando: aponta corretamente os quatro pontos que mudam na produção (`APP_ENV`, `APP_DEBUG`, `APP_URL` e o e-mail fictício do administrador).
 
 ### Conferência no navegador (Fase 16)
 
@@ -170,7 +176,7 @@ Mensagem com mais de uma linha **ou com aspas duplas** vai por arquivo: `git com
 | 1 | ~~Hostnet tem SSH ou PHP em linha de comando?~~ **Você confirmou que sim** (11/08/2026). As migrations rodam por `php database/migrar.php aplicar` na hospedagem. O `exportar-sql` continua existindo como alternativa, mas deixa de ser o caminho principal. **A confirmar na prática no primeiro acesso ao servidor.** | Fase 17 |
 | 2 | ~~Impressão silenciosa exige Chrome com `--kiosk-printing`.~~ **Você confirmou que vai configurar** o computador da loja com o Chrome nesse modo e a impressora térmica como padrão do sistema. | Ao instalar o computador da loja |
 | 3 | ~~As suítes de teste estão em pasta temporária.~~ **Resolvida:** viraram a pasta `testes/`, versionada. Falta só excluí-la do envio para a hospedagem. | Exclusão do deploy: Fase 17 |
-| 4 | `ADMIN_EMAIL_INICIAL` está como `admin@devorandos.local`. Trocar por um endereço real — **falta você informar qual**, um "sim" não resolve esta. | Fase 17 |
+| 4 | `ADMIN_EMAIL_INICIAL` está como `admin@devorandos.local`. Trocar por um endereço real — **falta você informar qual**. O conferidor de ambiente recusa endereço terminado em `.local`. | Ao criar o `config.php` no servidor |
 | 5 | ~~O Apache do XAMPP anuncia a própria versão no cabeçalho `Server`.~~ **Ciente e aceito.** É configuração do servidor (`ServerTokens`), não do sistema — nada a fazer no código. | Fase 15 / deploy |
 | 6 | A senha fictícia `SenhaTeste123` está em claro em `testes/preparar.php`. **Você está ciente e aceitou.** É fixture de ambiente local; a pasta não vai para produção. | — |
 | 7 | **O Firefox não foi testado.** A Fase 16 cobriu 261 combinações em navegador Chromium, mas não há Firefox neste ambiente. Como o projeto não usa nada além de CSS e JS padrão, o risco é baixo — mas baixo não é nenhum. | Abrir as telas principais no Firefox antes de publicar |
@@ -287,6 +293,13 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 82. **A animação nunca é a única informação.** O ícone gira, mas o texto ao lado diz o mesmo — e quem configurou menos movimento no sistema não vê o giro (`prefers-reduced-motion`).
 83. **O teste de "nenhuma referência externa" procura REQUISIÇÃO, não a palavra "http".** Os arquivos do Bootstrap trazem o site do projeto no cabeçalho de licença; isso não busca nada. O que o teste procura é `src`, `href`, `action`, `url()`, `@import` e `fetch` apontando para fora.
 84. **Raio 999px no botão "Buscar" é correto, não desvio.** Ele faz parte da barra de busca, e o `DESIGN.md` dá 999px a chips **e barras de busca**. Foi conferido subindo a árvore do elemento antes de concluir.
+
+### Fase 17 — publicação
+
+85. **O SQL exportado passou a incluir o administrador** (decisão sua, 12/08/2026). Sem ele, quem importasse o arquivo ficaria sem nenhuma forma de entrar: o administrador não tem cadastro público e não existe tela para criá-lo. Vai no arquivo **apenas o hash**; a senha é exibida uma vez no terminal e nasce como provisória, com troca obrigatória no primeiro login. A promessa do código mudou de "nem o hash vai" para "a senha não vai" — está registrado no seed.
+86. **O bloco de configurações do SQL exportado usa `INSERT IGNORE`.** A migration 022 cria `comanda.tamanho_fonte_px` para bancos anteriores a ela, e o seed cria a mesma chave: num banco vazio as duas rodavam e a segunda abortava a importação inteira no índice único. Só uma importação de verdade revelaria isso.
+87. **`database/verificar-ambiente.php` é da mesma família do executor de migrations**: só linha de comando, 404 pela web, guarda de `PHP_SAPI` antes de carregar configuração. Ele não altera nada — só reporta e devolve código de saída 1 quando há impedimento.
+88. **A publicação em si não foi feita, e isso é dito em todo lugar.** O que dependia de acesso à Hostnet ficou preparado e documentado em `docs/DEPLOY.md`, com a lista de conferência pós-publicação. Marcar a fase inteira como concluída seria mentir sobre o que existe.
 
 ### Ferramentas de desenvolvimento
 

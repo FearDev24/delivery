@@ -7,7 +7,10 @@
  * linha de comando e marcada como provisória — o login obriga a troca antes
  * de qualquer outra tela (FSD 15.2, passo 7).
  *
- * A senha nunca é gravada em log, arquivo ou no SQL exportado (FSD 24.5).
+ * A senha nunca é gravada em log nem em arquivo (FSD 24.5). O SQL gerado por
+ * `exportar-sql` inclui o administrador — sem ele, quem importa o arquivo
+ * ficaria sem nenhuma forma de entrar —, mas leva apenas o HASH da senha; a
+ * senha em si é exibida uma única vez no terminal, como aqui.
  */
 
 declare(strict_types=1);
