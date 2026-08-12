@@ -191,6 +191,8 @@ function ativarPainelDePedidos() {
     };
 
     var aviso = document.querySelector('[data-painel-aviso]');
+    var caixaEstado = document.querySelector('[data-painel-estado]');
+    var textoEstado = document.querySelector('[data-painel-estado-texto]');
 
     // Fila de impressão: um pedido por vez, para a impressora não receber
     // várias comandas ao mesmo tempo.
@@ -200,6 +202,30 @@ function ativarPainelDePedidos() {
         if (aviso) {
             aviso.hidden = !visivel;
         }
+    }
+
+    /**
+     * Estado da verificação periódica (FSD 26, "estados de tela").
+     *
+     * O painel fica aberto o expediente inteiro. Sem este aviso não há como
+     * distinguir "está verificando" de "travou calado", e a loja só
+     * descobriria o problema quando um pedido não imprimisse.
+     */
+    function mostrarEstado(texto, carregando) {
+        if (caixaEstado) {
+            caixaEstado.setAttribute('aria-busy', carregando ? 'true' : 'false');
+            caixaEstado.classList.toggle('painel-verificacao--carregando', carregando);
+        }
+
+        if (textoEstado) {
+            textoEstado.textContent = texto;
+        }
+    }
+
+    function horaAgora() {
+        var agora = new Date();
+
+        return ('0' + agora.getHours()).slice(-2) + ':' + ('0' + agora.getMinutes()).slice(-2);
     }
 
     /**
@@ -286,6 +312,8 @@ function ativarPainelDePedidos() {
      * Um ciclo de verificação.
      */
     function verificar() {
+        mostrarEstado('Verificando novos pedidos…', true);
+
         fetch(estado.urlVerificar + '?ultimo_id=' + estado.ultimoId, {
             credentials: 'same-origin',
             headers: { 'Accept': 'application/json' }
@@ -293,6 +321,7 @@ function ativarPainelDePedidos() {
             if (resposta.status === 401) {
                 // Sessão expirada: para de verificar e avisa, em vez de
                 // seguir batendo no servidor sem permissão.
+                mostrarEstado('Sessão expirada. Entre de novo para retomar a verificação.', false);
                 mostrarAviso(true);
                 throw new Error('sessao_expirada');
             }
@@ -304,6 +333,7 @@ function ativarPainelDePedidos() {
             return resposta.json();
         }).then(function (dados) {
             mostrarAviso(false);
+            mostrarEstado('Última verificação às ' + horaAgora() + '.', false);
 
             if (dados.quantidade > 0) {
                 estado.ultimoId = Math.max.apply(null, dados.ids);
@@ -317,6 +347,7 @@ function ativarPainelDePedidos() {
             // Falha de comunicação: aviso discreto, a fila carregada continua
             // na tela e o próximo ciclo tenta de novo (FSD F06, contingência).
             mostrarAviso(true);
+            mostrarEstado('Não foi possível verificar agora. Tentando de novo…', false);
         });
     }
 

@@ -56,6 +56,9 @@ O executor devolve código de saída 0 quando tudo passa e 1 quando alguma suít
 | `fase14_logs.php` | Log de erros em banco, contingência em arquivo e tela A20 |
 
 | `fase15_seguranca.php` | Os dez itens da revisão de segurança da seção 24.9 do FSD |
+| `fase16_qualidade.php` | Estados de tela, ausência de CDN e de depuração, estrutura e rótulos |
+
+> A suíte da Fase 16 cobre o que é verificável por máquina. **Aparência, hierarquia visual e comportamento em Firefox continuam sendo conferência humana** — o que foi medido no navegador está registrado no `docs/STATUS.md`.
 
 > A suíte da Fase 15 altera temporariamente o `config/config.php` para conferir, na prática, o que o usuário veria em **produção** com um erro 500. O arquivo é restaurado por `register_shutdown_function`. Se algum dia ela for interrompida no pior instante, confira que `APP_DEBUG` voltou a `true` e `APP_ENV` a `desenvolvimento`.
 

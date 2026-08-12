@@ -188,6 +188,11 @@ $valorMinimo = str_replace('.', ',', (string) ($valores['pedido.valor_minimo'] ?
                     ?>
                     <iframe id="previa-comanda" class="previa-comanda" title="Prévia da comanda"
                             src="<?= url('admin/configuracoes/previa-comanda') ?>"></iframe>
+
+                    <?php // Estado de carregamento da prévia (FSD 26). ?>
+                    <p id="previa-estado" class="campo__ajuda" aria-live="polite" role="status">
+                        Prévia com os valores salvos.
+                    </p>
                 </div>
             </div>
         </div>

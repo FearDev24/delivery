@@ -30,14 +30,14 @@
 | 13 | Taxas por bairro, horários, configurações (+ tamanho da fonte da comanda) | ✅ |
 | 14 | Logs de erro em banco, contingência em arquivo e tela de consulta A20 | ✅ |
 | 15 | Revisão de segurança — os dez itens da seção 24.9 exercitados | ✅ |
-| **16** | **Qualidade e compatibilidade** | ⬜ **próxima** |
-| 17 | Preparação para o deploy | ⬜ |
+| 16 | Qualidade e compatibilidade | ✅ (Firefox pendente — ver Pendências) |
+| **17** | **Preparação para o deploy** | ⬜ **próxima** |
 
 ---
 
 ## Testes
 
-Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 653 verificações automatizadas, todas aprovadas.**
+Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 730 verificações automatizadas, todas aprovadas.**
 
 As suítes moram em `testes/`. Para rodar:
 
@@ -57,6 +57,7 @@ C:\xampp\php\php.exe testes\rodar.php
 | Fase 13 | 117 | taxas por bairro, horários, configurações, comanda proporcional |
 | Fase 14 | 80 | log de erros em banco, contingência em arquivo, tela A20, paginação |
 | Fase 15 | 82 | os dez itens da revisão de segurança (FSD 24.9) |
+| Fase 16 | 77 | estados de tela, ausência de CDN e depuração, estrutura e rótulos |
 
 **Garantias verificadas que não podem regredir:**
 
@@ -83,10 +84,20 @@ C:\xampp\php\php.exe testes\rodar.php
 - PHP disfarçado de JPG é recusado pelo upload, e PHP dentro de `uploads/` **não executa**.
 - Em `APP_ENV = producao`, a tela de erro 500 não mostra caminho, SQL, nome de tabela nem pilha — só a mensagem genérica e o código de referência.
 - Os três cabeçalhos de segurança estão presentes inclusive no 404 e nos arquivos estáticos.
+- Nenhuma requisição a host externo em 169 arquivos; Bootstrap, ícones e fontes respondem 200 do servidor local.
+- Nenhuma chamada de depuração no código, e nenhuma tela renderiza aviso do PHP.
+- Todo campo de formulário tem rótulo associado, toda imagem tem `alt`, e cada tela tem um único `<h1>`.
+- A ordem das folhas de estilo é a exigida em toda resposta HTML.
 
 > As suítes ficam em **`testes/`**, versionada no Git. É pasta interna: responde 404 no navegador e cada arquivo recusa execução fora da linha de comando. **Não vai para produção** — ver `testes/LEIA-ME.md`.
 >
 > Isso convive com o FSD 25, que diz que o projeto não tem suíte automatizada: a validação de cada fase continua sendo manual, pelos critérios de pronto do `docs/PLANO.md`. O que está em `testes/` é o registro executável do que já foi verificado à mão, para não repetir a regressão no braço a cada fase.
+
+### Conferência no navegador (Fase 16)
+
+Além das suítes, a Fase 16 mediu no navegador **261 combinações** de tela e largura — 29 rotas em 320, 375, 414, 600, 768, 900, 992, 1280 e 1440 px. **Nenhum estouro horizontal em nenhuma delas.** Dois defeitos reais foram encontrados e corrigidos aí (menu público a 768px e card de produto a 320px).
+
+Medido também, e conferindo com o `DESIGN.md`: `--cor-primary` = `#bb001b`, fundo `rgb(251,249,248)`, Plus Jakarta Sans nos títulos e Work Sans no texto, ambas carregadas dos `.woff2` locais, raio 12px em botão e campo, 24px em cartão grande, 999px em chip e barra de busca.
 
 ### O que ainda não foi possível testar
 
@@ -162,6 +173,7 @@ Mensagem com mais de uma linha **ou com aspas duplas** vai por arquivo: `git com
 | 4 | `ADMIN_EMAIL_INICIAL` está como `admin@devorandos.local`. Trocar por um endereço real — **falta você informar qual**, um "sim" não resolve esta. | Fase 17 |
 | 5 | ~~O Apache do XAMPP anuncia a própria versão no cabeçalho `Server`.~~ **Ciente e aceito.** É configuração do servidor (`ServerTokens`), não do sistema — nada a fazer no código. | Fase 15 / deploy |
 | 6 | A senha fictícia `SenhaTeste123` está em claro em `testes/preparar.php`. **Você está ciente e aceitou.** É fixture de ambiente local; a pasta não vai para produção. | — |
+| 7 | **O Firefox não foi testado.** A Fase 16 cobriu 261 combinações em navegador Chromium, mas não há Firefox neste ambiente. Como o projeto não usa nada além de CSS e JS padrão, o risco é baixo — mas baixo não é nenhum. | Abrir as telas principais no Firefox antes de publicar |
 
 ---
 
@@ -268,6 +280,13 @@ Escolhas que **não** estão no FSD, ou que interpretam um ponto ambíguo dele. 
 78. **O item "nenhuma mensagem com detalhe técnico" é verificado com `APP_ENV = producao` de verdade.** A suíte altera o `config/config.php`, mede o que o usuário final veria e devolve o arquivo original, com rede de segurança em `register_shutdown_function`. Em desenvolvimento o detalhe aparece por decisão do FSD 20.2 — testar só nesse modo não provaria nada sobre produção.
 79. **O bloqueio por tentativas é provado recusando a senha CERTA.** Contar mensagens de erro não prova nada: o que prova é que, durante o bloqueio, nem quem sabe a senha entra.
 80. **A proteção das pastas internas é conferida nas duas camadas**: 404 pela web em 18 caminhos, e varredura de todo arquivo PHP interno confirmando a guarda de acesso direto — porque o FSD 24.7 diz que a aplicação não pode depender só do `.htaccess`.
+
+### Fase 16 — qualidade
+
+81. **O estado "carregando" faltava e foi construído.** O painel fica aberto o expediente inteiro: sem ele não havia como distinguir "está verificando" de "travou calado", e a loja só descobriria o problema quando um pedido não imprimisse. Agora mostra "Verificando novos pedidos…" durante o ciclo e "Última verificação às HH:MM" depois, com `aria-live` para leitor de tela. A prévia da comanda ganhou o equivalente.
+82. **A animação nunca é a única informação.** O ícone gira, mas o texto ao lado diz o mesmo — e quem configurou menos movimento no sistema não vê o giro (`prefers-reduced-motion`).
+83. **O teste de "nenhuma referência externa" procura REQUISIÇÃO, não a palavra "http".** Os arquivos do Bootstrap trazem o site do projeto no cabeçalho de licença; isso não busca nada. O que o teste procura é `src`, `href`, `action`, `url()`, `@import` e `fetch` apontando para fora.
+84. **Raio 999px no botão "Buscar" é correto, não desvio.** Ele faz parte da barra de busca, e o `DESIGN.md` dá 999px a chips **e barras de busca**. Foi conferido subindo a árvore do elemento antes de concluir.
 
 ### Ferramentas de desenvolvimento
 

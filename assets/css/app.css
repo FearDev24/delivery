@@ -283,6 +283,11 @@ main {
 
 .cabecalho-publico__menu {
     display: flex;
+    /* A quebra vale SEMPRE, não só no telefone. O menu cresce conforme as
+       telas nascem, e numa faixa intermediária como 768px ele deixava de
+       caber e empurrava a página inteira para o lado. Mesmo defeito que o
+       menu administrativo já teve. */
+    flex-wrap: wrap;
     gap: var(--esp-xs);
 }
 
@@ -771,7 +776,10 @@ main {
 
 .lista-produtos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    /* O `min()` impede que o mínimo de 300px estoure a tela em aparelho
+       estreito: abaixo disso o card passa a ocupar a largura disponível em
+       vez de empurrar a página para o lado. */
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: var(--esp-md);
     margin: 0;
     padding: 0;
@@ -1872,4 +1880,30 @@ main {
     font-size: var(--tipo-body-sm-tamanho);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+/* ==========================================================================
+   Fase 16 - estado de carregamento (FSD 26)
+   ========================================================================== */
+
+/* O estado normal e discreto: e informacao de apoio, nao alerta. O aviso de
+   falha, esse sim, continua com a cor de atencao. */
+.painel-verificacao--estado {
+    background-color: var(--cor-surface-container);
+    color: var(--cor-on-surface-variant);
+}
+
+/* A animacao acompanha o texto, nunca o substitui: quem nao ve o giro le
+   "Verificando novos pedidos...". */
+.painel-verificacao--carregando .bi-arrow-repeat {
+    animation: girar 1.2s linear infinite;
+}
+
+@keyframes girar {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* Quem pediu menos movimento no sistema nao ve o giro. */
+@media (prefers-reduced-motion: reduce) {
+    .painel-verificacao--carregando .bi-arrow-repeat { animation: none; }
 }

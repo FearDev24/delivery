@@ -21,6 +21,22 @@
 
     var base = quadro.getAttribute('src');
     var espera = null;
+    var textoEstado = document.getElementById('previa-estado');
+
+    // Estado de carregamento (FSD 26): recarregar o quadro leva um instante,
+    // e sem aviso parece que o campo não fez efeito.
+    function mostrarEstado(texto, carregando) {
+        if (!textoEstado) {
+            return;
+        }
+
+        textoEstado.textContent = texto;
+        textoEstado.setAttribute('aria-busy', carregando ? 'true' : 'false');
+    }
+
+    quadro.addEventListener('load', function () {
+        mostrarEstado('Prévia atualizada.', false);
+    });
 
     function dentroDaFaixa(campo) {
         var numero = parseInt(campo.value, 10);
@@ -39,9 +55,11 @@
         var fonte = dentroDaFaixa(campoFonte);
 
         if (largura === null || fonte === null) {
+            mostrarEstado('Valor fora da faixa: a prévia não foi atualizada.', false);
             return;
         }
 
+        mostrarEstado('Atualizando prévia…', true);
         quadro.setAttribute('src', base + '?largura=' + largura + '&fonte=' + fonte);
     }
 

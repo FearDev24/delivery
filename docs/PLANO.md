@@ -345,11 +345,11 @@
 **Objetivo:** o sistema funcionando bem de verdade, nos dois navegadores e nos dois tamanhos de tela.
 
 **Checklist**
-- [ ] Teste completo no Firefox e no Chrome, desktop e celular.
-- [ ] Responsividade do painel e da área do cliente.
-- [ ] Aderência a `docs/DESIGN.md`: tokens do YAML, tipografia local, espaçamentos, raios 12/24/999px, componentes.
-- [ ] Estados de tela: carregando, vazio, sucesso, erro de validação, erro inesperado, sem permissão e "loja fechada".
-- [ ] Revisão das mensagens ao usuário e remoção de código de depuração.
+- [~] Teste completo no Firefox e no Chrome, desktop e celular. — **Chromium coberto em 9 larguras (320 a 1440px); Firefox NÃO foi testado**, por não estar disponível no ambiente. Fica como verificação manual antes de publicar.
+- [x] Responsividade do painel e da área do cliente.
+- [x] Aderência a `docs/DESIGN.md`: tokens do YAML, tipografia local, espaçamentos, raios 12/24/999px, componentes.
+- [x] Estados de tela: carregando, vazio, sucesso, erro de validação, erro inesperado, sem permissão e "loja fechada".
+- [x] Revisão das mensagens ao usuário e remoção de código de depuração.
 
 **Critérios de pronto:** nenhum erro visível nos cenários testados; checklist da seção 26 do FSD marcado.
 **Dependências:** Fase 15.

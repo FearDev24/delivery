@@ -27,6 +27,18 @@ use App\Models\Pedido;
     <div class="cabecalho-secao">
         <h1 class="texto-headline-lg">Pedidos</h1>
 
+        <?php
+        // Estado de carregamento da verificação periódica (FSD 26, "estados de
+        // tela"). O painel fica aberto o expediente inteiro: sem este aviso não
+        // há como saber se ele ainda está verificando ou se travou calado.
+        // `aria-live` faz o leitor de tela anunciar a mudança sem roubar o foco.
+        ?>
+        <p class="painel-verificacao painel-verificacao--estado" data-painel-estado
+           aria-live="polite" role="status">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            <span data-painel-estado-texto>Aguardando a próxima verificação…</span>
+        </p>
+
         <p class="painel-verificacao" data-painel-aviso hidden>
             <i class="bi bi-wifi-off" aria-hidden="true"></i>
             <span>Verificação de novos pedidos suspensa. Tentando de novo…</span>
