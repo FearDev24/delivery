@@ -66,9 +66,12 @@ try {
         case 'exportar-sql':
             comandoExportarSql();
             break;
+        case 'restaurar-demo':
+            comandoRestaurarDemo($argv[2] ?? '');
+            break;
         default:
             linha("Comando desconhecido: {$comando}");
-            linha('Use: aplicar | situacao | reverter | exportar-sql');
+            linha('Use: aplicar | situacao | reverter | exportar-sql | restaurar-demo');
             exit(1);
     }
 } catch (Throwable $e) {
@@ -355,6 +358,92 @@ function gerarSenhaProvisoriaExportacao(): string
     }
 
     return $senha;
+}
+
+/**
+ * Devolve o ambiente de DEMONSTRAÇÃO ao estado inicial.
+ *
+ * Numa vitrine pública qualquer visitante cria cadastro e pedido; em uma
+ * semana o painel vira um amontoado que não demonstra nada. Este comando
+ * limpa tudo que é de operação e recria o cardápio de exemplo.
+ *
+ * APAGA DADOS. Por isso exige a palavra `confirmar` como segundo argumento —
+ * um comando destrutivo não pode ser disparado por engano no histórico do
+ * terminal. O administrador e a estrutura do banco NÃO são tocados.
+ */
+function comandoRestaurarDemo(string $confirmacao): void
+{
+    if ($confirmacao !== 'confirmar') {
+        linha('Este comando APAGA todos os pedidos, clientes, avaliações e endereços,');
+        linha('e recria o cardápio de demonstração do zero.');
+        linha('');
+        linha('O administrador e a estrutura do banco não são alterados.');
+        linha('');
+        linha('Para confirmar:');
+        linha('  php database/migrar.php restaurar-demo confirmar');
+        exit(1);
+    }
+
+    $pdo = conectar();
+    $agora = date('Y-m-d H:i:s');
+
+    linha('Restaurando o ambiente de demonstração...');
+    linha('');
+
+    // A ordem respeita as chaves estrangeiras: filhos antes dos pais.
+    $limpar = [
+        'avaliacoes_pedido',
+        'pedido_item_adicionais',
+        'pedido_itens',
+        'pedidos',
+        'enderecos',
+        'produto_adicional',
+        'produtos',
+        'adicionais',
+        'categorias_produto',
+        'despesas',
+        'categorias_despesa',
+        'itens_estoque',
+        'banners',
+        'taxas_entrega',
+        'horarios_funcionamento',
+        'logs_erro',
+        'logs_seguranca',
+        'tentativas_login',
+        'tokens_recuperacao_senha',
+    ];
+
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+
+    foreach ($limpar as $tabela) {
+        $pdo->exec("DELETE FROM `{$tabela}`");
+        $pdo->exec("ALTER TABLE `{$tabela}` AUTO_INCREMENT = 1");
+    }
+
+    // Clientes saem; administradores ficam — sem eles ninguém entra.
+    $pdo->exec("DELETE FROM `usuarios` WHERE perfil <> 'administrador'");
+
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+
+    linha('  Dados de operação removidos.');
+
+    $semearDemonstracao = require DIR_SEEDS . '/demonstracao.php';
+    $criadas = $semearDemonstracao($pdo, $agora);
+
+    linha(sprintf(
+        '  Cardápio recriado: %d categorias, %d produtos, %d adicionais, %d bairros.',
+        $criadas['categorias'],
+        $criadas['produtos'],
+        $criadas['adicionais'],
+        $criadas['bairros']
+    ));
+
+    $admins = (int) $pdo->query("SELECT COUNT(*) FROM usuarios WHERE perfil = 'administrador'")->fetchColumn();
+    linha("  Administradores preservados: {$admins}.");
+
+    linha('');
+    linha('Pronto. As imagens de produto e os banners NÃO são recriados —');
+    linha('eles são enviados pelo administrador, nas telas A07 e A09.');
 }
 
 // =========================================================================

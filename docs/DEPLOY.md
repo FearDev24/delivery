@@ -147,7 +147,28 @@ Sem `--kiosk-printing`, o Chrome abre a caixa de diálogo de impressão a cada c
 
 ---
 
-## 8. O que ficou pendente
+## 8. Ambiente de demonstração
+
+Um sistema recém-instalado sobe **vazio**: sem produto, sem categoria, sem bairro. Uma tela em branco não demonstra nada.
+
+```bash
+php database/migrar.php restaurar-demo confirmar
+```
+
+Cria um cardápio de exemplo — 4 categorias, 16 produtos com descrição e preço promocional, 7 adicionais vinculados aos lanches, 6 bairros (um deles inativo, para mostrar a diferença), horários, categorias de despesa e itens de estoque.
+
+Serve também para **limpar a vitrine**: numa demonstração pública qualquer visitante cria cadastro e pedido, e em uma semana o painel vira um amontoado. O comando apaga tudo que é de operação e recria o cardápio. Rode de tempos em tempos.
+
+> **Ele APAGA dados** — pedidos, clientes, avaliações, endereços. Por isso exige a palavra `confirmar`. O administrador e a estrutura do banco não são tocados.
+
+**Duas coisas que ele não faz:**
+
+- **Não cria imagens.** Fotos de produto e banners são enviados pelo administrador, nas telas de produto e de banners. Sem foto, o sistema mostra o placeholder — funciona, mas uma demonstração de delivery sem foto de comida vende mal. Vale subir de cinco a dez fotos de licença livre.
+- **Não deve ser usado na máquina de desenvolvimento.** Os dados de demonstração e os de teste são ambientes diferentes: as suítes de `testes/` esperam o estado montado por `testes/preparar.php`, e algumas dependem de identificadores fixos de produto. Rodar `restaurar-demo` aqui faz a bateria reprovar até você restaurar. **Este comando é para o servidor de demonstração.**
+
+---
+
+## 9. O que ficou pendente
 
 | Pendência | Situação |
 |---|---|

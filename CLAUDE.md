@@ -177,9 +177,14 @@ php database/migrar.php exportar-sql
 php database/verificar-ambiente.php
 ```
 
+```bash
+php database/migrar.php restaurar-demo confirmar
+```
+
 - As migrations rodam **exclusivamente por linha de comando**. O executor recusa execução por requisição web. **Não existe rota, tela ou URL para migrations.**
 - `exportar-sql` gera o `.sql` completo em `database/exportado/` para importar em hospedagem sem linha de comando. O arquivo inclui o administrador inicial com **apenas o hash** da senha; a senha aparece uma vez no terminal.
 - `verificar-ambiente` roda **na hospedagem**, antes de publicar, e reporta versão do PHP, extensões, limites de upload, tempo, memória, permissões de pasta e fuso. Não altera nada. O roteiro completo de publicação está em `docs/DEPLOY.md`.
+- `restaurar-demo` é do **ambiente de demonstração**, não do sistema: cria o cardápio de exemplo e limpa os dados de operação acumulados pelos visitantes. **APAGA dados**, por isso exige `confirmar`. **Não usar na máquina de desenvolvimento** — as suítes de `testes/` esperam o estado de `testes/preparar.php` e reprovam depois dele.
 - Não há instalação de dependências, build nem bundler. A validação de cada fase é **manual**, pelos critérios da seção 26 do FSD e pelos "critérios de pronto" de cada fase de `docs/PLANO.md`.
 
 ```bash
