@@ -36,6 +36,7 @@ use App\Controllers\Cliente\CheckoutControlador;
 use App\Controllers\Cliente\ContaControlador;
 use App\Controllers\Cliente\EnderecoControlador;
 use App\Controllers\Cliente\PedidoControlador;
+use App\Controllers\Publico\AplicativoControlador;
 use App\Controllers\Publico\CadastroControlador;
 use App\Controllers\Publico\CardapioControlador;
 use App\Controllers\Publico\HomeControlador;
@@ -54,6 +55,11 @@ return static function (Roteador $roteador): void {
     // --- Área pública (FSD 12.1) -----------------------------------------
     $roteador->get('', HomeControlador::class, 'inicial');
     $roteador->get('cardapio', CardapioControlador::class, 'listar');
+
+    // Manifesto do aplicativo — acréscimo ao escopo, fora do FSD. Rota e não
+    // arquivo: o .htaccess bloqueia .json e os endereços precisam ser
+    // dinâmicos para o sistema funcionar em subpasta.
+    $roteador->get('manifesto', AplicativoControlador::class, 'manifesto');
 
     // --- Acesso e conta (FSD 12.1, telas T05 a T08) ----------------------
     $roteador->get('cadastro', CadastroControlador::class, 'formulario');

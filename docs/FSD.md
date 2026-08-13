@@ -2606,3 +2606,78 @@ O documento consolida todas as decisões funcionais e técnicas necessárias, in
 O `docs/DESIGN.md` deve ser lido pela IA codificadora antes de implementar qualquer tela, especialmente para aplicar corretamente os tokens de cor do cabeçalho YAML, as famílias tipográficas locais, a escala de espaçamento, os raios de borda e a especificação dos componentes (botões, cards, chips, inputs, bottom sheets e status indicators).
 
 A implementação deve seguir a ordem de etapas da seção 25, garantindo que cada etapa seja verificável antes de a próxima começar.
+
+
+---
+
+## 28. Aplicativo instalavel no celular (ACRESCIMO POSTERIOR)
+
+> **Esta secao nao fazia parte da especificacao original.** Foi acrescentada em
+> 12/08/2026, a pedido do usuario, depois de as Fases 1 a 17 estarem
+> concluidas. Fica registrada aqui para que ninguem encontre `sw.js` e
+> `manifesto` no repositorio sem saber de onde sairam.
+
+### 28.1 O que e
+
+O site passa a poder ser **instalado na tela inicial do celular**, abrindo em
+janela propria, sem a barra de enderecos do navegador. Nao e aplicativo de
+loja: e o proprio site, instalado pelo navegador.
+
+### 28.2 O que foi construido
+
+| Peca | Onde | Papel |
+|---|---|---|
+| Manifesto | rota `manifesto`, `AplicativoControlador` | Nome, icones, cores e endereco inicial |
+| Trabalhador de servico | `sw.js`, na raiz | Exigencia do navegador para permitir a instalacao |
+| Convite | `assets/js/instalar-app.js` | A faixa que oferece a instalacao ao cliente |
+| Icones | `assets/img/icone-192.png` e `icone-512.png` | Icone na tela inicial |
+
+**O manifesto e ROTA, nao arquivo.** Dois motivos: o `.htaccess` bloqueia
+`.json` (secao 5.3, item 5), e os enderecos dentro dele precisam sair de
+`url()` para o sistema continuar funcionando em subpasta (secoes 4.1 e 5.5).
+
+**O `sw.js` e arquivo fisico na RAIZ.** O alcance de um trabalhador de servico
+e a pasta de onde ele e servido: vindo de uma rota, ele nao controlaria o site
+inteiro.
+
+### 28.3 O que o aplicativo NAO faz
+
+Lista fechada, na mesma linha da secao 7:
+
+- **Nao guarda paginas em cache.** Num sistema de pedidos, servir tela velha e
+  pior que nao servir: o cliente veria preco antigo, produto esgotado como
+  disponivel ou o status errado do pedido. So folha de estilo, icone e fonte
+  entram em cache.
+- **Nao envia notificacao.** Nem push, nem local.
+- **Nao sincroniza em segundo plano.** Coerente com a secao 3.2, que proibe
+  processo em segundo plano.
+- **Nao funciona sem conexao.** Sem internet aparece um aviso curto, nao a
+  loja. Fazer pedido exige servidor.
+- **Nao substitui o site.** Quem nao instalar usa o site normalmente, sem
+  perder nada.
+
+### 28.4 Regras do convite
+
+- Aparece **somente no celular**. No computador nao faz sentido.
+- **Nao depende do navegador oferecer.** O Chrome tem criterios proprios e
+  pode nao disparar o evento de instalacao; o iPhone nunca dispara. Nesses
+  casos o convite ensina o caminho manual. Depender so do evento significa nao
+  mostrar nada — foi o defeito da primeira versao.
+- Sai da tela por **7 dias** quando dispensado, e para sempre depois de
+  instalado.
+- Nunca aparece na area administrativa.
+
+### 28.5 Redirecionamento para HTTPS
+
+Entrou junto, no `.htaccess` da raiz. Duas condicoes sao exigidas ao mesmo
+tempo:
+
+- `%{HTTPS}` diferente de `on`
+- `X-Forwarded-Proto` diferente de `https`
+
+Em hospedagem compartilhada o certificado costuma terminar num servidor
+intermediario, e o Apache de tras enxerga a requisicao como comum. Olhar so
+`%{HTTPS}` criaria **laco infinito de redirecionamento**.
+
+O `localhost` e o `127.0.0.1` ficam de fora: em desenvolvimento nao ha
+certificado, e a regra mandaria o XAMPP para um `https` que nao existe.

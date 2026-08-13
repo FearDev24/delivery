@@ -23,6 +23,24 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # -----------------------------------------------------------------------
+    # HTTP para HTTPS.
+    #
+    # As duas condições são exigidas juntas de propósito. Em hospedagem
+    # compartilhada o certificado costuma terminar num servidor intermediário,
+    # e o Apache de trás enxerga a requisição como comum: olhar só %{HTTPS}
+    # criaria um laço infinito de redirecionamento. O cabeçalho
+    # X-Forwarded-Proto é o que revela o protocolo original.
+    #
+    # O desenvolvimento fica de fora: em localhost não há certificado, e sem
+    # esta exceção o XAMPP redirecionaria para um https que não existe.
+    # -----------------------------------------------------------------------
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     # Arquivos ocultos e arquivos de apoio nunca são servidos, mesmo quando
     # existem fisicamente (FSD 5.3, item 5). Resposta 404, sem confirmar a
     # existência do arquivo.

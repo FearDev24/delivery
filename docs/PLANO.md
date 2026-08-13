@@ -372,3 +372,36 @@
 **Situação:** a parte **em subpasta** e **com todas as proteções ativas** está provada. A parte **em produção** depende de acesso à Hostnet e do e-mail real do administrador — ver `docs/DEPLOY.md` e as pendências do `docs/STATUS.md`.
 
 **Dependências:** Fase 16.
+
+
+---
+
+## Fase 18 — Aplicativo instalavel (ACRESCIMO POSTERIOR)
+
+> **Fora da numeracao original.** Nao constava do plano das 17 fases: entrou em
+> 12/08/2026, a pedido do usuario, com as Fases 1 a 17 ja concluidas e o
+> sistema publicado. Ver `docs/FSD.md`, secao 28.
+
+**Objetivo:** o cliente poder instalar a loja na tela inicial do celular.
+
+**Checklist**
+- [x] Manifesto por rota, com enderecos dinamicos (funciona em subpasta).
+- [x] Icones de 192 e 512 pixels, incluindo o recortavel do Android.
+- [x] Trabalhador de servico na raiz, sem guardar pagina em cache.
+- [x] Convite de instalacao no celular, que aparece mesmo quando o navegador
+      nao oferece a instalacao automatica.
+- [x] Caminho manual explicado para iPhone e para Android.
+- [x] Redirecionamento de HTTP para HTTPS, sem laco e sem afetar o localhost.
+
+**Criterios de pronto**
+- Manifesto valido, icones servidos, trabalhador de servico com tratador de
+  fetch — **verificados** por `testes/fase18_aplicativo.php`.
+- Instalacao de verdade no celular — **NAO verificada automaticamente**. Nem o
+  registro do trabalhador de servico nem a caixa de instalacao do navegador
+  sao alcancaveis por requisicao HTTP. Fica como conferencia manual, registrada
+  em `docs/STATUS.md`.
+
+**Areas alteradas:** `sw.js`, `app/Controllers/Publico/`, `app/rotas.php`,
+`app/Views/layouts/publico.php`, `assets/js/`, `assets/css/`, `assets/img/`,
+`.htaccess`.
+**Dependencias:** Fase 17 (o aplicativo so e instalavel em HTTPS).

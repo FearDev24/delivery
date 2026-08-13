@@ -1,8 +1,8 @@
 # STATUS — Devorandos
 
-**Última atualização:** 11/08/2026
-**Fase atual:** Fase 13 — Taxas, horários e configurações (não iniciada)
-**Próximo passo:** telas A17 (taxas por bairro), A18 (horário de funcionamento) e A19 (configurações, incluindo o tamanho da fonte da comanda), conforme a Fase 13 de `docs/PLANO.md`.
+**Última atualização:** 12/08/2026
+**Fase atual:** todas as 17 fases concluídas, mais a Fase 18 (acréscimo posterior).
+**Próximo passo:** conferências manuais que dependem de aparelho ou de hospedagem — instalação do app no celular, Firefox, e o envio de e-mail em hospedagem que permita `mail()`. Ver "Pendências".
 
 > **Como retomar em um chat novo:** leia `docs/FSD.md` (a especificação manda), `docs/PLANO.md` (o que falta) e este arquivo (o que já existe e por quê). As decisões da seção "Decisões tomadas" explicam escolhas que **não** estão no FSD e que não devem ser refeitas por engano.
 
@@ -10,7 +10,7 @@
 
 ## Estado atual
 
-**12 de 17 fases concluídas.** O sistema roda de ponta a ponta: o cliente compra, acompanha, cancela, avalia e cuida da conta; a loja opera pedidos, imprime comanda, controla estoque, vê o resultado financeiro, consulta clientes, bloqueia quem precisa e lê as avaliações. Falta parametrizar (Fase 13), os logs em tela (14) e as revisões finais (15 a 17).
+**As 17 fases estão concluídas, mais a Fase 18 (acréscimo posterior).** O sistema roda de ponta a ponta e está **publicado numa demonstração pública**: o cliente compra, acompanha, cancela, avalia e cuida da conta; a loja opera pedidos, imprime comanda, controla estoque, vê o resultado financeiro, consulta clientes, bloqueia quem precisa, lê avaliações, parametriza taxas, horários e configurações, e consulta os logs.
 
 | Fase | Entrega | Situação |
 |---|---|---|
@@ -32,12 +32,13 @@
 | 15 | Revisão de segurança — os dez itens da seção 24.9 exercitados | ✅ |
 | 16 | Qualidade e compatibilidade | ✅ (Firefox pendente — ver Pendências) |
 | 17 | Preparação para o deploy | ✅ preparada — **publicação depende de você**, ver `docs/DEPLOY.md` |
+| 18 | Aplicativo instalável no celular — **acréscimo posterior**, ver FSD 28 | ✅ (instalação real pendente de conferência no celular) |
 
 ---
 
 ## Testes
 
-Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 730 verificações automatizadas, todas aprovadas.**
+Cada fase foi verificada de verdade — requisição HTTP real, consulta ao banco e conferência no navegador —, incluindo os caminhos de falha. **Estado atual: 794 verificações automatizadas, todas aprovadas.**
 
 As suítes moram em `testes/`. Para rodar:
 
@@ -58,6 +59,7 @@ C:\xampp\php\php.exe testes\rodar.php
 | Fase 14 | 80 | log de erros em banco, contingência em arquivo, tela A20, paginação |
 | Fase 15 | 82 | os dez itens da revisão de segurança (FSD 24.9) |
 | Fase 16 | 77 | estados de tela, ausência de CDN e depuração, estrutura e rótulos |
+| Fase 18 | 64 | manifesto, ícones, trabalhador de serviço, convite e redirecionamento HTTPS |
 
 **Garantias verificadas que não podem regredir:**
 
@@ -180,6 +182,7 @@ Mensagem com mais de uma linha **ou com aspas duplas** vai por arquivo: `git com
 | 5 | ~~O Apache do XAMPP anuncia a própria versão no cabeçalho `Server`.~~ **Ciente e aceito.** É configuração do servidor (`ServerTokens`), não do sistema — nada a fazer no código. | Fase 15 / deploy |
 | 6 | A senha fictícia `SenhaTeste123` está em claro em `testes/preparar.php`. **Você está ciente e aceitou.** É fixture de ambiente local; a pasta não vai para produção. | — |
 | 7 | **O Firefox não foi testado.** A Fase 16 cobriu 261 combinações em navegador Chromium, mas não há Firefox neste ambiente. Como o projeto não usa nada além de CSS e JS padrão, o risco é baixo — mas baixo não é nenhum. | Abrir as telas principais no Firefox antes de publicar |
+| 8 | **A instalação do app no celular não foi verificada.** O manifesto, os ícones, o `sw.js` e a lógica do convite estão testados por HTTP (64 verificações), mas o registro do trabalhador de serviço e a caixa de instalação do navegador **não são alcançáveis por requisição** — e o navegador do ambiente de desenvolvimento bloqueia trabalhador de serviço. | Abrir a demonstração no Chrome do Android |
 
 ---
 

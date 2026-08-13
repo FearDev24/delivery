@@ -1,4 +1,4 @@
-﻿/* =========================================================================
+/* =========================================================================
    Devorandos — estilos do projeto.
    Carregado por último, depois de bootstrap.min.css, bootstrap-icons.css e
    tokens.css (FSD 3.4). Nenhuma referência a host externo.
@@ -1906,4 +1906,72 @@ main {
 /* Quem pediu menos movimento no sistema nao ve o giro. */
 @media (prefers-reduced-motion: reduce) {
     .painel-verificacao--carregando .bi-arrow-repeat { animation: none; }
+}
+/* ==========================================================================
+   Convite para instalar o aplicativo (fora do FSD - acrescimo ao escopo)
+   ========================================================================== */
+
+.convite-app {
+    position: fixed;
+    left: var(--esp-md);
+    right: var(--esp-md);
+    bottom: var(--esp-md);
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    gap: var(--esp-sm);
+    padding: var(--esp-sm) var(--esp-md);
+    border-radius: var(--raio-xl);
+    background-color: var(--cor-surface-container-lowest);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    /* Entra deslizando de baixo.
+
+       Sem oth de proposito: o estado NORMAL do elemento e visivel, e a
+       animacao e so o enfeite da entrada. Se o navegador nao rodar animacao
+       — aba em segundo plano, preferencia de menos movimento, aparelho
+       fraco —, a faixa simplesmente aparece. Com oth, ela ficaria presa
+       no primeiro quadro, invisivel para sempre. */
+}
+
+.convite-app__icone {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--raio-md);
+}
+
+.convite-app__texto {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.convite-app__texto strong { font-size: 0.95rem; }
+
+.convite-app__texto span {
+    font-size: 0.8rem;
+    color: var(--cor-on-surface-variant);
+}
+
+.convite-app__acoes { flex: 0 0 auto; }
+
+.convite-app__instalar {
+    padding: var(--esp-sm) var(--esp-md);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.convite-app__fechar {
+    flex: 0 0 auto;
+    padding: var(--esp-xs);
+    border: 0;
+    background: none;
+    color: var(--cor-on-surface-variant);
+    line-height: 1;
+}
+
+/* Quem pediu menos movimento no sistema nao ve o deslize. */
+@media (prefers-reduced-motion: reduce) {
+    .convite-app { animation: none; }
 }

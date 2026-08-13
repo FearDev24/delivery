@@ -54,9 +54,9 @@ O executor devolve código de saída 0 quando tudo passa e 1 quando alguma suít
 | `fase12_clientes.php` | Clientes, bloqueio e avaliações na administração |
 | `fase13_configuracoes.php` | Taxas por bairro, horários, configurações e comanda proporcional |
 | `fase14_logs.php` | Log de erros em banco, contingência em arquivo e tela A20 |
-
 | `fase15_seguranca.php` | Os dez itens da revisão de segurança da seção 24.9 do FSD |
 | `fase16_qualidade.php` | Estados de tela, ausência de CDN e de depuração, estrutura e rótulos |
+| `fase18_aplicativo.php` | Manifesto, ícones, trabalhador de serviço, convite e redirecionamento HTTPS |
 
 > A suíte da Fase 16 cobre o que é verificável por máquina. **Aparência, hierarquia visual e comportamento em Firefox continuam sendo conferência humana** — o que foi medido no navegador está registrado no `docs/STATUS.md`.
 
