@@ -8,6 +8,16 @@
 
 ---
 
+## Auditoria de portfólio — 07/12/2026
+
+- Lint local com PHP 8.0.30: 180 arquivos PHP, 0 falhas.
+- Banco local fictício: 22 migrations aplicadas e 0 pendentes.
+- A suíte de regressão foi iniciada contra o servidor embutido do PHP, mas não foi aceita como evidência final: ele não aplica as regras de rewrite e proteção do Apache deste projeto. O resultado observado foi 247 aprovados e 342 falhas de rota/proteção, incluindo respostas 200 onde o teste espera 404.
+- Uma tentativa de configuração Apache dedicada somente a 127.0.0.1 passou na validação sintática, mas o processo não permaneceu acessível neste ambiente restrito. Por isso, não marquei a suíte HTTP como aprovada.
+- Nenhum dado real, pagamento, SMTP ou publicação foi usado nesta auditoria. A afirmação histórica de demonstração pública acima não foi revalidada nem alterada por este trabalho.
+
+---
+
 ## Estado atual
 
 **As 17 fases estão concluídas, mais a Fase 18 (acréscimo posterior).** O sistema roda de ponta a ponta e está **publicado numa demonstração pública**: o cliente compra, acompanha, cancela, avalia e cuida da conta; a loja opera pedidos, imprime comanda, controla estoque, vê o resultado financeiro, consulta clientes, bloqueia quem precisa, lê avaliações, parametriza taxas, horários e configurações, e consulta os logs.
